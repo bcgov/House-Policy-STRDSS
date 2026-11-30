@@ -1,4 +1,8 @@
 name: Deploy Prod Environment
+permissions:
+  actions: read
+  contents: write
+  security-events: write
 
 on:
   release:
@@ -8,6 +12,9 @@ jobs:
   deploy-emerald:
     runs-on: ubuntu-22.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
 
     steps:
     - name: Checkout ArgoCD Repo
@@ -34,8 +41,8 @@ jobs:
         sed -i "s/tag: .*/tag: ${vtag//v} # Image Updated on $datetime/" deploy/prod_values.yaml
 
         # Configure git
-        git config --global user.email "ychung-mot@github.com"
-        git config --global user.name "Young-Jin Chung"
+        git config --global user.email "actions@github.com"
+        git config --global user.name "STRDSS Github Actions"
 
         # Add and commit changes
         git add deploy/prod_values.yaml

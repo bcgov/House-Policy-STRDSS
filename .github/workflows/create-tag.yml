@@ -1,5 +1,9 @@
 name: Create Version Tag
-
+permissions:
+  actions: read
+  contents: write
+  security-events: write
+  
 on:
   workflow_dispatch:
     inputs:

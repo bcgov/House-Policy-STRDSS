@@ -1,4 +1,8 @@
 name: SonarQube Scan
+permissions:
+  actions: read
+  contents: write
+  security-events: write
 on:
   workflow_dispatch:
   push:

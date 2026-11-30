@@ -1,5 +1,8 @@
 name: Run ZAP API Scan
-
+permissions:
+  actions: read
+  contents: write
+  security-events: write
 on:
   workflow_dispatch:
     inputs:

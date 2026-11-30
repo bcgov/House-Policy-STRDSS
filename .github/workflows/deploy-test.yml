@@ -1,5 +1,9 @@
 name: Deploy Test Environment
-
+permissions:
+  actions: read
+  contents: write
+  security-events: write
+  
 on:
   push:
     tags:

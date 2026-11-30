@@ -1,4 +1,8 @@
 name: Deploy Prod Environment
+permissions:
+  actions: read
+  contents: write
+  security-events: write
 
 on:
   release:
@@ -8,6 +12,9 @@ jobs:
   deploy-emerald:
     runs-on: ubuntu-22.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
 
     steps:
     - name: Checkout ArgoCD Repo

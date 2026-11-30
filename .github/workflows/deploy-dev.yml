@@ -1,5 +1,6 @@
 name: Deploy Dev Environment
 permissions:
+  actions: read
   contents: write
   security-events: write
 

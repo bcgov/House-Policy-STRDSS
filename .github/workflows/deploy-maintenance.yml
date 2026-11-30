@@ -34,7 +34,7 @@ jobs:
       - name: Build Image
         working-directory: ${{env.WORKING_DIRECTORY}}
         run: |
-          docker build -t artifacts.developer.gov.bc.ca/${{env.REPO_KEY}}/${{env.IMAGE_NAME}}:latest
+          docker build -t artifacts.developer.gov.bc.ca/${{env.REPO_KEY}}/${{env.IMAGE_NAME}}:latest .
       
       - name: Docker Push to Artifactory
         run: |

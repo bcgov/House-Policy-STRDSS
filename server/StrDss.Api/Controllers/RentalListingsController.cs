@@ -6,7 +6,6 @@ using StrDss.Common;
 using StrDss.Model;
 using StrDss.Model.RentalReportDtos;
 using StrDss.Service;
-using Swashbuckle.AspNetCore.Annotations;
 
 namespace StrDss.Api.Controllers
 {
@@ -52,7 +51,7 @@ namespace StrDss.Api.Controllers
 
         [ApiAuthorize(Permissions.ListingRead)]
         [HttpGet("grouped/count")]
-        [SwaggerOperation(Summary = "Count of aggregated listing groups (same filters as grouped list).")]
+        [Microsoft.AspNetCore.Http.EndpointSummary("Count of aggregated listing groups (same filters as grouped list).")]
         public async Task<ActionResult<int>> GetGroupedRentalListingsCount(string? all, string? address, string? url, string? listingId, string? hostName, string? businessLicence, string? registrationNumber,
             bool? prRequirement, bool? blRequirement, long? lgId, bool recent = false)
         {
@@ -67,7 +66,7 @@ namespace StrDss.Api.Controllers
         /// </summary>
         [ApiAuthorize(Permissions.ListingRead)]
         [HttpGet("grouped/listings")]
-        [SwaggerOperation(Summary = "Expand one aggregated group into listing rows (same global filters + recent as the grid).")]
+        [Microsoft.AspNetCore.Http.EndpointSummary("Expand one aggregated group into listing rows (same global filters + recent as the grid).")]
         public async Task<ActionResult<List<RentalListingTableRowDto>>> GetGroupedListingChildren(string? all, string? address, string? url, string? listingId, string? hostName, string? businessLicence, string? registrationNumber,
             bool? prRequirement, bool? blRequirement, long? lgId, bool recent = false,
             string? bcRegistryNo = null, string? matchAddressTxt = null, string? matchUnitNo = null, string? effectiveHostNm = null, string? effectiveBusinessLicenceNo = null)
@@ -91,7 +90,7 @@ namespace StrDss.Api.Controllers
 
         [ApiAuthorize(Permissions.ListingRead)]
         [HttpGet("grouped")]
-        [SwaggerOperation(Summary = "Paged aggregated listing groups (parent grid only; expand loads child rows separately).")]
+        [Microsoft.AspNetCore.Http.EndpointSummary("Paged aggregated listing groups (parent grid only; expand loads child rows separately).")]
         public async Task<ActionResult<PagedDto<RentalListingGroupSummaryDto>>> GetGroupedRentalListings(string? all, string? address, string? url, string? listingId, string? hostName, string? businessLicence, string? registrationNumber,
             bool? prRequirement, bool? blRequirement, long? lgId, bool recent = false,
             int pageSize = 10, int pageNumber = 1, string orderBy = "latestReportPeriodYm", string direction = "desc", bool includeTotalCount = true)
@@ -157,7 +156,7 @@ namespace StrDss.Api.Controllers
         /// </summary>
         /// <returns>A zipped CSV file</returns>
         [ApiAuthorize(Permissions.RegistryView)]
-        [SwaggerOperation(Tags = new string[] { Common.ApiTags.Aps })]
+        [ApiExplorerSettings(GroupName = Common.ApiTags.Aps)]
         [HttpGet("exports/fin")]
         public async Task<ActionResult> GetRetalListingExportFin()
         {

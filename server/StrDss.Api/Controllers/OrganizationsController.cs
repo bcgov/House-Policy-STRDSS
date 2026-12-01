@@ -5,7 +5,6 @@ using StrDss.Common;
 using StrDss.Model;
 using StrDss.Model.OrganizationDtos;
 using StrDss.Service;
-using Swashbuckle.AspNetCore.Annotations;
 
 namespace StrDss.Api.Controllers
 {
@@ -65,7 +64,7 @@ namespace StrDss.Api.Controllers
         /// <param name="latitude">The latitude of the location, must be between -90 and 90 degrees.</param>
         /// <returns>An object containing STR requirements for the given location, or a validation error if the input is invalid.</returns>
         [ApiAuthorize(Permissions.RegistryView)]
-        [SwaggerOperation(Tags = new string[] { Common.ApiTags.Aps })]
+        [ApiExplorerSettings(GroupName = Common.ApiTags.Aps)]
         [HttpGet("strrequirements", Name = "GetStrRequirements")]
         public async Task<ActionResult<StrRequirementsDto>> GetStrRequirements(double longitude, double latitude)
         {

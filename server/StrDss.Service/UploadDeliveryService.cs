@@ -1,4 +1,3 @@
-using CsvHelper.TypeConversion;
 using CsvHelper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
@@ -185,12 +184,11 @@ namespace StrDss.Service
                 return (errors, "");
             }
 
-            var csvConfig = CsvHelperUtils.GetConfig(errors, false);
+            var csvOptions = CsvHelperUtils.GetOptions() with { HasHeader = false };
 
-            using var csv = new CsvReader(textReader, csvConfig);            
+            using var csv = CsvReader.Create(textReader, csvOptions);
 
-            csv.Read();
-            var headerExists = csv.ReadHeader();
+            var headerExists = csv.Read();
 
             if (!headerExists)
             {
@@ -198,15 +196,16 @@ namespace StrDss.Service
                 return (errors, "");
             }
 
-            var header = csv.Parser.RawRecord;
+            var header = csv.Current.ToString();
+            csv.ReadHeader();
 
-            if (reportType == UploadDeliveryTypes.ListingData && csv.HeaderRecord.Contains("rpt_type"))
+            if (reportType == UploadDeliveryTypes.ListingData && csv.Headers.Contains("rpt_type"))
             {
                 errors.AddItem("File", "The listing data file contains an invalid column: 'rpt_type'. Please remove the 'rpt_type' column and try again.");
                 return (errors, "");
             }
 
-            if (!CheckCommonMandatoryFields(csv.HeaderRecord, mandatoryFields, errors))
+            if (!CheckCommonMandatoryFields(csv.Headers.ToArray(), mandatoryFields, errors))
             {
                 return (errors, header);
             }
@@ -214,7 +213,7 @@ namespace StrDss.Service
             // For RegistrationData, check that either reg_no or bc_reg_no is present
             if (reportType == UploadDeliveryTypes.RegistrationData)
             {
-                var headers = CsvHelperUtils.GetLowercaseFieldsFromCsvHeaders(csv.HeaderRecord);
+                var headers = CsvHelperUtils.GetLowercaseFieldsFromCsvHeaders(csv.Headers.ToArray());
                 bool hasRegNo = headers.Any(x => x.ToLower() == "reg_no");
                 bool hasBcRegNo = headers.Any(x => x.ToLower() == "bc_reg_no");
 
@@ -310,7 +309,7 @@ namespace StrDss.Service
                                 IsProcessed = false,
                                 SourceOrganizationCd = row.OrgCd,
                                 SourceRecordNo = row.ListingId,
-                                SourceLineTxt = csv.Parser.RawRecord
+                                SourceLineTxt = csv.Current.ToString()
                             });
                         }
                         else
@@ -331,7 +330,7 @@ namespace StrDss.Service
                                 IsProcessed = false,
                                 SourceOrganizationCd = row.OrgCd,
                                 SourceRecordNo = row.BusinessLicenceNo,
-                                SourceLineTxt = csv.Parser.RawRecord
+                                SourceLineTxt = csv.Current.ToString()
                             });
                         }
                         else
@@ -371,28 +370,24 @@ namespace StrDss.Service
                             IsProcessed = false,
                             SourceOrganizationCd = org.OrganizationCd,
                             SourceRecordNo = $"{Guid.NewGuid()}",
-                            SourceLineTxt = csv.Parser.RawRecord
+                            SourceLineTxt = csv.Current.ToString()
                         });
                     }
                 }
-                catch (TypeConverterException ex)
+                catch (CsvFormatException ex)
                 {
-                    errors.AddItem(ex.MemberMapData.Member.Name, ex.Message);
-                    break;
-                }
-                catch (CsvHelper.MissingFieldException)
-                {
-                    break;
-                }
-                catch (CsvHelper.ReaderException ex)
-                {
+                    if (ex.Member != null)
+                    {
+                        errors.AddItem(ex.Member.Split('.').Last(), ex.Message);
+                        break;
+                    }
+
                     _logger.LogWarning(ex.Message);
                     throw;
                 }
-                catch (CsvHelperException ex)
+                catch (IndexOutOfRangeException)
                 {
-                    _logger.LogInformation(ex.ToString());
-                    throw;
+                    break;
                 }
                 catch (Exception ex)
                 {
@@ -534,14 +529,14 @@ namespace StrDss.Service
             using TextReader textReader = new StreamReader(memoryStream, Encoding.UTF8);
 
             var errors = new Dictionary<string, List<string>>();
-            var csvConfig = CsvHelperUtils.GetConfig(errors, false);
+            var csvOptions = CsvHelperUtils.GetOptions() with { HasHeader = false };
 
-            using var csv = new CsvReader(textReader, csvConfig);
+            using var csv = CsvReader.Create(textReader, csvOptions);
 
             var contents = new StringBuilder();
 
             csv.Read();
-            var header = "errors," + csv.Parser.RawRecord.TrimEndNewLine();
+            var header = "errors," + csv.Current.ToString().TrimEndNewLine();
 
             contents.AppendLine(header);
 
@@ -574,14 +569,14 @@ namespace StrDss.Service
             using TextReader textReader = new StreamReader(memoryStream, Encoding.UTF8);
 
             var report = new Dictionary<string, List<string>>();
-            var csvConfig = CsvHelperUtils.GetConfig(report, false);
+            var csvOptions = CsvHelperUtils.GetOptions() with { HasHeader = false };
 
-            using var csv = new CsvReader(textReader, csvConfig);
+            using var csv = CsvReader.Create(textReader, csvOptions);
 
             var contents = new StringBuilder();
 
             csv.Read();
-            var header = "validation_result,code,details," + csv.Parser.RawRecord.TrimEndNewLine();
+            var header = "validation_result,code,details," + csv.Current.ToString().TrimEndNewLine();
 
             contents.AppendLine(header);
 

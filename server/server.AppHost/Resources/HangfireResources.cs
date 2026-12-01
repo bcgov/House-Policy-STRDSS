@@ -1,8 +1,10 @@
+using Aspire.Hosting.Dotnet;
+
 namespace server.AppHost.Resources;
 
 internal sealed class HangfireResources(IDistributedApplicationBuilder builder, DatabaseResources database)
 {
-    public IResourceBuilder<ProjectResource>? Configure()
+    public IResourceBuilder<DotnetProjectResource>? Configure()
     {
         var enabled = bool.TryParse(
             builder.Configuration["AppHost:Services:Hangfire:Enabled"], out var configuredEnabled)
@@ -10,7 +12,7 @@ internal sealed class HangfireResources(IDistributedApplicationBuilder builder, 
 
         if (enabled)
         {
-            var resource = database.Configure(builder.AddProject<Projects.StrDss_Hangfire>("strdss-hangfire"));
+            var resource = database.Configure(builder.AddDotnetProject("strdss-hangfire", "../StrDss.Hangfire/StrDss.Hangfire.csproj"));
             return resource;
         }
 

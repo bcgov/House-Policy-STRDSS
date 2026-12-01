@@ -4,10 +4,7 @@ using Npgsql;
 using StrDss.Common;
 using StrDss.Data.Entities;
 using StrDss.Model;
-using StrDss.Model.RentalReportDtos;
-using System.ComponentModel;
 using System.Diagnostics;
-using System.Text.RegularExpressions;
 
 namespace StrDss.Data.Repositories
 {

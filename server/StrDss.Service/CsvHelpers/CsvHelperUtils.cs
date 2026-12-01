@@ -1,52 +1,31 @@
 ﻿using CsvHelper;
-using CsvHelper.Configuration;
 using StrDss.Common;
 using System.Globalization;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace StrDss.Service.CsvHelpers
 {
     public class CsvHelperUtils
     {
-        public static CsvConfiguration GetConfig(Dictionary<string, List<string>> errors, bool checkHeader = true)
+        public static CsvReaderOptions GetOptions() => new()
         {
-            var config = new CsvConfiguration(CultureInfo.InvariantCulture);
-
-            config.PrepareHeaderForMatch = (args) => args.Header.ToLower();
-
-            config.TrimOptions = TrimOptions.Trim;
-
-            if (checkHeader)
+            FormatProvider = CultureInfo.InvariantCulture,
+            Separator = ',',
+            TrimWhitespace = true,
+            SkipEmptyLines = true,
+            ShouldSkipRecord = record =>
             {
-                config.HeaderValidated = (args) => {
-                    foreach(var header in args.InvalidHeaders)
-                    {
-                        errors.AddItem($"{header.Names.First()}", $"The header [{header.Names.First()}] is missing.");
-                    }
-                };
-            }
-            else
-            {
-                config.MissingFieldFound = null;
-                config.HeaderValidated = null;
-            }
-
-            config.IgnoreBlankLines = true;
-            config.ShouldSkipRecord = (record) =>
-            {
-                for (int i = 0; i < record.Row.ColumnCount; i++)
+                for (var i = 0; i < record.FieldCount; i++)
                 {
-                    if (!string.IsNullOrEmpty(record.Row.GetField(i)))
+                    if (!string.IsNullOrEmpty(record.GetString(i)))
                     {
-                        return false; 
+                        return false;
                     }
                 }
-                return true;
-            };
 
-            return config;
-        }
+                return true;
+            }
+        };
 
         public static string[] GetLowercaseFieldsFromCsvHeaders(string[] headers)
         {
@@ -64,16 +43,17 @@ namespace StrDss.Service.CsvHelpers
 
         public static string GetBase64CsvString<T>(List<T> records) where T : class
         {
-            var csvConfig = new CsvConfiguration(CultureInfo.CurrentCulture)
+            var csvOptions = new CsvWriterOptions
             {
-                HasHeaderRecord = true,
-                Delimiter = ",",
-                Encoding = Encoding.UTF8
+                FormatProvider = CultureInfo.CurrentCulture,
+                HasHeader = true,
+                Separator = ',',
+                Quoting = CsvQuoting.WhenNeededOrWhitespace
             };
 
             using var ms = new MemoryStream();
             using var sr = new StreamWriter(ms);
-            using var csvWriter = new CsvWriter(sr, csvConfig);
+            using var csvWriter = CsvWriter.Create(sr, csvOptions);
 
             csvWriter.WriteRecords(records);
             sr.Flush();

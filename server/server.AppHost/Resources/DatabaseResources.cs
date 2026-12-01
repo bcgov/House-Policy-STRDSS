@@ -1,3 +1,5 @@
+using Aspire.Hosting.Dotnet;
+
 namespace server.AppHost.Resources;
 
 internal sealed class DatabaseResources
@@ -45,7 +47,7 @@ internal sealed class DatabaseResources
         }
     }
 
-    public IResourceBuilder<ProjectResource> Configure(IResourceBuilder<ProjectResource> project)
+    public IResourceBuilder<DotnetProjectResource> Configure(IResourceBuilder<DotnetProjectResource> project)
     {
         project.WithEnvironment("DB_NAME", databaseName)
             .WithEnvironment("DB_USER", databaseUser)

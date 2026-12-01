@@ -1,11 +1,9 @@
 using Asp.Versioning;
 using Hangfire;
-using NetCore.AutoRegisterDi;
 using StrDss.Data;
 using StrDss.Model;
 using StrDss.Service;
 using StrDss.Service.HttpClients;
-using System.Reflection;
 using StrDss.Data.Entities;
 using StrDss.Data.Telemetry;
 using Microsoft.EntityFrameworkCore;
@@ -63,26 +61,21 @@ NpgsqlConnection.GlobalTypeMapper.UseNetTopologySuite();
 builder.Services.AddApiVersioning(options =>
 {
     options.ReportApiVersions = true;
+    // Callers do not send the "version" header, so the default version must be assumed.
+#pragma warning disable AV0016
     options.AssumeDefaultVersionWhenUnspecified = true;
+#pragma warning restore AV0016
     options.DefaultApiVersion = new ApiVersion(1, 0);
     options.ApiVersionReader = new HeaderApiVersionReader("version");
     options.ApiVersionSelector = new CurrentImplementationApiVersionSelector(options);
-});
+})
+.AddMvc();
 
-var assemblies = Assembly.GetExecutingAssembly()
-    .GetReferencedAssemblies()
-    .Where(a => a.FullName.StartsWith("StrDss"))
-    .Select(Assembly.Load).ToArray();
+//Services (registrations generated at compile time by ServiceScan.SourceGenerator)
+builder.Services.AddStrDssServices();
 
-//Services
-builder.Services.RegisterAssemblyPublicNonGenericClasses(assemblies)
-     .Where(c => c.Name.EndsWith("Service"))
-     .AsPublicImplementedInterfaces(ServiceLifetime.Scoped);
-
-//Repository
-builder.Services.RegisterAssemblyPublicNonGenericClasses(assemblies)
-     .Where(c => c.Name.EndsWith("Repository"))
-     .AsPublicImplementedInterfaces(ServiceLifetime.Scoped);
+//Repository (registrations generated at compile time by ServiceScan.SourceGenerator)
+builder.Services.AddStrDssRepositories();
 
 builder.Services.DecorateRepositoriesWithMetrics();
 
@@ -133,9 +126,7 @@ builder.Services.AddHangfireServer(options =>
 //Add logging
 builder.Services.AddLogging(builder => builder.AddConsole());
 
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddOpenApi();
 
 var healthCheck = new HealthCheck(connString);
 builder.Services.AddHealthChecks().AddCheck("DbConnection", healthCheck);
@@ -145,8 +136,7 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.MapOpenApi();
 }
 
 app.UseHealthChecks("/healthz");

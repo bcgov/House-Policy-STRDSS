@@ -14,7 +14,6 @@ using StrDss.Service.EmailTemplates;
 using StrDss.Service.HttpClients;
 using System.Diagnostics;
 using System.Text;
-using CsvHelper.Configuration;
 using NetTopologySuite.Geometries;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using System.Formats.Asn1;
@@ -68,12 +67,11 @@ namespace StrDss.Service
 
             foreach (var line in linesToProcess)
             {
-                Dictionary<string, List<string>> errors = new();
-                CsvConfiguration csvConfig = CsvHelperUtils.GetConfig(errors, false);
+                var csvOptions = CsvHelperUtils.GetOptions();
 
                 string? csv = header + Environment.NewLine + line.SourceLineTxt;
                 StringReader? textReader = new StringReader(csv);
-                CsvReader? csvReader = new CsvReader(textReader, csvConfig);
+                CsvReader? csvReader = CsvReader.Create(textReader, csvOptions);
 
                 hasError = !await ProcessLine(upload, line, csvReader);
                 processedCount++;
@@ -143,8 +141,6 @@ namespace StrDss.Service
 
         private async Task<bool> ProcessLine(DssUploadDelivery upload, DssUploadLine uploadLine, CsvReader csvReader)
         {
-            csvReader.Read();
-            csvReader.ReadHeader();
             csvReader.Read();
             RegistrationDataRowUntyped row = csvReader.GetRecord<RegistrationDataRowUntyped>(); //it has been parsed once, so no exception expected.
 

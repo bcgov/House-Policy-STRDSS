@@ -62,12 +62,11 @@ namespace StrDss.Service
 
             foreach (var line in linesToProcess)
             {
-                var errors = new Dictionary<string, List<string>>();
-                var csvConfig = CsvHelperUtils.GetConfig(errors, false);
+                var csvOptions = CsvHelperUtils.GetOptions();
 
                 var csv = header + Environment.NewLine + line.SourceLineTxt;
                 var textReader = new StringReader(csv);
-                var csvReader = new CsvReader(textReader, csvConfig);
+                var csvReader = CsvReader.Create(textReader, csvOptions);
 
                 var (orgCd, listingId) = await ProcessLine(upload, header, line, csvReader);
                 if(line.IsProcessed) processedCount++;
@@ -89,10 +88,6 @@ namespace StrDss.Service
 
         private async Task<(string orgCd, string listingId)> ProcessLine(DssUploadDelivery upload, string header, DssUploadLine line, CsvReader csvReader)
         {
-            csvReader.Read();
-
-            csvReader.ReadHeader();
-
             csvReader.Read();
 
             var row = csvReader.GetRecord<UploadLine>(); //it has been parsed once, so no exception expected.

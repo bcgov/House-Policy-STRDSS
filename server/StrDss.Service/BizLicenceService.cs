@@ -94,12 +94,11 @@ namespace StrDss.Service
             foreach (var lineToProcess in linesToProcess)
             {
                 var uploadLine = await _uploadRepo.GetUploadLineAsync(upload.UploadDeliveryId, lineToProcess.OrgCd, lineToProcess.SourceRecordNo);
-                var errors = new Dictionary<string, List<string>>();
-                var csvConfig = CsvHelperUtils.GetConfig(errors, false);
+                var csvOptions = CsvHelperUtils.GetOptions();
 
                 var csv = header + Environment.NewLine + uploadLine!.SourceLineTxt;
                 var textReader = new StringReader(csv);
-                var csvReader = new CsvReader(textReader, csvConfig);
+                var csvReader = CsvReader.Create(textReader, csvOptions);
 
                 var (orgCd, sourceRecordNo) = await ProcessLine(upload, header, uploadLine, csvReader);
                 processedCount++;
@@ -123,11 +122,7 @@ namespace StrDss.Service
 
             csvReader.Read();
 
-            csvReader.ReadHeader();
-
-            csvReader.Read();
-
-            var row = csvReader.GetRecord<BizLicenceRowUntyped>(); 
+            var row = csvReader.GetRecord<BizLicenceRowUntyped>();
 
             var org = await _orgRepo.GetOrganizationByOrgCdAsync(row.OrgCd);
 

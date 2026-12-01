@@ -88,16 +88,14 @@ namespace StrDss.Service
 
             var linesToProcess = await _uploadRepo.GetUploadLinesToProcessAsync(upload.UploadDeliveryId);
 
-            var errors = new Dictionary<string, List<string>>();
-            var csvConfig = CsvHelperUtils.GetConfig(errors, false);
+            var csvOptions = CsvHelperUtils.GetOptions();
 
             var memoryStream = new MemoryStream(upload.SourceBin!);
             using TextReader textReader = new StreamReader(memoryStream, Encoding.UTF8);
 
-            using var csv = new CsvReader(textReader, csvConfig);
+            using var csv = CsvReader.Create(textReader, csvOptions);
 
-            csv.Read();
-            var headerExists = csv.ReadHeader();
+            var headerExists = csv.Headers.Count > 0;
             bool isSuccessful = false;
             bool isValid = false;
             bool isLastLine = false;

@@ -1,39 +1,24 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFramework>net8.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
+		<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+		<CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)Generated</CompilerGeneratedFilesOutputPath>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="NSwag.ApiDescription.Client">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-		</PackageReference>
-		<PackageReference Include="NSwag.MSBuild">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-		</PackageReference>
-	</ItemGroup>
-	<ItemGroup>
+		<PackageReference Include="Refitter.SourceGenerator" PrivateAssets="all" />
+		<PackageReference Include="ServiceScan.SourceGenerator" PrivateAssets="all" />
+		<PackageReference Include="Refit" />
+		<PackageReference Include="Refit.HttpClientFactory" />
 		<PackageReference Include="CsvHelper" />
 		<PackageReference Include="HtmlSanitizer" />
-		<PackageReference Include="Microsoft.Extensions.ApiDescription.Client">
-		  <PrivateAssets>all</PrivateAssets>
-		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-		</PackageReference>
-		<PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
-		<PackageReference Include="Microsoft.Extensions.Caching.Abstractions" />
 		<PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
 		<PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
-		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
 		<PackageReference Include="Microsoft.Extensions.Http" />
 		<PackageReference Include="Newtonsoft.Json" />
-		<PackageReference Include="NSwag.ApiDescription.Client">
-		  <PrivateAssets>all</PrivateAssets>
-		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-		</PackageReference>
 		<PackageReference Include="System.ServiceModel.Duplex" />
 		<PackageReference Include="System.ServiceModel.Federation" />
 		<PackageReference Include="System.ServiceModel.Http" />
@@ -50,7 +35,4 @@
 		<ProjectReference Include="..\StrDss.Data\StrDss.Data.csproj" />
 		<ProjectReference Include="..\StrDss.Model\StrDss.Model.csproj" />
 	</ItemGroup>
-	<Target Name="NSwag" BeforeTargets="BeforeBuild">
-		<Exec Command="$(NSwagExe_Net80) run HttpClients/RegistrationAPI/registration-api.nswag" />
-	</Target>
 </Project>

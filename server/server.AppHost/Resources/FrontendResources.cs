@@ -1,8 +1,10 @@
+using Aspire.Hosting.Dotnet;
+
 namespace server.AppHost.Resources;
 
 internal sealed class FrontendResources(IDistributedApplicationBuilder builder)
 {
-    public IResourceBuilder<ContainerResource>? Configure(IResourceBuilder<ProjectResource>? api)
+    public IResourceBuilder<ContainerResource>? Configure(IResourceBuilder<DotnetProjectResource>? api)
     {
         var enabled = !bool.TryParse(
             builder.Configuration["AppHost:Services:Frontend:Enabled"], out var configuredEnabled)

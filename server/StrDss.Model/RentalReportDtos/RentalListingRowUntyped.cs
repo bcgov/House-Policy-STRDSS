@@ -1,158 +1,158 @@
-﻿using CsvHelper.Configuration.Attributes;
-using System.Reflection;
+using CsvHelper;
 
 namespace StrDss.Model.RentalReportDtos
 {
-    public class RentalListingRowUntyped
+    [CsvRecord]
+    public partial class RentalListingRowUntyped
     {
-        [Name("rpt_period")]
+        [CsvColumn("rpt_period", Optional = true)]
         public string RptPeriod { get; set; } = "";
 
-        [Name("org_cd")]
+        [CsvColumn("org_cd", Optional = true)]
         public string OrgCd { get; set; } = "";
 
-        [Name("listing_id")]
+        [CsvColumn("listing_id", Optional = true)]
         public string ListingId { get; set; } = "";
 
-        [Name("listing_url")]
+        [CsvColumn("listing_url", Optional = true)]
         public string ListingUrl { get; set; } = "";
 
-        [Name("reg_no")]
+        [CsvColumn("reg_no", Optional = true)]
         public string RegNo { get; set; } = "";
 
-        [Name("rental_unit")]
+        [CsvColumn("rental_unit", Optional = true)]
         public string RentalUnit { get; set; } = "";
 
-        [Name("rental_street")]
+        [CsvColumn("rental_street", Optional = true)]
         public string RentalStreet { get; set; } = "";
 
-        [Name("rental_postal")]
+        [CsvColumn("rental_postal", Optional = true)]
         public string RentalPostal { get; set; } = "";
 
-        [Name("rental_address")]
+        [CsvColumn("rental_address", Optional = true)]
         public string RentalAddress { get; set; } = "";
 
-        [Name("bus_lic_no")]
+        [CsvColumn("bus_lic_no", Optional = true)]
         public string BusLicNo { get; set; } = "";
 
-        [Name("bc_reg_no")]
+        [CsvColumn("bc_reg_no", Optional = true)]
         public string BcRegNo { get; set; } = "";
 
-        [Name("is_entire_unit")]
+        [CsvColumn("is_entire_unit", Optional = true)]
         public string IsEntireUnit { get; set; } = "";
 
-        [Name("bedrooms_qty")]
+        [CsvColumn("bedrooms_qty", Optional = true)]
         public string BedroomsQty { get; set; } = "";
 
-        [Name("nights_booked_qty")]
+        [CsvColumn("nights_booked_qty", Optional = true)]
         public string NightsBookedQty { get; set; } = "";
 
-        [Name("reservations_qty")]
+        [CsvColumn("reservations_qty", Optional = true)]
         public string ReservationsQty { get; set; } = "";
 
-        [Name("property_host_nm")]
+        [CsvColumn("property_host_nm", Optional = true)]
         public string PropertyHostNm { get; set; } = "";
 
-        [Name("property_host_email")]
+        [CsvColumn("property_host_email", Optional = true)]
         public string PropertyHostEmail { get; set; } = "";
 
-        [Name("property_host_phone")]
+        [CsvColumn("property_host_phone", Optional = true)]
         public string PropertyHostPhone { get; set; } = "";
 
-        [Name("property_host_fax")]
+        [CsvColumn("property_host_fax", Optional = true)]
         public string PropertyHostFax { get; set; } = "";
 
-        [Name("property_host_address")]
+        [CsvColumn("property_host_address", Optional = true)]
         public string PropertyHostAddress { get; set; } = "";
 
-        [Name("supplier_host_1_nm")]
+        [CsvColumn("supplier_host_1_nm", Optional = true)]
         public string SupplierHost1Nm { get; set; } = "";
 
-        [Name("supplier_host_1_email")]
+        [CsvColumn("supplier_host_1_email", Optional = true)]
         public string SupplierHost1Email { get; set; } = "";
 
-        [Name("supplier_host_1_phone")]
+        [CsvColumn("supplier_host_1_phone", Optional = true)]
         public string SupplierHost1Phone { get; set; } = "";
 
-        [Name("supplier_host_1_fax")]
+        [CsvColumn("supplier_host_1_fax", Optional = true)]
         public string SupplierHost1Fax { get; set; } = "";
 
-        [Name("supplier_host_1_address")]
+        [CsvColumn("supplier_host_1_address", Optional = true)]
         public string SupplierHost1Address { get; set; } = "";
 
-        [Name("supplier_host_1_id")]
+        [CsvColumn("supplier_host_1_id", Optional = true)]
         public string SupplierHost1Id { get; set; } = "";
 
-        [Name("supplier_host_2_nm")]
+        [CsvColumn("supplier_host_2_nm", Optional = true)]
         public string SupplierHost2Nm { get; set; } = "";
 
-        [Name("supplier_host_2_email")]
+        [CsvColumn("supplier_host_2_email", Optional = true)]
         public string SupplierHost2Email { get; set; } = "";
 
-        [Name("supplier_host_2_phone")]
+        [CsvColumn("supplier_host_2_phone", Optional = true)]
         public string SupplierHost2Phone { get; set; } = "";
 
-        [Name("supplier_host_2_fax")]
+        [CsvColumn("supplier_host_2_fax", Optional = true)]
         public string SupplierHost2Fax { get; set; } = "";
 
-        [Name("supplier_host_2_address")]
+        [CsvColumn("supplier_host_2_address", Optional = true)]
         public string SupplierHost2Address { get; set; } = "";
 
-        [Name("supplier_host_2_id")]
+        [CsvColumn("supplier_host_2_id", Optional = true)]
         public string SupplierHost2Id { get; set; } = "";
 
-        [Name("supplier_host_3_nm")]
+        [CsvColumn("supplier_host_3_nm", Optional = true)]
         public string SupplierHost3Nm { get; set; } = "";
 
-        [Name("supplier_host_3_email")]
+        [CsvColumn("supplier_host_3_email", Optional = true)]
         public string SupplierHost3Email { get; set; } = "";
 
-        [Name("supplier_host_3_phone")]
+        [CsvColumn("supplier_host_3_phone", Optional = true)]
         public string SupplierHost3Phone { get; set; } = "";
 
-        [Name("supplier_host_3_fax")]
+        [CsvColumn("supplier_host_3_fax", Optional = true)]
         public string SupplierHost3Fax { get; set; } = "";
 
-        [Name("supplier_host_3_address")]
+        [CsvColumn("supplier_host_3_address", Optional = true)]
         public string SupplierHost3Address { get; set; } = "";
 
-        [Name("supplier_host_3_id")]
+        [CsvColumn("supplier_host_3_id", Optional = true)]
         public string SupplierHost3Id { get; set; } = "";
 
-        [Name("supplier_host_4_nm")]
+        [CsvColumn("supplier_host_4_nm", Optional = true)]
         public string SupplierHost4Nm { get; set; } = "";
 
-        [Name("supplier_host_4_email")]
+        [CsvColumn("supplier_host_4_email", Optional = true)]
         public string SupplierHost4Email { get; set; } = "";
 
-        [Name("supplier_host_4_phone")]
+        [CsvColumn("supplier_host_4_phone", Optional = true)]
         public string SupplierHost4Phone { get; set; } = "";
 
-        [Name("supplier_host_4_fax")]
+        [CsvColumn("supplier_host_4_fax", Optional = true)]
         public string SupplierHost4Fax { get; set; } = "";
 
-        [Name("supplier_host_4_address")]
+        [CsvColumn("supplier_host_4_address", Optional = true)]
         public string SupplierHost4Address { get; set; } = "";
 
-        [Name("supplier_host_4_id")]
+        [CsvColumn("supplier_host_4_id", Optional = true)]
         public string SupplierHost4Id { get; set; } = "";
 
-        [Name("supplier_host_5_nm")]
+        [CsvColumn("supplier_host_5_nm", Optional = true)]
         public string SupplierHost5Nm { get; set; } = "";
 
-        [Name("supplier_host_5_email")]
+        [CsvColumn("supplier_host_5_email", Optional = true)]
         public string SupplierHost5Email { get; set; } = "";
 
-        [Name("supplier_host_5_phone")]
+        [CsvColumn("supplier_host_5_phone", Optional = true)]
         public string SupplierHost5Phone { get; set; } = "";
 
-        [Name("supplier_host_5_fax")]
+        [CsvColumn("supplier_host_5_fax", Optional = true)]
         public string SupplierHost5Fax { get; set; } = "";
 
-        [Name("supplier_host_5_address")]
+        [CsvColumn("supplier_host_5_address", Optional = true)]
         public string SupplierHost5Address { get; set; } = "";
 
-        [Name("supplier_host_5_id")]
+        [CsvColumn("supplier_host_5_id", Optional = true)]
         public string SupplierHost5Id { get; set; } = "";
     }
 }

@@ -1,7 +1,10 @@
 using System.Net.Http.Headers;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Refit;
 
 namespace StrDss.Service.HttpClients
 {
@@ -40,7 +43,13 @@ namespace StrDss.Service.HttpClients
                 client.DefaultRequestHeaders.Add("apiKey", $"{apiKey}");
             });
 
-            services.AddHttpClient<IRegistrationApiClient, RegistrationApiClient>(client =>
+            services.AddRefitGeneratedClient<IRegistrationApiClient>(new RefitSettings
+            {
+                ContentSerializer = new SystemTextJsonContentSerializer(new JsonSerializerOptions(JsonSerializerDefaults.Web)
+                {
+                    TypeInfoResolver = new DefaultJsonTypeInfoResolver()
+                })
+            }).ConfigureHttpClient(client =>
             {
                 var baseAddress = config.GetValue<string>("REGISTRATION_API_URL") ?? "";
                 var apiKey = config.GetValue<string>("REGISTRATION_API_KEY") ?? "";

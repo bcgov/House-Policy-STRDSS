@@ -1,5 +1,4 @@
 ﻿using AutoFixture.Xunit2;
-using CsvHelper.Configuration;
 using Moq;
 using StrDss.Common;
 using StrDss.Data.Entities;
@@ -156,7 +155,6 @@ namespace StrDss.Test
             var reportPeriod = "2024-03";
             var platform = new OrganizationDto { OrganizationType = OrganizationTypes.Platform };
             var validOrgCds = new List<string> { "ORG1", "ORG2" };
-            var csvConfig = new CsvConfiguration(CultureInfo.InvariantCulture);
 
             uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsnyc(It.IsAny<DateOnly>(), orgId, hashValue)).ReturnsAsync(false);
             orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId)).ReturnsAsync(platform);
@@ -297,7 +295,6 @@ namespace StrDss.Test
             var reportPeriod = "2024-03";
             var platform = new OrganizationDto { OrganizationType = OrganizationTypes.Platform };
             var validOrgCds = new List<string> { "ORG1", "ORG3" };
-            var csvConfig = new CsvConfiguration(CultureInfo.InvariantCulture);
 
             uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsnyc(It.IsAny<DateOnly>(), orgId, hashValue)).ReturnsAsync(false);
             orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId)).ReturnsAsync(platform);

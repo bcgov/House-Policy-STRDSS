@@ -101,7 +101,7 @@ namespace StrDss.Test
             // Assert
             Assert.Empty(result);
             roleRepoMock.Verify(x => x.CreateRoleAsync(dto), Times.Once);
-            unitOfWorkMock.Verify(x => x.Commit(), Times.Once);
+            unitOfWorkMock.Verify(x => x.SaveChanges(), Times.Once);
         }
 
         [Theory]
@@ -167,7 +167,7 @@ namespace StrDss.Test
             // Assert
             Assert.Empty(result);
             roleRepoMock.Verify(x => x.UpdateRoleAsync(dto), Times.Once);
-            unitOfWorkMock.Verify(x => x.Commit(), Times.Once);
+            unitOfWorkMock.Verify(x => x.SaveChanges(), Times.Once);
         }
 
         [Theory]
@@ -208,7 +208,7 @@ namespace StrDss.Test
             // Assert
             Assert.Empty(result);
             roleRepoMock.Verify(x => x.DeleteRoleAsync(roleCd), Times.Once);
-            unitOfWorkMock.Verify(x => x.Commit(), Times.Once);
+            unitOfWorkMock.Verify(x => x.SaveChanges(), Times.Once);
         }
 
         [Theory]

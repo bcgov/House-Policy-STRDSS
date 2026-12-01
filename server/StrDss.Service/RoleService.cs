@@ -60,7 +60,7 @@ namespace StrDss.Service
 
             await _roleRepo.CreateRoleAsync(role);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return errors;
         }
@@ -104,7 +104,7 @@ namespace StrDss.Service
 
             await _roleRepo.UpdateRoleAsync(role);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return errors;
         }
@@ -133,7 +133,7 @@ namespace StrDss.Service
 
             await _roleRepo.DeleteRoleAsync(roleCd);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return errors;
         }

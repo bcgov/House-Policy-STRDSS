@@ -87,7 +87,7 @@ namespace StrDss.Service
             upload.UploadLinesError = errorCount;
             upload.RegistrationLinesSuccess = processedCount - errorCount;
             upload.RegistrationLinesError = errorCount;
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             if (upload.UploadUserGuid == null) return;
             var user = await _userRepo.GetUserByGuid((Guid)upload.UploadUserGuid!);
@@ -131,8 +131,8 @@ namespace StrDss.Service
             await _emailRepo.AddEmailMessage(emailEntity);
 
             emailEntity.ExternalMessageNo = await template.SendEmail();
-            _unitOfWork.Commit();
-            _unitOfWork.CommitTransaction(transaction);
+            _unitOfWork.SaveChanges();
+            transaction.Commit();
 
 
             processStopwatch.Stop();
@@ -209,7 +209,7 @@ namespace StrDss.Service
             uploadLine.IsRegistrationFailure = isRegistrationFailure;
             uploadLine.RegistrationTxt = registrationTxt;
             uploadLine.IsProcessed = true;
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
         }
     }
 }

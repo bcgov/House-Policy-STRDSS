@@ -40,7 +40,7 @@ namespace StrDss.Test
 
             // Assert
             Assert.Empty(result);
-            unitOfWorkMock.Verify(x => x.Commit(), Times.AtLeastOnce);
+            unitOfWorkMock.Verify(x => x.SaveChanges(), Times.AtLeastOnce);
         }
 
         [Theory]
@@ -325,7 +325,7 @@ namespace StrDss.Test
 
         private void SetupUnitOfWork(Mock<IUnitOfWork> unitOfWorkMock)
         {
-            unitOfWorkMock.Setup(x => x.Commit()).Verifiable();
+            unitOfWorkMock.Setup(x => x.SaveChanges()).Verifiable();
         }
 
         private void SetupOrganizationRepository(Mock<IOrganizationRepository> organizationRepoMock, OrganizationDto organizationDto)
@@ -368,7 +368,7 @@ namespace StrDss.Test
             // Assert
             Assert.Empty(result);
             userRepoMock.Verify(x => x.UpdateUserAsync(dto), Times.Once);
-            unitOfWorkMock.Verify(x => x.Commit(), Times.Once);
+            unitOfWorkMock.Verify(x => x.SaveChanges(), Times.Once);
         }
 
         [Theory]

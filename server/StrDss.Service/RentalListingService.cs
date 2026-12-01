@@ -378,7 +378,7 @@ namespace StrDss.Service
                 extract.IsPrRequirementFiltered = false;
                 extract.RentalListingExtractNm = orgName ?? string.Empty;
                 extract.FilteringOrganizationId = orgId;
-                _unitOfWork.Commit();
+                _unitOfWork.SaveChanges();
             }
         }
 
@@ -392,7 +392,7 @@ namespace StrDss.Service
                 var extract = await _listingRepo.GetOrCreateRentalListingExtractByExtractNm(ListingExportFileNames.All);
                 extract.SourceBin = CommonUtils.CreateZip(string.Join("\r\n", allExport), $"STRlisting_{ListingExportFileNames.All}_{date}");
                 extract.IsPrRequirementFiltered = false;
-                _unitOfWork.Commit();                
+                _unitOfWork.SaveChanges();                
             }
 
             if (finExport.Count > 1)
@@ -401,7 +401,7 @@ namespace StrDss.Service
                 var extract = await _listingRepo.GetOrCreateRentalListingExtractByExtractNm(ListingExportFileNames.Fin);
                 extract.SourceBin = CommonUtils.CreateZip(string.Join("\r\n", finExport), $"STRlisting_{ListingExportFileNames.Fin}_{date}");
                 extract.IsPrRequirementFiltered = false;
-                _unitOfWork.Commit();
+                _unitOfWork.SaveChanges();
             }
 
             if (prExport.Count > 1)
@@ -410,7 +410,7 @@ namespace StrDss.Service
                 var extract = await _listingRepo.GetOrCreateRentalListingExtractByExtractNm(ListingExportFileNames.AllPr);
                 extract.SourceBin = CommonUtils.CreateZip(string.Join("\r\n", prExport), $"STRlisting_{ListingExportFileNames.AllPr}_{date}");
                 extract.IsPrRequirementFiltered = true;
-                _unitOfWork.Commit();
+                _unitOfWork.SaveChanges();
             }
 
             await ProcessExportForLocalGovernment(lgExport, lgId, lg);
@@ -616,7 +616,7 @@ namespace StrDss.Service
 
             await _listingRepo.ConfirmAddressAsync(rentalListingId);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return errors;
         }
@@ -691,7 +691,7 @@ namespace StrDss.Service
 
             listingEntity.IsChangedAddress = true;
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return errors;
         }
@@ -730,7 +730,7 @@ namespace StrDss.Service
             }
 
             await _listingRepo.LinkBizLicence(rentalListingId, licenceId);
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return (errors, await GetRentalListing(rentalListingId));
         }
@@ -752,7 +752,7 @@ namespace StrDss.Service
             }
 
             await _listingRepo.UnLinkBizLicence(rentalListingId);
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return (errors, await GetRentalListing(rentalListingId));
         }
@@ -765,7 +765,7 @@ namespace StrDss.Service
 
             var updated = await _listingRepo.DismissIdUpdatedStatusAsync(rentalListingId);
             if (updated)
-                _unitOfWork.Commit();
+                _unitOfWork.SaveChanges();
             return updated;
         }
 

@@ -63,7 +63,7 @@ namespace StrDss.Service
 
             await ProcessBizLicenceUploadSubAsync(upload);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             _logger.LogInformation($"Processed business licences and saved to a temporary table: {processStopwatch.Elapsed.TotalSeconds} seconds");
 
@@ -113,7 +113,7 @@ namespace StrDss.Service
             upload.UploadLinesError = errorCount;
             upload.RegistrationLinesSuccess = 0;
             upload.RegistrationLinesError = 0;
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
         }
 
         private async Task<(string orgCd, string sourceRecordNo)> ProcessLine(DssUploadDelivery upload, string header, DssUploadLine line, CsvReader csvReader)

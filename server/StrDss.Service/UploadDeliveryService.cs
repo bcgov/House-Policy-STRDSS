@@ -93,7 +93,7 @@ namespace StrDss.Service
 
             await _uploadRepo.AddUploadDeliveryAsync(entity);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return errors;
         }

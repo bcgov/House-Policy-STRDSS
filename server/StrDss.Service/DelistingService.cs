@@ -202,7 +202,7 @@ namespace StrDss.Service
 
             emailEntity.ExternalMessageNo = await template.SendEmail();
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
         }
         public async Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownNoticePreviewAsync(TakedownNoticeCreateDto dto)
         {
@@ -394,7 +394,7 @@ namespace StrDss.Service
 
             emailEntity.ExternalMessageNo = await template.SendEmail();
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             await RecordListingActionForEmailAsync(listing.RentalListingId, ListingActionTypes.NonComplianceNotice, emailEntity.EmailMessageId);
         }
@@ -602,7 +602,7 @@ namespace StrDss.Service
 
             emailEntity.ExternalMessageNo = await template.SendEmail();
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             await RecordListingActionForEmailAsync(listing.RentalListingId, ListingActionTypes.TakedownRequest, emailEntity.EmailMessageId);
         }
@@ -762,7 +762,7 @@ namespace StrDss.Service
 
             emailEntity.ExternalMessageNo = await template.SendEmail();
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
         }
         private TakedownRequest GetTakedownRequestTemplate(TakedownRequestCreateDto dto, bool preview = false)
         {
@@ -893,16 +893,16 @@ namespace StrDss.Service
 
             using var transaction = _unitOfWork.BeginTransaction();
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             foreach (var email in emails)
             {
                 email.BatchingEmailMessageId = emailEntity.EmailMessageId;
             }
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
-            _unitOfWork.CommitTransaction(transaction);
+            transaction.Commit();
         }
         public async Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetComplianceOrdersFromListingPreviewAsync(ComplianceOrderDto[] listings)
         {
@@ -1057,7 +1057,7 @@ namespace StrDss.Service
 
             emailEntity.ExternalMessageNo = await template.SendEmail();
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             await RecordListingActionForEmailAsync(listing.RentalListingId, ListingActionTypes.ComplianceOrder, emailEntity.EmailMessageId);
         }
@@ -1071,7 +1071,7 @@ namespace StrDss.Service
                 InitiatingUserIdentityId = _currentUser.Id,
                 SourceEmailMessageId = emailMessageId
             });
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
         }
     }
 }

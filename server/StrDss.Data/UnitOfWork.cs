@@ -3,11 +3,12 @@ using StrDss.Data.Entities;
 
 namespace StrDss.Data
 {
+    /// <summary>Exposes operations to save changes and begin a transaction on the underlying database context.</summary>
     public interface IUnitOfWork
     {
-        bool Commit();
+        /// <summary>Saves changes made to the underlying database context.</summary>
+        void SaveChanges();
         IDbContextTransaction BeginTransaction();
-        void CommitTransaction(IDbContextTransaction transaction);
     }
 
     public class UnitOfWork : IUnitOfWork
@@ -16,28 +17,17 @@ namespace StrDss.Data
 
         public UnitOfWork(DssDbContext dbContext)
         {
-            _dbContext = dbContext;
+            _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         }
 
-        public bool Commit()
+        public void SaveChanges()
         {
-            return _dbContext.SaveChanges() >= 0;
-        }
-
-        public DssDbContext GetDbContext()
-        {
-            return _dbContext;
+            _dbContext.SaveChanges();
         }
 
         public IDbContextTransaction BeginTransaction()
         {
             return _dbContext.Database.BeginTransaction();
         }
-
-        public void CommitTransaction(IDbContextTransaction transaction)
-        {
-            transaction.Commit();
-        }
-
     }
 }

@@ -94,7 +94,7 @@ namespace StrDss.Test
                     && dto.SourceEmailMessageId == null)),
                 Times.Once);
             Assert.True(line.IsProcessed);
-            unitOfWorkMock.Verify(x => x.Commit(), Times.AtLeast(2));
+            unitOfWorkMock.Verify(x => x.SaveChanges(), Times.AtLeast(2));
         }
 
         [Theory]

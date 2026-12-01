@@ -27,18 +27,18 @@ namespace StrDss.Service
     }
     public class RentalListingReportService : ServiceBase, IRentalListingReportService
     {
-        private IOrganizationRepository _orgRepo;
-        private IUploadDeliveryRepository _uploadRepo;
-        private IRentalListingReportRepository _reportRepo;
-        private IPhysicalAddressRepository _addressRepo;
-        private IGeocoderApi _geocoder;
-        private IUserRepository _userRepo;
-        private IEmailMessageService _emailService;
-        private IEmailMessageRepository _emailRepo;
-        private IBizLicenceRepository _bizLicRepo;
-        private IPermitValidationService _permitValidation;
-        private IConfiguration _config;
-        private IListingActionService _listingActionService;
+        private readonly IOrganizationRepository _orgRepo;
+        private readonly IUploadDeliveryRepository _uploadRepo;
+        private readonly IRentalListingReportRepository _reportRepo;
+        private readonly IPhysicalAddressRepository _addressRepo;
+        private readonly IGeocoderApi _geocoder;
+        private readonly IUserRepository _userRepo;
+        private readonly IEmailMessageService _emailService;
+        private readonly IEmailMessageRepository _emailRepo;
+        private readonly IBizLicenceRepository _bizLicRepo;
+        private readonly IPermitValidationService _permitValidation;
+        private readonly IConfiguration _config;
+        private readonly IListingActionService _listingActionService;
 
         public RentalListingReportService(ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor,
             IOrganizationRepository orgRepo, IUploadDeliveryRepository uploadRepo, IRentalListingReportRepository reportRepo, IPhysicalAddressRepository addressRepo,
@@ -46,18 +46,23 @@ namespace StrDss.Service
             IPermitValidationService permitValidation, IConfiguration config, IListingActionService listingActionService, ILogger<StrDssLogger> logger)
             : base(currentUser, validator, unitOfWork, httpContextAccessor, logger)
         {
-            _orgRepo = orgRepo;
-            _uploadRepo = uploadRepo;
-            _reportRepo = reportRepo;
-            _addressRepo = addressRepo;
-            _geocoder = geocoder;
-            _userRepo = userRepo;
-            _emailService = emailService;
-            _emailRepo = emailRepo;
-            _bizLicRepo = bizLicRepo;
-            _permitValidation = permitValidation;
-            _config = config;
-            _listingActionService = listingActionService;
+            ArgumentNullException.ThrowIfNull(currentUser);
+            ArgumentNullException.ThrowIfNull(validator);
+            ArgumentNullException.ThrowIfNull(unitOfWork);
+            ArgumentNullException.ThrowIfNull(httpContextAccessor);
+            ArgumentNullException.ThrowIfNull(logger);
+            _orgRepo = orgRepo ?? throw new ArgumentNullException(nameof(orgRepo));
+            _uploadRepo = uploadRepo ?? throw new ArgumentNullException(nameof(uploadRepo));
+            _reportRepo = reportRepo ?? throw new ArgumentNullException(nameof(reportRepo));
+            _addressRepo = addressRepo ?? throw new ArgumentNullException(nameof(addressRepo));
+            _geocoder = geocoder ?? throw new ArgumentNullException(nameof(geocoder));
+            _userRepo = userRepo ?? throw new ArgumentNullException(nameof(userRepo));
+            _emailService = emailService ?? throw new ArgumentNullException(nameof(emailService));
+            _emailRepo = emailRepo ?? throw new ArgumentNullException(nameof(emailRepo));
+            _bizLicRepo = bizLicRepo ?? throw new ArgumentNullException(nameof(bizLicRepo));
+            _permitValidation = permitValidation ?? throw new ArgumentNullException(nameof(permitValidation));
+            _config = config ?? throw new ArgumentNullException(nameof(config));
+            _listingActionService = listingActionService ?? throw new ArgumentNullException(nameof(listingActionService));
         }
 
         public async Task ProcessRentalReportUploadAsync(DssUploadDelivery upload)
@@ -83,7 +88,7 @@ namespace StrDss.Service
 
                 await _reportRepo.AddRentalListingReportAsync(report);
 
-                _unitOfWork.Commit();
+                _unitOfWork.SaveChanges();
             }
 
             var linesToProcess = await _uploadRepo.GetUploadLinesToProcessAsync(upload.UploadDeliveryId);
@@ -152,7 +157,7 @@ namespace StrDss.Service
             upload.UploadLinesError = totalErrors;
             upload.RegistrationLinesSuccess = doValidateRegistration ? 0 : totalProcessed - totalRegErrors;
             upload.RegistrationLinesError = totalRegErrors;
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             // A batch of 500 lines leaves the upload Pending and must not rebuild the listing summary.
             // Licence, registration, and takedown uploads do not call this method.
@@ -222,7 +227,7 @@ namespace StrDss.Service
             {
                 SaveUploadLine(uploadLine, errors, true, "", !isRegistrationValid, registrationTxt);
                 if (isLastLine)  await _reportRepo.UpdateInactiveListings(upload.ProvidingOrganizationId);
-                _unitOfWork.Commit();
+                _unitOfWork.SaveChanges();
                 return (false, isRegistrationValid);
             }
 
@@ -236,7 +241,7 @@ namespace StrDss.Service
 
             SaveUploadLine(uploadLine, errors, false, systemError, !isRegistrationValid, registrationTxt);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             if (systemError.IsNotEmpty())
             {
@@ -265,11 +270,11 @@ namespace StrDss.Service
                 AddContacts(masterListing, row);
             }
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             await _reportRepo.UpdateListingStatus(upload.ProvidingOrganizationId, masterListing.RentalListingId);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             if (isLastLine)
             {
@@ -593,7 +598,7 @@ namespace StrDss.Service
 
                 _logger.LogInformation($"Address Cleanup (geocoder): {stopwatchForGeocoder.Elapsed.TotalMilliseconds} milliseconds - {processedCount}/{totalCount}");
 
-                _unitOfWork.Commit();
+                _unitOfWork.SaveChanges();
             }
 
             stopwatch.Stop();
@@ -728,8 +733,8 @@ namespace StrDss.Service
                 emailEntity.ExternalMessageNo = await template.SendEmail();
             }
 
-            _unitOfWork.Commit();
-            _unitOfWork.CommitTransaction(transaction);
+            _unitOfWork.SaveChanges();
+            transaction.Commit();
         }
     }
 }

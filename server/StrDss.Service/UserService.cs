@@ -144,7 +144,7 @@ namespace StrDss.Service
 
             using var transaction = _unitOfWork.BeginTransaction();
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             var user = await _userRepo.GetUserByCurrentUser();
 
@@ -184,10 +184,10 @@ namespace StrDss.Service
 
                 emailEntity.ExternalMessageNo = await template.SendEmail();
 
-                _unitOfWork.Commit();
+                _unitOfWork.SaveChanges();
             }
 
-            _unitOfWork.CommitTransaction(transaction);
+            transaction.Commit();
 
             return errors;
         }
@@ -262,7 +262,7 @@ namespace StrDss.Service
 
             using var transaction = _unitOfWork.BeginTransaction();
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             if (user.EmailAddressDsc!.IsEmpty())
             {
@@ -300,9 +300,9 @@ namespace StrDss.Service
 
             emailEntity.ExternalMessageNo = await template.SendEmail();
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
-            _unitOfWork.CommitTransaction(transaction);
+            transaction.Commit();
 
             return errors;
         }
@@ -363,7 +363,7 @@ namespace StrDss.Service
 
             using var transaction = _unitOfWork.BeginTransaction();
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             if (user.EmailAddressDsc!.IsEmpty())
             {
@@ -402,9 +402,9 @@ namespace StrDss.Service
 
             emailEntity.ExternalMessageNo = await template.SendEmail();
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
-            _unitOfWork.CommitTransaction(transaction);
+            transaction.Commit();
 
             return errors;
         }
@@ -428,7 +428,7 @@ namespace StrDss.Service
 
             await _userRepo.UpdateIsEnabled(dto);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return errors;
         }
@@ -454,7 +454,7 @@ namespace StrDss.Service
 
             await _userRepo.AcceptTermsConditions();
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return errors;
         }
@@ -463,7 +463,7 @@ namespace StrDss.Service
         {
             await _userRepo.UpdateUserNamesAsync(userId, firstName, LastName);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
         }
 
         public async Task<UserDto?> GetUserByIdAsync(long userId)
@@ -477,7 +477,7 @@ namespace StrDss.Service
             if (errors.Count > 0) return errors;
 
             await _userRepo.UpdateUserAsync(dto);
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return errors;
         }
@@ -555,7 +555,7 @@ namespace StrDss.Service
 
             var entity = await _userRepo.CreateApsUserAsync(dto);
             
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return (errors, entity.UserIdentityId);
         }

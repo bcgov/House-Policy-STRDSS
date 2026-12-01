@@ -79,7 +79,7 @@ namespace StrDss.Service
             upload.UploadLinesError = 0;
             upload.RegistrationLinesSuccess = 0;
             upload.RegistrationLinesError = 0;
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             processStopwatch.Stop();
 
@@ -140,7 +140,7 @@ namespace StrDss.Service
             line.IsProcessed = true;
             line.IsRegistrationFailure = false;
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             await _listingActionService.RecordActionAsync(new RecordListingActionDto
             {
@@ -149,7 +149,7 @@ namespace StrDss.Service
                 TakedownReason = normalizedReason,
                 SourceEmailMessageId = emailEntity?.EmailMessageId
             });
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             _logger.LogInformation($"Takedown Confirmation - listing taken down successfully - ({row.OrgCd} - {row.ListingId})");
 

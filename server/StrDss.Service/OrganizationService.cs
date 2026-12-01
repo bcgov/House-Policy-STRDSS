@@ -115,7 +115,7 @@ namespace StrDss.Service
 
             var entity = await _orgRepo.CreatePlatformAsync(dto);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return (errors, entity.OrganizationId);
         }
@@ -156,7 +156,7 @@ namespace StrDss.Service
 
             await _orgRepo.UpdatePlatformAsync(dto);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return errors;
         }
@@ -202,7 +202,7 @@ namespace StrDss.Service
 
             var entity = await _orgRepo.CreatePlatformSubAsync(dto);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return (errors, entity.OrganizationId);
         }
@@ -250,7 +250,7 @@ namespace StrDss.Service
 
             await _orgRepo.UpdatePlatformSubAsync(dto);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return errors;
         }
@@ -277,7 +277,7 @@ namespace StrDss.Service
 
             await _orgRepo.UpdateLocalGovAsync(dto);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return errors;
         }
@@ -320,7 +320,7 @@ namespace StrDss.Service
 
             await _orgRepo.UpdateJurisdictionAsync(dto);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             return errors;
         }

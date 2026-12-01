@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using StrDss.Common;
@@ -14,8 +13,8 @@ namespace StrDss.Data.Repositories
     }
     public class EmailMessageRepository : RepositoryBase<DssEmailMessage>, IEmailMessageRepository
     {
-        public EmailMessageRepository(DssDbContext dbContext, IMapper mapper, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
-            : base(dbContext, mapper, currentUser, logger)
+        public EmailMessageRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
+            : base(dbContext, currentUser, logger)
         {
         }
 

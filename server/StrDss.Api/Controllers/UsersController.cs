@@ -1,5 +1,4 @@
-﻿using Asp.Versioning;
-using AutoMapper;
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using StrDss.Api.Authorization;
 using StrDss.Common;
@@ -16,9 +15,9 @@ namespace StrDss.Api.Controllers
     {
         private IUserService _userService;
 
-        public UsersController(ICurrentUser currentUser, IMapper mapper, IConfiguration config, ILogger<StrDssLogger> logger,
+        public UsersController(ICurrentUser currentUser, IConfiguration config, ILogger<StrDssLogger> logger,
             IUserService userService)
-            : base(currentUser, mapper, config, logger)
+            : base(currentUser, config, logger)
         {
             _userService = userService;
         }

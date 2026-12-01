@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using CsvHelper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
@@ -41,11 +40,11 @@ namespace StrDss.Service
         private IConfiguration _config;
         private IListingActionService _listingActionService;
 
-        public RentalListingReportService(ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IMapper mapper, IHttpContextAccessor httpContextAccessor,
+        public RentalListingReportService(ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor,
             IOrganizationRepository orgRepo, IUploadDeliveryRepository uploadRepo, IRentalListingReportRepository reportRepo, IPhysicalAddressRepository addressRepo,
             IGeocoderApi geocoder, IUserRepository userRepo, IEmailMessageService emailService, IEmailMessageRepository emailRepo, IBizLicenceRepository bizLicRepo,
             IPermitValidationService permitValidation, IConfiguration config, IListingActionService listingActionService, ILogger<StrDssLogger> logger)
-            : base(currentUser, validator, unitOfWork, mapper, httpContextAccessor, logger)
+            : base(currentUser, validator, unitOfWork, httpContextAccessor, logger)
         {
             _orgRepo = orgRepo;
             _uploadRepo = uploadRepo;
@@ -302,18 +301,31 @@ namespace StrDss.Service
             uploadLine.IsProcessed = true;
         }
 
+        private static void ApplyRowToListing(RentalListingRowUntyped row, DssRentalListing listing)
+        {
+            listing.PlatformListingNo = row.ListingId;
+            listing.PlatformListingUrl = row.ListingUrl;
+            listing.BusinessLicenceNo = row.BusLicNo;
+            listing.BcRegistryNo = !string.IsNullOrEmpty(row.RegNo) ? row.RegNo : row.BcRegNo;
+            listing.IsEntireUnit = row.IsEntireUnit == "Y";
+            listing.AvailableBedroomsQty = CommonUtils.StringToShort(row.BedroomsQty);
+            listing.NightsBookedQty = CommonUtils.StringToShort(row.NightsBookedQty);
+            listing.SeparateReservationsQty = CommonUtils.StringToShort(row.ReservationsQty);
+        }
+
         private async Task<DssRentalListing> CreateOrUpdateRentalListing(DssRentalListingReport report, OrganizationDto offeringOrg, RentalListingRowUntyped row)
         {
             var listing = await _reportRepo.GetRentalListingAsync(report.RentalListingReportId, offeringOrg.OrganizationId, row.ListingId);
 
             if (listing == null)
             {
-                listing = _mapper.Map<DssRentalListing>(row);
+                listing = new DssRentalListing();
+                ApplyRowToListing(row, listing);
                 await _reportRepo.AddRentalListingAsync(listing);
             }
             else
             {
-                _mapper.Map(row, listing);
+                ApplyRowToListing(row, listing);
                 _reportRepo.DeleteListingContacts(listing.RentalListingId);
             }
 
@@ -361,7 +373,7 @@ namespace StrDss.Service
                 || (physicalAddress.IsMatchVerified != null && physicalAddress.IsMatchVerified.Value))
             {
                 //create a new physical address, link to the previous address, and flag is_changed_original_address
-                var newAddress = _mapper.Map<DssPhysicalAddress>(physicalAddress);
+                var newAddress = _addressRepo.CopyAddress(physicalAddress);
                 newAddress.OriginalAddressTxt = row.RentalAddress;
                 newAddress.PhysicalAddressId = 0;
 
@@ -429,7 +441,8 @@ namespace StrDss.Service
 
             if (masterListing == null)
             {
-                masterListing = _mapper.Map<DssRentalListing>(row);
+                masterListing = new DssRentalListing();
+                ApplyRowToListing(row, masterListing);
                 await _reportRepo.AddRentalListingAsync(masterListing);
             }
             else
@@ -437,7 +450,7 @@ namespace StrDss.Service
                 if (reportPeriodYm < masterListing!.DerivedFromRentalListing!.IncludingRentalListingReport!.ReportPeriodYm)
                     return (false, masterListing);
 
-                _mapper.Map(row, masterListing);
+                ApplyRowToListing(row, masterListing);
                 _reportRepo.DeleteListingContacts(masterListing.RentalListingId);
             }
 

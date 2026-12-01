@@ -187,6 +187,15 @@ $dataExports = @(
         )
     },
     @{
+        # Keep this after listings and contacts: it is a denormalized read table
+        # with a foreign key to the listing table and values derived from contacts.
+        Number = 175
+        Name   = 'dss_rental_listing_summary'
+        Tables = @(
+            'public.dss_rental_listing_summary'
+        )
+    },
+    @{
         Name   = 'dss_upload_delivery'
         Tables = @(
             'public.dss_upload_delivery'

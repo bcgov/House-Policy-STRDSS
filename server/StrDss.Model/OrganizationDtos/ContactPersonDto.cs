@@ -1,25 +1,23 @@
-﻿namespace StrDss.Model.OrganizationDtos
+﻿using Facet;
+using StrDss.Data.Entities;
+
+namespace StrDss.Model.OrganizationDtos
 {
-    public class ContactPersonDto
+    [Facet(typeof(DssOrganizationContactPerson),
+        Include = [
+            nameof(DssOrganizationContactPerson.OrganizationContactPersonId),
+            nameof(DssOrganizationContactPerson.GivenNm),
+            nameof(DssOrganizationContactPerson.FamilyNm),
+            nameof(DssOrganizationContactPerson.PhoneNo),
+            nameof(DssOrganizationContactPerson.EmailAddressDsc),
+            nameof(DssOrganizationContactPerson.ContactedThroughOrganizationId),
+            nameof(DssOrganizationContactPerson.EmailMessageType),
+            nameof(DssOrganizationContactPerson.UpdDtm),
+            nameof(DssOrganizationContactPerson.UpdUserGuid)
+        ])]
+    public partial class ContactPersonDto
     {
-        public long OrganizationContactPersonId { get; set; }
-
+        [MapFrom("IsPrimary ?? false")]
         public bool IsPrimary { get; set; }
-
-        public string? GivenNm { get; set; }
-
-        public string? FamilyNm { get; set; }
-
-        public string? PhoneNo { get; set; }
-
-        public string EmailAddressDsc { get; set; } = null!;
-
-        public long ContactedThroughOrganizationId { get; set; }
-
-        public string? EmailMessageType { get; set; }
-
-        public DateTime UpdDtm { get; set; }
-
-        public Guid? UpdUserGuid { get; set; }
     }
 }

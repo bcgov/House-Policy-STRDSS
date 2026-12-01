@@ -1,14 +1,19 @@
-﻿using System.Text.Json.Serialization;
+using Facet;
+using StrDss.Data.Entities;
+using System.Text.Json.Serialization;
 
 namespace StrDss.Model.OrganizationDtos
 {
-    public class PlatformTypeDto
+    [Facet(typeof(DssPlatformType), Include = [])]
+    public partial class PlatformTypeDto
     {
         [JsonPropertyName("label")]
-        public string PlatformTypeNm { get; set; }
+        [MapFrom(nameof(DssPlatformType.PlatformTypeNm))]
+        public string PlatformTypeNm { get; set; } = null!;
 
         [JsonPropertyName("value")]
-        public string PlatformType { get; set; }
+        [MapFrom(nameof(DssPlatformType.PlatformType))]
+        public string PlatformType { get; set; } = null!;
     } 
 
         

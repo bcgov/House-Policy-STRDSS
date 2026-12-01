@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Ganss.Xss;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
@@ -40,11 +39,11 @@ namespace StrDss.Service
         private IEmailMessageRepository _emailRepo;
         private IListingActionService _listingActionService;
 
-        public DelistingService(ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IMapper mapper, IHttpContextAccessor httpContextAccessor,
+        public DelistingService(ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor,
             IRentalListingRepository listingRepo,
             IConfiguration config, IEmailMessageService emailService, IOrganizationService orgService, IEmailMessageRepository emailRepo,
             IListingActionService listingActionService, ILogger<StrDssLogger> logger)
-            : base(currentUser, validator, unitOfWork, mapper, httpContextAccessor, logger)
+            : base(currentUser, validator, unitOfWork, httpContextAccessor, logger)
         {
             _listingRepo = listingRepo;
             _config = config;

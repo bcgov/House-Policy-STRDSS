@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using CsvHelper.TypeConversion;
 using CsvHelper;
 using Microsoft.AspNetCore.Http;
@@ -31,8 +30,8 @@ namespace StrDss.Service
 
         public UploadDeliveryService(
             IUploadDeliveryRepository uploadRepo, IOrganizationRepository orgRepo,
-            ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IMapper mapper, IHttpContextAccessor httpContextAccessor, ILogger<StrDssLogger> logger) 
-            : base(currentUser, validator, unitOfWork, mapper, httpContextAccessor, logger)
+            ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor, ILogger<StrDssLogger> logger) 
+            : base(currentUser, validator, unitOfWork, httpContextAccessor, logger)
         {
             _uploadRepo = uploadRepo;
             _orgRepo = orgRepo;

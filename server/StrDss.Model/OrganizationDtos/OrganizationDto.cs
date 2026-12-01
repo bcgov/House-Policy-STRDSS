@@ -1,37 +1,46 @@
-﻿using System.Text.Json.Serialization;
+﻿using Facet;
+using StrDss.Data.Entities;
+using System.Text.Json.Serialization;
 
 namespace StrDss.Model.OrganizationDtos
 {
-    public class OrganizationDto
+    [Facet(typeof(DssOrganization),
+        Include = [
+            nameof(DssOrganization.OrganizationType),
+            nameof(DssOrganization.OrganizationCd),
+            nameof(DssOrganization.EconomicRegionDsc),
+            nameof(DssOrganization.LocalGovernmentType),
+            nameof(DssOrganization.ManagingOrganizationId),
+            nameof(DssOrganization.UpdDtm),
+            nameof(DssOrganization.UpdUserGuid),
+            nameof(DssOrganization.IsLgParticipating),
+            nameof(DssOrganization.IsPrincipalResidenceRequired),
+            nameof(DssOrganization.IsBusinessLicenceRequired),
+            nameof(DssOrganization.IsStrProhibited),
+            nameof(DssOrganization.IsStraaExempt),
+            nameof(DssOrganization.IsActive),
+            nameof(DssOrganization.PlatformType),
+            nameof(DssOrganization.BusinessLicenceFormatTxt)
+        ],
+        NestedFacets = [typeof(ContactPersonDto)])]
+    public partial class OrganizationDto
     {
         [JsonPropertyName("value")]
+        [MapFrom(nameof(DssOrganization.OrganizationId))]
         public long OrganizationId { get; set; }
 
-        public string OrganizationType { get; set; } = null!;
-
-        public string OrganizationCd { get; set; } = null!;
-
         [JsonPropertyName("label")]
+        [MapFrom(nameof(DssOrganization.OrganizationNm))]
         public string OrganizationNm { get; set; } = null!;
 
         [JsonIgnore]
+        [MapFrom(nameof(DssOrganization.AreaGeometry), IncludeInProjection = false)]
         public NetTopologySuite.Geometries.Geometry? AreaGeometry { get; set; }
-        public string? EconomicRegionDsc { get; set; }
-        public string? LocalGovernmentType { get; set; }
-        public long? ManagingOrganizationId { get; set; }
 
-        public DateTime UpdDtm { get; set; }
-
-        public Guid? UpdUserGuid { get; set; }
-        public bool? IsLgParticipating { get; set; }
-        public bool? IsPrincipalResidenceRequired { get; set; }
-        public bool? IsBusinessLicenceRequired { get; set; }
-        public bool? IsStrProhibited { get; set; }
-        public bool? IsStraaExempt { get; set; }
-        public bool? IsActive { get; set; }
-        public string? PlatformType { get; set; }
-        public string? BusinessLicenceFormatTxt { get; set; }
+        /// <remarks>
+        /// Not part of <see cref="Projection"/>; repositories load contacts separately when a caller needs them.
+        /// </remarks>
+        [MapFrom(nameof(DssOrganization.DssOrganizationContactPeople), IncludeInProjection = false)]
         public virtual ICollection<ContactPersonDto> ContactPeople { get; set; } = new List<ContactPersonDto>();
-
     }
 }

@@ -1,11 +1,19 @@
-﻿namespace StrDss.Model.UserDtos
+﻿using Facet;
+using StrDss.Data.Entities;
+
+namespace StrDss.Model.UserDtos
 {
-    public class RoleUpdateDto
+    [Facet(typeof(DssUserRole),
+        Include = [
+            nameof(DssUserRole.UserRoleCd),
+            nameof(DssUserRole.UserRoleNm),
+            nameof(DssUserRole.UserRoleDsc),
+            nameof(DssUserRole.UpdDtm)
+        ],
+        GenerateToSource = true,
+        GenerateProjection = false)]
+    public partial class RoleUpdateDto
     {
-        public string UserRoleCd { get; set; } = null!;
-        public string UserRoleNm { get; set; } = null!;
-        public string? UserRoleDsc { get; set; } = null!;
         public virtual ICollection<string> Permissions { get; set; } = new List<string>();
-        public DateTime? UpdDtm { get; set; }
     }
 }

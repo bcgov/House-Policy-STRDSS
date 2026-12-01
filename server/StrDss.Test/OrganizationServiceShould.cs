@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -34,7 +33,7 @@ namespace StrDss.Test
                 .Returns((string? _, Expression<Func<DssOrganization, DropdownNumDto>> projection) =>
                     Task.FromResult(organizations.AsQueryable().Select(projection).ToList()));
             var service = new OrganizationService(Mock.Of<ICurrentUser>(), Mock.Of<IFieldValidatorService>(),
-                Mock.Of<IUnitOfWork>(), Mock.Of<IMapper>(), Mock.Of<IHttpContextAccessor>(),
+                Mock.Of<IUnitOfWork>(), Mock.Of<IHttpContextAccessor>(),
                 NullLogger<StrDssLogger>.Instance, repository.Object, Mock.Of<ICodeSetRepository>());
 
             var actual = await service.GetOrganizationsDropdownAsync(type);

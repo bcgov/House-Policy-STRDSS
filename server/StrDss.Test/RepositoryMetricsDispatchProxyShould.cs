@@ -17,9 +17,9 @@ public class RepositoryMetricsDispatchProxyShould
 
         Assert.Equal(42, result);
 
-        var duration = Assert.Single(measurements.DoubleMeasurements.Where(
-            measurement => measurement.InstrumentName ==
-                           "strdss.repository.operation.duration"));
+        var duration = Assert.Single(
+            measurements.DoubleMeasurements, 
+            measurement => measurement.InstrumentName == "strdss.repository.operation.duration");
 
         Assert.True(duration.Value >= 0);
         Assert.Equal(nameof(ITestRepository), duration.Tags["repository"]);
@@ -39,12 +39,11 @@ public class RepositoryMetricsDispatchProxyShould
 
         Assert.Equal("Repository failed.", exception.Message);
 
-        var duration = Assert.Single(measurements.DoubleMeasurements.Where(
-            measurement => measurement.InstrumentName ==
-                           "strdss.repository.operation.duration"));
-        var error = Assert.Single(measurements.LongMeasurements.Where(
-            measurement => measurement.InstrumentName ==
-                           "strdss.repository.operation.errors"));
+        var duration = Assert.Single(measurements.DoubleMeasurements, measurement => measurement.InstrumentName ==
+                           "strdss.repository.operation.duration");
+
+        var error = Assert.Single(measurements.LongMeasurements, measurement => measurement.InstrumentName ==
+                           "strdss.repository.operation.errors");
 
         Assert.Equal("error", duration.Tags["outcome"]);
         Assert.Equal(1, error.Value);

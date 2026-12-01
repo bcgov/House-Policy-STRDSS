@@ -1,5 +1,4 @@
-﻿using Asp.Versioning;
-using AutoMapper;
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using StrDss.Api.Authorization;
 using StrDss.Common;
@@ -17,9 +16,9 @@ namespace StrDss.Api.Controllers
     {
         private IOrganizationService _orgService;
 
-        public OrganizationsController(ICurrentUser currentUser, IMapper mapper, IConfiguration config, ILogger<StrDssLogger> logger,
+        public OrganizationsController(ICurrentUser currentUser, IConfiguration config, ILogger<StrDssLogger> logger,
             IOrganizationService orgService) 
-            : base(currentUser, mapper, config, logger)
+            : base(currentUser, config, logger)
         {
             _orgService = orgService;
         }

@@ -1,43 +1,48 @@
-﻿using StrDss.Model.OrganizationDtos;
+﻿using Facet;
+using Facet.Mapping;
+using StrDss.Data.Entities;
+using StrDss.Model.OrganizationDtos;
 using System.Text.Json.Serialization;
 
 namespace StrDss.Model.UserDtos
 {
-    public class UserDto
+    [Facet(typeof(DssUserIdentity),
+        Include = [
+            nameof(DssUserIdentity.UserIdentityId),
+            nameof(DssUserIdentity.ExternalIdentityCd),
+            nameof(DssUserIdentity.DisplayNm),
+            nameof(DssUserIdentity.IdentityProviderNm),
+            nameof(DssUserIdentity.IsEnabled),
+            nameof(DssUserIdentity.AccessRequestStatusCd),
+            nameof(DssUserIdentity.AccessRequestDtm),
+            nameof(DssUserIdentity.AccessRequestJustificationTxt),
+            nameof(DssUserIdentity.GivenNm),
+            nameof(DssUserIdentity.FamilyNm),
+            nameof(DssUserIdentity.EmailAddressDsc),
+            nameof(DssUserIdentity.BusinessNm),
+            nameof(DssUserIdentity.TermsAcceptanceDtm),
+            nameof(DssUserIdentity.RepresentedByOrganizationId),
+            nameof(DssUserIdentity.UpdDtm),
+            nameof(DssUserIdentity.RepresentedByOrganization)
+        ],
+        NestedFacets = [typeof(OrganizationDto)],
+        Configuration = typeof(UserDtoMapConfig))]
+    public partial class UserDto
     {
-        public long UserIdentityId { get; set; }
-
         [JsonIgnore]
+        [MapFrom(nameof(DssUserIdentity.UserGuid))]
         public Guid UserGuid { get; set; }
-        public string? ExternalIdentityCd { get; set; }
 
-        public string DisplayNm { get; set; } = null!;
-
-        public string IdentityProviderNm { get; set; } = null!;
-
-        public bool IsEnabled { get; set; }
-
-        public string AccessRequestStatusCd { get; set; } = null!;
-
-        public DateTime? AccessRequestDtm { get; set; }
         public DateTime? AccessGrantedDtm { get; set; }
 
-        public string? AccessRequestJustificationTxt { get; set; }
-
-        public string? GivenNm { get; set; }
-
-        public string? FamilyNm { get; set; }
-
-        public string? EmailAddressDsc { get; set; }
-
-        public string? BusinessNm { get; set; }
-
-        public DateTime? TermsAcceptanceDtm { get; set; }
-
-        public long? RepresentedByOrganizationId { get; set; }
-
-        public DateTime UpdDtm { get; set; }
-        public virtual OrganizationDto? RepresentedByOrganization { get; set; }
         public List<string> RoleCds { get; set; } = new List<string>();
+    }
+
+    public class UserDtoMapConfig : IFacetProjectionMapConfiguration<DssUserIdentity, UserDto>
+    {
+        public static void ConfigureProjection(IFacetProjectionBuilder<DssUserIdentity, UserDto> builder)
+        {
+            builder.Map(d => d.RoleCds, s => s.DssUserRoleAssignments.Select(x => x.UserRoleCd).ToList());
+        }
     }
 }

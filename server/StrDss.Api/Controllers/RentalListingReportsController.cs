@@ -1,5 +1,4 @@
-﻿using Asp.Versioning;
-using AutoMapper;
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using StrDss.Api.Authorization;
 using StrDss.Api.Models;
@@ -16,8 +15,8 @@ namespace StrDss.Api.Controllers
     {
         private IUploadDeliveryService _uploadService;
 
-        public RentalListingReportsController(ICurrentUser currentUser, IMapper mapper, IConfiguration config, ILogger<StrDssLogger> logger,
-            IUploadDeliveryService uploadService) : base(currentUser, mapper, config, logger)
+        public RentalListingReportsController(ICurrentUser currentUser, IConfiguration config, ILogger<StrDssLogger> logger,
+            IUploadDeliveryService uploadService) : base(currentUser, config, logger)
         {
             _uploadService = uploadService;
         }

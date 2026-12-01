@@ -1,10 +1,16 @@
-﻿namespace StrDss.Model
+﻿using Facet;
+using StrDss.Data.Entities;
+
+namespace StrDss.Model
 {
-    public class BizLicenceSearchDto
+    [Facet(typeof(DssBusinessLicence),
+        Include = [
+            nameof(DssBusinessLicence.BusinessLicenceId),
+            nameof(DssBusinessLicence.BusinessLicenceNo),
+            nameof(DssBusinessLicence.PhysicalRentalAddressTxt),
+            nameof(DssBusinessLicence.ProvidingOrganizationId)
+        ])]
+    public partial class BizLicenceSearchDto
     {
-        public long BusinessLicenceId { get; set; }
-        public string BusinessLicenceNo { get; set; } = null!;
-        public string? PhysicalRentalAddressTxt { get; set; }
-        public long ProvidingOrganizationId { get; set; }
     }
 }

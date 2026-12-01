@@ -33,7 +33,7 @@ public class UserRepositoryShould : DatabaseTestBase
     [InlineData("CurrentUserExternalIdentity", true, false)]
     public async Task GetUserAndPermissions_ProjectOnlyRequiredFields(string lookup, bool hasOrganization, bool hasRoles)
     {
-        var userId = await DbContext.DssUserIdentities.AsNoTracking()
+        var userId = await DbContext.DssUserIdentities
             .Where(x => x.RepresentedByOrganizationId != null
                 && x.DssUserRoleAssignments.Any(role => role.UserRoleCdNavigation.DssUserRolePrivileges.Any()))
             .OrderBy(x => x.UserIdentityId)
@@ -58,12 +58,12 @@ public class UserRepositoryShould : DatabaseTestBase
         var entity = await DbContext.DssUserIdentities.AsNoTracking()
             .Include(x => x.RepresentedByOrganization)
             .FirstAsync(x => x.UserIdentityId == userId);
-        var expectedUser = Mapper.Map<UserDto>(entity);
-        var expectedRoleCds = await DbContext.DssUserRoleAssignments.AsNoTracking()
+        var expectedUser = new UserDto(entity);
+        var expectedRoleCds = await DbContext.DssUserRoleAssignments
             .Where(x => x.UserIdentityId == userId)
             .Select(x => x.UserRoleCd)
             .ToListAsync();
-        var expectedPermissions = await DbContext.DssUserRoleAssignments.AsNoTracking()
+        var expectedPermissions = await DbContext.DssUserRoleAssignments
             .Where(x => x.UserIdentityId == userId)
             .SelectMany(x => x.UserRoleCdNavigation.DssUserRolePrivileges)
             .Select(x => x.UserPrivilegeCd)
@@ -76,7 +76,7 @@ public class UserRepositoryShould : DatabaseTestBase
 
         var interceptor = new QueryCaptureInterceptor();
         await using var context = CreateDbContext(interceptor);
-        var repository = new UserRepository(context, Mapper, CurrentUser, NullLogger<StrDssLogger>.Instance);
+        var repository = new UserRepository(context, CurrentUser, NullLogger<StrDssLogger>.Instance);
 
         var (user, permissions) = await LookupAsync(repository, lookup, entity.UserGuid, entity.DisplayNm);
 
@@ -134,7 +134,7 @@ public class UserRepositoryShould : DatabaseTestBase
 
         var interceptor = new QueryCaptureInterceptor();
         await using var context = CreateDbContext(interceptor);
-        var repository = new UserRepository(context, Mapper, CurrentUser, NullLogger<StrDssLogger>.Instance);
+        var repository = new UserRepository(context, CurrentUser, NullLogger<StrDssLogger>.Instance);
 
         var (user, permissions) = await LookupAsync(repository, lookup, guid, $"missing_{guid:N}");
 
@@ -142,6 +142,200 @@ public class UserRepositoryShould : DatabaseTestBase
         Assert.Empty(permissions);
         Assert.Single(interceptor.Commands);
         Assert.Empty(context.ChangeTracker.Entries());
+    }
+
+    [Fact]
+    public async Task UserLists_ApplyStatusSearchOrganizationAndPagingInTheDatabase()
+    {
+        var viewUser = await DbContext.DssUserIdentityViews
+            .Where(x => x.RepresentedByOrganizationId != null && x.GivenNm != null)
+            .OrderBy(x => x.UserIdentityId).FirstAsync();
+        var repository = CreateRepository(DbContext);
+
+        var all = await repository.GetUserListAsync("All", "", null, 0, 1, "UserIdentityId", "asc");
+        var filtered = await repository.GetUserListAsync(viewUser.AccessRequestStatusCd!, viewUser.GivenNm!,
+            viewUser.RepresentedByOrganizationId, 10, 1, "UserIdentityId", "asc");
+
+        Assert.Equal(await DbContext.DssUserIdentityViews.CountAsync(), all.PageInfo.TotalCount);
+        Assert.Contains(all.SourceList, x => x.UserIdentityId == viewUser.UserIdentityId);
+        Assert.All(filtered.SourceList, x =>
+            Assert.Equal(viewUser.AccessRequestStatusCd, x.AccessRequestStatusCd));
+        Assert.Contains(filtered.SourceList, x => x.UserIdentityId == viewUser.UserIdentityId);
+        Assert.True(filtered.PageInfo.ItemCount <= 10);
+    }
+
+    [Fact]
+    public async Task UserReads_ReturnProjectedUsersForIdGuidAndCurrentIdentity()
+    {
+        var entity = await DbContext.DssUserIdentities.AsNoTracking()
+            .OrderBy(x => x.UserIdentityId).FirstAsync();
+        var expected = new UserDto(entity);
+        var repository = CreateRepository(DbContext);
+
+        AssertUserEqual(expected, await repository.GetUserById(entity.UserIdentityId));
+        AssertUserEqual(expected, await repository.GetUserByGuid(entity.UserGuid));
+        CurrentUser.IsBcServicesCard = false;
+        CurrentUser.UserGuid = entity.UserGuid;
+        AssertUserEqual(expected, await repository.GetUserByCurrentUser());
+
+        var externalIdentity = $"user_read_{Guid.NewGuid():N}";
+        await DbContext.DssUserIdentities.Where(x => x.UserIdentityId == entity.UserIdentityId)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.ExternalIdentityCd, externalIdentity));
+        expected = new UserDto(await DbContext.DssUserIdentities.AsNoTracking()
+            .SingleAsync(x => x.UserIdentityId == entity.UserIdentityId));
+        CurrentUser.IsBcServicesCard = true;
+        CurrentUser.ExternalIdentityCd = externalIdentity;
+        AssertUserEqual(expected, await repository.GetUserByCurrentUser());
+        Assert.Null(await repository.GetUserById(long.MaxValue));
+        Assert.Null(await repository.GetUserByGuid(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public async Task GetUserById_ReturnsAccessGrantedTimestampFromEmailMessage()
+    {
+        var userId = await DbContext.DssUserIdentities.Select(x => x.UserIdentityId).FirstAsync();
+        var grantedMessage = new DssEmailMessage
+        {
+            EmailMessageType = EmailMessageTypes.AccessGranted,
+            AffectedByUserIdentityId = userId,
+            MessageDeliveryDtm = DateTime.UtcNow,
+            MessageTemplateDsc = "Integration test",
+            IsSubmitterCcRequired = false,
+            UpdDtm = DateTime.UtcNow
+        };
+        await DbContext.DssEmailMessages.AddAsync(grantedMessage);
+        await DbContext.SaveChangesAsync();
+        DbContext.ChangeTracker.Clear();
+        var expectedAccessGrantedDtm = await DbContext.DssEmailMessages
+            .Where(x => x.EmailMessageId == grantedMessage.EmailMessageId)
+            .Select(x => x.UpdDtm).SingleAsync();
+        var repository = CreateRepository(DbContext);
+
+        var user = await repository.GetUserById(userId);
+
+        Assert.NotNull(user);
+        Assert.Equal(expectedAccessGrantedDtm, user.AccessGrantedDtm);
+    }
+
+    [Fact]
+    public async Task AdminStatusAndApsReads_QueryDatabaseRows()
+    {
+        var repository = CreateRepository(DbContext);
+        var expectedAdminIds = await DbContext.DssUserRoleAssignments
+            .Where(x => x.UserRoleCd == Roles.CeuAdmin && x.UserIdentity.IsEnabled)
+            .Select(x => x.UserIdentityId).OrderBy(x => x).ToListAsync();
+        var statuses = await repository.GetAccessRequestStatuses();
+
+        Assert.Equal(expectedAdminIds, (await repository.GetAdminUsers()).Select(x => x.UserIdentityId).OrderBy(x => x));
+        Assert.Equal(await DbContext.DssAccessRequestStatuses.CountAsync(), statuses.Count);
+        var displayName = await DbContext.DssUserIdentities.Select(x => x.DisplayNm).FirstAsync();
+        Assert.True(await repository.ApsUserExists(displayName));
+        Assert.False(await repository.ApsUserExists($"missing_{Guid.NewGuid():N}"));
+    }
+
+    [Fact]
+    public async Task CreateUser_PersistsDtoValues()
+    {
+        await ResetUserIdentitySequenceAsync();
+        var organizationId = await DbContext.DssOrganizations.Select(x => x.OrganizationId).FirstAsync();
+        var dto = new UserCreateDto
+        {
+            UserGuid = Guid.NewGuid(), ExternalIdentityCd = $"create_{Guid.NewGuid():N}", DisplayNm = "Created user",
+            IdentityProviderNm = "idir", IsEnabled = true, AccessRequestStatusCd = "Approved",
+            AccessRequestDtm = DateTime.UtcNow, AccessRequestJustificationTxt = "Integration test", GivenNm = "Created",
+            FamilyNm = "User", EmailAddressDsc = "created@example.test", BusinessNm = "Test business",
+            TermsAcceptanceDtm = DateTime.UtcNow, RepresentedByOrganizationId = organizationId
+        };
+        var repository = CreateRepository(DbContext);
+
+        await repository.CreateUserAsync(dto);
+        await DbContext.SaveChangesAsync();
+        DbContext.ChangeTracker.Clear();
+
+        var persisted = await DbContext.DssUserIdentities.SingleAsync(x => x.UserGuid == dto.UserGuid);
+        Assert.Equal(dto.DisplayNm, persisted.DisplayNm);
+        Assert.Equal(dto.ExternalIdentityCd, persisted.ExternalIdentityCd);
+        Assert.Equal(dto.RepresentedByOrganizationId, persisted.RepresentedByOrganizationId);
+    }
+
+    [Fact]
+    public async Task UserWorkflowUpdates_PersistAllPublicMutationMethods()
+    {
+        var entity = await DbContext.DssUserIdentities.OrderBy(x => x.UserIdentityId).FirstAsync();
+        var organizationId = await DbContext.DssOrganizations.Select(x => x.OrganizationId).FirstAsync();
+        var roles = await DbContext.DssUserRoles.Select(x => x.UserRoleCd).Take(3).ToListAsync();
+        var timestamp = DateTime.UtcNow;
+        var repository = CreateRepository(DbContext);
+        var fullUpdate = await repository.GetUserById(entity.UserIdentityId);
+        Assert.NotNull(fullUpdate);
+        fullUpdate.DisplayNm = "Fully updated user";
+        fullUpdate.GivenNm = "Updated";
+        fullUpdate.FamilyNm = "Person";
+        fullUpdate.EmailAddressDsc = "updated@example.test";
+        fullUpdate.IsEnabled = false;
+        fullUpdate.RepresentedByOrganizationId = organizationId;
+        fullUpdate.UpdDtm = timestamp;
+        await repository.UpdateUserAsync(fullUpdate);
+        await DbContext.SaveChangesAsync();
+        DbContext.ChangeTracker.Clear();
+
+        await repository.UpdateUserAsync(new UserUpdateDto
+        {
+            UserIdentityId = entity.UserIdentityId, RepresentedByOrganizationId = organizationId,
+            IsEnabled = true, UpdDtm = timestamp.AddMinutes(1), RoleCds = [roles[0], roles[0], roles[1]]
+        });
+        await DbContext.SaveChangesAsync();
+
+        await repository.DenyAccessRequest(new AccessRequestDenyDto { UserIdentityId = entity.UserIdentityId, UpdDtm = timestamp.AddMinutes(2) });
+        await DbContext.SaveChangesAsync();
+        await repository.ApproveAccessRequest(new AccessRequestApproveDto
+        {
+            UserIdentityId = entity.UserIdentityId, RepresentedByOrganizationId = organizationId, IsEnabled = true,
+            UpdDtm = timestamp.AddMinutes(3)
+        }, roles[2]);
+        await DbContext.SaveChangesAsync();
+        await repository.UpdateIsEnabled(new UpdateIsEnabledDto { UserIdentityId = entity.UserIdentityId, IsEnabled = false, UpdDtm = timestamp.AddMinutes(4) });
+        await repository.UpdateUserNamesAsync(entity.UserIdentityId, "Final", "Name");
+        CurrentUser.Id = entity.UserIdentityId;
+        await repository.AcceptTermsConditions();
+        await DbContext.SaveChangesAsync();
+        DbContext.ChangeTracker.Clear();
+
+        var persisted = await DbContext.DssUserIdentities.Include(x => x.DssUserRoleAssignments)
+            .SingleAsync(x => x.UserIdentityId == entity.UserIdentityId);
+        Assert.Equal("Final", persisted.GivenNm);
+        Assert.Equal("Name", persisted.FamilyNm);
+        Assert.False(persisted.IsEnabled);
+        Assert.Equal("Approved", persisted.AccessRequestStatusCd);
+        Assert.Equal(organizationId, persisted.RepresentedByOrganizationId);
+        Assert.NotNull(persisted.TermsAcceptanceDtm);
+        Assert.Equal(new[] { roles[0], roles[1], roles[2] }.OrderBy(x => x),
+            persisted.DssUserRoleAssignments.Select(x => x.UserRoleCd).Distinct().OrderBy(x => x));
+    }
+
+    [Fact]
+    public async Task CreateApsUser_PersistsIdentityRolesAndExistence()
+    {
+        await ResetUserIdentitySequenceAsync();
+        var organizationId = await DbContext.DssOrganizations.Select(x => x.OrganizationId).FirstAsync();
+        var role = await DbContext.DssUserRoles.Select(x => x.UserRoleCd).FirstAsync();
+        var dto = new ApsUserCreateDto
+        {
+            DisplayNm = $"aps_{Guid.NewGuid():N}"[..25], GivenNm = "Aps", FamilyNm = "Ignored family",
+            EmailAddressDsc = "aps@example.test", RepresentedByOrganizationId = organizationId, RoleCds = [role, role]
+        };
+        var repository = CreateRepository(DbContext);
+
+        var created = await repository.CreateApsUserAsync(dto);
+        await DbContext.SaveChangesAsync();
+        DbContext.ChangeTracker.Clear();
+
+        var persisted = await DbContext.DssUserIdentities.Include(x => x.DssUserRoleAssignments)
+            .SingleAsync(x => x.UserIdentityId == created.UserIdentityId);
+        Assert.Equal(dto.DisplayNm, persisted.DisplayNm);
+        Assert.Equal(dto.DisplayNm, persisted.FamilyNm);
+        Assert.Single(persisted.DssUserRoleAssignments);
+        Assert.True(await repository.ApsUserExists(dto.DisplayNm));
     }
 
     private static Task<(UserDto? user, List<string> permissions)> LookupAsync(
@@ -154,6 +348,18 @@ public class UserRepositoryShould : DatabaseTestBase
             "CurrentUserGuid" or "CurrentUserExternalIdentity" => repository.GetUserAndPermissionsByCurrentUserAsync(),
             _ => throw new ArgumentOutOfRangeException(nameof(lookup))
         };
+    }
+
+    private UserRepository CreateRepository(DssDbContext context) =>
+        new(context, CurrentUser, NullLogger<StrDssLogger>.Instance);
+
+    private Task ResetUserIdentitySequenceAsync() => DbContext.Database.ExecuteSqlRawAsync(
+        "SELECT setval('public.dss_user_identity_user_identity_id_seq', (SELECT MAX(user_identity_id) FROM dss_user_identity), true)");
+
+    private static void AssertUserEqual(UserDto expected, UserDto? actual)
+    {
+        Assert.NotNull(actual);
+        AssertScalarPropertiesEqual(expected, actual);
     }
 
     private static void AssertScalarPropertiesEqual<T>(T expected, T actual)

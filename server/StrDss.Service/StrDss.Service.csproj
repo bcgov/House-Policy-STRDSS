@@ -29,7 +29,6 @@
 		<PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
 		<PackageReference Include="Microsoft.Extensions.Http" />
-		<PackageReference Include="AutoMapper" />
 		<PackageReference Include="Newtonsoft.Json" />
 		<PackageReference Include="NSwag.ApiDescription.Client">
 		  <PrivateAssets>all</PrivateAssets>

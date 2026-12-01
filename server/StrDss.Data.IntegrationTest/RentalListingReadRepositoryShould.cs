@@ -92,7 +92,7 @@ public class RentalListingReadRepositoryShould : RentalListingQueryTestBase
         Assert.NotEmpty(ids);
         Assert.Equal(1, interceptor.ReadersExecuted);
         Assert.Empty(context.ChangeTracker.Entries());
-        var source = await DbContext.DssRentalListingVws.AsNoTracking()
+        var source = await DbContext.DssRentalListingVws
             .OrderBy(x => x.ManagingOrganizationId).ThenBy(x => x.IsPrincipalResidenceRequired)
             .Select(x => new { x.RentalListingId, x.ManagingOrganizationId, x.IsPrincipalResidenceRequired }).ToListAsync();
         var keys = source.ToDictionary(x => x.RentalListingId);
@@ -179,7 +179,7 @@ public class RentalListingReadRepositoryShould : RentalListingQueryTestBase
     {
         await using var context = CreateDbContext();
         var repository = CreateRepository(context);
-        var times = await DbContext.DssRentalListingExtracts.AsNoTracking().Select(x => x.UpdDtm).ToListAsync();
+        var times = await DbContext.DssRentalListingExtracts.Select(x => x.UpdDtm).ToListAsync();
         var before = DateTime.UtcNow.AddDays(-1);
         var result = repository.GetLatestRentalListingExportTime();
         if (times.Count > 0) Assert.Equal(times.Max(), result);

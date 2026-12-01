@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using StrDss.Common;
@@ -12,16 +11,14 @@ namespace StrDss.Service
         protected ICurrentUser _currentUser;
         protected IFieldValidatorService _validator;
         protected IUnitOfWork _unitOfWork;
-        protected IMapper _mapper;
         protected readonly IHttpContextAccessor _httpContextAccessor;
         protected ILogger<StrDssLogger> _logger;
 
-        public ServiceBase(ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IMapper mapper, IHttpContextAccessor httpContextAccessor, ILogger<StrDssLogger> logger)
+        public ServiceBase(ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor, ILogger<StrDssLogger> logger)
         {
             _currentUser = currentUser;
             _validator = validator;
             _unitOfWork = unitOfWork;
-            _mapper = mapper;
             _httpContextAccessor = httpContextAccessor;
             _logger = logger;
         }

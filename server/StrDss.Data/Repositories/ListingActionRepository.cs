@@ -1,4 +1,3 @@
-using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using StrDss.Common;
@@ -15,8 +14,8 @@ namespace StrDss.Data.Repositories
 
     public class ListingActionRepository : RepositoryBase<DssRentalListingAction>, IListingActionRepository
     {
-        public ListingActionRepository(DssDbContext dbContext, IMapper mapper, ICurrentUser currentUser, ILogger<StrDssLogger> logger)
-            : base(dbContext, mapper, currentUser, logger)
+        public ListingActionRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger)
+            : base(dbContext, currentUser, logger)
         {
         }
 
@@ -28,7 +27,6 @@ namespace StrDss.Data.Repositories
         public async Task<bool> ActionExistsForEmailAsync(long emailMessageId)
         {
             return await _dbContext.DssRentalListingActions
-                .AsNoTracking()
                 .AnyAsync(x => x.SourceEmailMessageId == emailMessageId);
         }
     }

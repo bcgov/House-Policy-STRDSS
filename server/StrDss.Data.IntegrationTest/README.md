@@ -47,6 +47,7 @@ With the default `$dataExports` list, the data files are:
 | `150-listing-reports.sql` | `dss_rental_listing_report`, `dss_email_message`, `dss_rental_listing_extract`, `dss_rental_listing_action` |
 | `160-dss_rental_listing.sql` | `dss_rental_listing` |
 | `170-dss_rental_listing_contact.sql` | `dss_rental_listing_contact` |
+| `175-dss_rental_listing_summary.sql` | `dss_rental_listing_summary` |
 | `180-dss_upload_delivery.sql` | `dss_upload_delivery` |
 | `190-dss_upload_line.sql` | `dss_upload_line` |
 
@@ -107,13 +108,13 @@ These tests load the selected local baseline into a disposable container. They d
 2. Add `[Collection(PostgresCollection.Name)]` and `[Trait("Category", "Integration")]`.
 3. Accept `PostgresFixture` in the constructor and pass it to the base constructor.
 4. Identify the expected records in the `100-799` data scripts; do not insert replacement data for repository query tests.
-5. Create a read context with `CreateDbContext()` (optionally passing EF interceptors) and dispose it using `await using`. Construct the real repository with `Mapper`, `CurrentUser`, and a logger, execute its query, and assert its execution and behavioral contracts using the initialized records.
+5. Create a read context with `CreateDbContext()` (optionally passing EF interceptors) and dispose it using `await using`. Construct the real repository with `CurrentUser` and a logger, execute its query, and assert its execution and behavioral contracts using the initialized records.
 
 `CodeSetRepositoryShould` demonstrates successful database-reader counts and verifies that no entities are tracked after an `AsNoTracking` query. Compare unordered results using deterministic ordering. For value assertions, keep expected values explicit. Behavioral tests can compare related query results, such as ascending versus descending sort keys, a page versus an unpaged result, or grouped counts versus expanded children.
 
 ## Organization query coverage
 
-`OrganizationRepositoryShould` compares projected results with the existing mappings and inspects executed SQL to verify that organization reads omit `area_geometry` and `source_attributes_json`. It covers organization type filtering and ordering, ID/code lookups (including missing records and lowercase codes), contact loading, managing-organization scalar lookups, and jurisdiction details and children. Geometry is opt-in for AutoMapper query projections; contacts are expanded only for organization lists and ID lookups, preserving existing code-lookup behavior. In-memory mappings and tracked update paths are unchanged.
+`OrganizationRepositoryShould` compares projected results with DTOs built by the Facet-generated constructors and inspects executed SQL to verify that organization reads omit `area_geometry` and `source_attributes_json`. It covers organization type filtering and ordering, ID/code lookups (including missing records and lowercase codes), contact loading, managing-organization scalar lookups, and jurisdiction details and children. Geometry and contacts are excluded from the Facet `OrganizationDto.Projection`; contacts are loaded by a second projected query only for organization lists and ID lookups, preserving existing code-lookup behavior.
 
 The generic `GetOrganizationsAsync<TDto>` overload applies an expression projection before materialization while sharing the existing type filtering and name ordering. The dropdown service uses this overload to select only organization ID, name, and local-government type, without loading contacts or allocating an intermediate `OrganizationDto` list. Tests verify equivalent values and ordering for null, `All`, explicit, and missing types, and assert that the dropdown query selects exactly those three columns in a single command without joins.
 

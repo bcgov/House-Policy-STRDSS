@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using StrDss.Common;
@@ -14,8 +13,8 @@ namespace StrDss.Data.Repositories
     }
     public class CodeSetRepository : RepositoryBase<DssUserIdentity>, ICodeSetRepository
     {
-        public CodeSetRepository(DssDbContext dbContext, IMapper mapper, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
-            : base(dbContext, mapper, currentUser, logger)
+        public CodeSetRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
+            : base(dbContext, currentUser, logger)
         {
         }
 
@@ -25,7 +24,6 @@ namespace StrDss.Data.Repositories
 
             commonCodes.AddRange(await
                 _dbContext.DssBusinessLicenceStatusTypes
-                .AsNoTracking()
                 .Select(x => new CommonCodeDto
                 {
                     CodeSet = CodeSet.LicenceStatus,
@@ -36,7 +34,6 @@ namespace StrDss.Data.Repositories
 
             commonCodes.AddRange(await
                 _dbContext.DssPlatformTypes
-                .AsNoTracking()
                 .Select(x => new CommonCodeDto
                 {
                     CodeSet = CodeSet.PlatformTypes,
@@ -48,7 +45,6 @@ namespace StrDss.Data.Repositories
 
             commonCodes.AddRange(await
                 _dbContext.DssLocalGovernmentTypes
-                .AsNoTracking()
                 .Select(x => new CommonCodeDto
                 {
                     CodeSet = CodeSet.LocalGovTypes,
@@ -59,7 +55,6 @@ namespace StrDss.Data.Repositories
 
             commonCodes.AddRange(await
                 _dbContext.DssEconomicRegions
-                .AsNoTracking()
                 .Select(x => new CommonCodeDto
                 {
                     CodeSet = CodeSet.EconomicRegions,

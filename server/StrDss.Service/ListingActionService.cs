@@ -1,4 +1,3 @@
-using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using StrDss.Common;
@@ -23,11 +22,10 @@ namespace StrDss.Service
             ICurrentUser currentUser,
             IFieldValidatorService validator,
             IUnitOfWork unitOfWork,
-            IMapper mapper,
             IHttpContextAccessor httpContextAccessor,
             ILogger<StrDssLogger> logger,
             IListingActionRepository listingActionRepo)
-            : base(currentUser, validator, unitOfWork, mapper, httpContextAccessor, logger)
+            : base(currentUser, validator, unitOfWork, httpContextAccessor, logger)
         {
             _listingActionRepo = listingActionRepo;
         }

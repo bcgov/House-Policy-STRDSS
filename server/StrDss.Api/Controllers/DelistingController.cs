@@ -1,5 +1,4 @@
-﻿using Asp.Versioning;
-using AutoMapper;
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using StrDss.Api.Authorization;
 using StrDss.Api.Models;
@@ -18,9 +17,9 @@ namespace StrDss.Api.Controllers
         private IDelistingService _delistingService { get; }
         private IEmailMessageService _emailService;
 
-        public DelistingController(ICurrentUser currentUser, IMapper mapper, IConfiguration config, ILogger<StrDssLogger> logger,
+        public DelistingController(ICurrentUser currentUser, IConfiguration config, ILogger<StrDssLogger> logger,
             IDelistingService delistingService, IEmailMessageService emailService)
-            : base(currentUser, mapper, config, logger)
+            : base(currentUser, config, logger)
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _delistingService = delistingService;

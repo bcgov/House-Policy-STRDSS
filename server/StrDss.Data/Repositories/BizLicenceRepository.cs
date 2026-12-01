@@ -167,7 +167,7 @@ namespace StrDss.Data.Repositories
 
             _dbContext.Database.SetCommandTimeout(2400);
 
-            await _dbContext.Database.ExecuteSqlRawAsync("CALL dss_process_biz_lic_table_delete({0});", lgId);
+            await _dbContext.Database.ExecuteSqlAsync($"CALL dss_process_biz_lic_table_delete({lgId});");
 
             processStopwatch.Stop();
 
@@ -180,7 +180,7 @@ namespace StrDss.Data.Repositories
 
             _dbContext.Database.SetCommandTimeout(2400);
 
-            await _dbContext.Database.ExecuteSqlRawAsync("CALL dss_process_biz_lic_table_insert({0});", lgId);
+            await _dbContext.Database.ExecuteSqlAsync($"CALL dss_process_biz_lic_table_insert({lgId});");
 
             processStopwatch.Stop();
 
@@ -193,7 +193,7 @@ namespace StrDss.Data.Repositories
 
             _dbContext.Database.SetCommandTimeout(2400);
 
-            await _dbContext.Database.ExecuteSqlRawAsync("CALL dss_process_biz_lic_table_update({0});", lgId);
+            await _dbContext.Database.ExecuteSqlAsync($"CALL dss_process_biz_lic_table_update({lgId});");
 
             processStopwatch.Stop();
 

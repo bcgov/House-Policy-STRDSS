@@ -2,6 +2,12 @@
 
 For actual values, refer to the [gitops repo](https://github.com/bcgov-c/tenant-gitops-b0471a/tree/develop/deploy) or the [vault](https://vault.developer.gov.bc.ca/ui/vault/auth?namespace=platform-services&with=oidc)
 
+## HTTP response compression
+
+The API and Hangfire web hosts negotiate Brotli or gzip response compression for the ASP.NET Core default compressible content types, including JSON and text, when clients advertise support in `Accept-Encoding`. Responses without a supported encoding or with other content types are not compressed. HTTPS compression is enabled; proxies may also affect the final response.
+
+Compressing HTTPS responses that combine secrets and attacker-controlled input can expose them to BREACH-style attacks. Avoid reflecting attacker-controlled input alongside secrets in compressed responses, or disable compression for affected responses.
+
 ## Keycloak
 
 * SSO_AUTHORITY:

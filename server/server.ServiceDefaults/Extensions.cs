@@ -25,6 +25,7 @@ public static class Extensions
         builder.AddDefaultHealthChecks();
 
         builder.Services.AddServiceDiscovery();
+        builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 
         builder.Services.ConfigureHttpClientDefaults(http =>
         {

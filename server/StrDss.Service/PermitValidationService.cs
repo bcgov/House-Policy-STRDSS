@@ -2,8 +2,6 @@
 using StrDss.Common;
 using StrDss.Service.HttpClients;
 using Microsoft.Extensions.Configuration;
-using StrDss.Service;
-using NetTopologySuite.Operation.Valid;
 using StrDss.Data.Repositories;
 using StrDss.Data.Entities;
 using NetTopologySuite.Geometries;
@@ -12,21 +10,21 @@ using System.Text.Json;
 using System.Net;
 using Refit;
 
-namespace StrDss.Service
+namespace StrDss.Service;
+
+public interface IPermitValidationService
 {
-    public interface IPermitValidationService
-    {
-        Task<(bool isValid, string registrationText)> ValidateRegistrationPermitAsync(string regNo, string unitNumber, string streetNumber, string postalCode);
-        Task<(bool isStraaExempt, string registrationText)> CheckStraaExemptionStatus(string rentalAddress);
-    }
+    Task<(bool isValid, string registrationText)> ValidateRegistrationPermitAsync(string regNo, string unitNumber, string streetNumber, string postalCode);
+    Task<(bool isStraaExempt, string registrationText)> CheckStraaExemptionStatus(string rentalAddress);
 }
+
 public class PermitValidationService : IPermitValidationService
 {
-    private IRegistrationApiClient _regApiClient;
-    private IGeocoderApi _geocoder;
-    private IOrganizationRepository _orgRepo;
-    private IConfiguration _config;
-    private ILogger<StrDssLogger> _logger;
+    private readonly IRegistrationApiClient _regApiClient;
+    private readonly IGeocoderApi _geocoder;
+    private readonly IOrganizationRepository _orgRepo;
+    private readonly IConfiguration _config;
+    private readonly ILogger<StrDssLogger> _logger;
     private readonly string? _apiAccount;
 
     public PermitValidationService(IRegistrationApiClient regApiClient, IGeocoderApi geocoder, IOrganizationRepository orgRepo,  IConfiguration config, ILogger<StrDssLogger> logger)

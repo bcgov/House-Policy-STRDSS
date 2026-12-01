@@ -115,7 +115,7 @@ builder.Services.AddScoped<ApsJwtBearerEvents>();
 
 var apsAuthScheme = "aps";
 
-//Authentication
+// Authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -128,7 +128,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         {
             ValidateIssuerSigningKey = true,
             ValidateAudience = true,
-            ValidAlgorithms = new List<string>() { "RS256" },
+            ValidAlgorithms = ["RS256"],
         };
     })
     .AddJwtBearer(apsAuthScheme, options =>
@@ -142,7 +142,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             ValidateIssuer = false,
             ValidateAudience = false,
-            ValidAlgorithms = new List<string>() { "RS256" },
+            ValidAlgorithms = ["RS256"],
         };
     })
 ;
@@ -177,6 +177,7 @@ builder.Services.AddHealthChecks().AddCheck("DbConnection", healthCheck);
 
 var app = builder.Build();
 
+app.UseResponseCompression();
 app.MapDefaultEndpoints();
 
 // Configure the HTTP request pipeline.
@@ -185,7 +186,8 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi("/api/swagger/{documentName}/swagger.json");
     app.MapScalarApiReference(options => options
         .WithNonce()
-        .HideDeveloperTools()
+        //.HideDeveloperTools()
+        .DisableAgent()
         .WithOpenApiRoutePattern("/api/swagger/{documentName}/swagger.json")
         .AddDocument(ApiTags.Default, "StrData", isDefault: true)
         .AddDocument(ApiTags.Aps, $"StrData {ApiTags.Aps}"));

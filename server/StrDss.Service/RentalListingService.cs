@@ -45,7 +45,7 @@ namespace StrDss.Service
     internal class RentalListingService : ServiceBase, IRentalListingService
     {
         private readonly IRentalListingRepository _listingRepo;
-        private readonly IGeocoderApi _geocoder;
+        private readonly IGeocoderService _geocoder;
         private readonly IOrganizationRepository _orgRepo;
         private readonly IBizLicenceRepository _bizLicenceRepo;
         private readonly IMemoryCache _memoryCache;
@@ -53,7 +53,7 @@ namespace StrDss.Service
         private readonly IListingActionService _listingActionService;
 
         public RentalListingService(ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor, ILogger<StrDssLogger> logger,
-            IRentalListingRepository listingRep, IGeocoderApi geocoder, IOrganizationRepository orgRepo, IBizLicenceRepository bizLicenceRepo,
+            IRentalListingRepository listingRep, IGeocoderService geocoder, IOrganizationRepository orgRepo, IBizLicenceRepository bizLicenceRepo,
             IMemoryCache memoryCache, IConfiguration configuration, IListingActionService listingActionService)
             : base(currentUser, validator, unitOfWork, httpContextAccessor, logger)
         {

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using NetTopologySuite.Geometries;
 using StrDss.Data.Entities;
 using StrDss.Data.Repositories;
-using StrDss.Service.HttpClients;
+using StrDss.Service;
 
 namespace StrDss.Api.Controllers
 {
@@ -13,10 +13,10 @@ namespace StrDss.Api.Controllers
     [ApiController]
     public class NetworkCheckerController : ControllerBase
     {
-        private readonly IGeocoderApi _geocoder;
+        private readonly IGeocoderService _geocoder;
         private readonly IOrganizationRepository _orgRepo;
 
-        public NetworkCheckerController(IGeocoderApi geocoder, IOrganizationRepository orgRepo)
+        public NetworkCheckerController(IGeocoderService geocoder, IOrganizationRepository orgRepo)
         {
             _geocoder = geocoder;
             _orgRepo = orgRepo;

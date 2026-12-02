@@ -21,13 +21,13 @@ public interface IPermitValidationService
 internal class PermitValidationService : IPermitValidationService
 {
     private readonly IRegistrationApiClient _regApiClient;
-    private readonly IGeocoderApi _geocoder;
+    private readonly IGeocoderService _geocoder;
     private readonly IOrganizationRepository _orgRepo;
     private readonly IConfiguration _config;
     private readonly ILogger<StrDssLogger> _logger;
     private readonly string? _apiAccount;
 
-    public PermitValidationService(IRegistrationApiClient regApiClient, IGeocoderApi geocoder, IOrganizationRepository orgRepo,  IConfiguration config, ILogger<StrDssLogger> logger)
+    public PermitValidationService(IRegistrationApiClient regApiClient, IGeocoderService geocoder, IOrganizationRepository orgRepo,  IConfiguration config, ILogger<StrDssLogger> logger)
     {
         _regApiClient = regApiClient;
         _geocoder = geocoder;

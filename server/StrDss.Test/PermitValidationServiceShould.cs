@@ -99,7 +99,7 @@ public class PermitValidationServiceShould
         var provider = services.BuildServiceProvider();
         var service = new PermitValidationService(
             provider.GetRequiredService<IRegistrationApiClient>(),
-            Mock.Of<IGeocoderApi>(),
+            Mock.Of<IGeocoderService>(),
             Mock.Of<IOrganizationRepository>(),
             configuration,
             Mock.Of<Microsoft.Extensions.Logging.ILogger<StrDssLogger>>());

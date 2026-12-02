@@ -14,8 +14,6 @@ namespace StrDss.Service.HttpClients
         {
             services.AddHttpClient();
 
-            services.AddScoped<IApi, Api>();
-
             services.AddHttpClient<IChesTokenApi, ChesTokenApi>(client =>
             {
                 var baseAddress = config.GetValue<string>("CHES_TOKEN_URL") ?? "";
@@ -31,9 +29,10 @@ namespace StrDss.Service.HttpClients
                 client.DefaultRequestHeaders.Add("Authorization", $"Basic {base64Credentials}");
             });
 
-            services.AddHttpClient<IGeocoderApi, GeocoderApi>(client =>
+            services.AddRefitGeneratedClient<IGeocoderApi>().ConfigureHttpClient(client =>
             {
-                var baseAddress = config.GetValue<string>("GEOCODER_URL") ?? "";
+                // Refit paths start with "/", so drop any trailing slash to avoid a double slash in the request path.
+                var baseAddress = (config.GetValue<string>("GEOCODER_URL") ?? "").TrimEnd('/');
                 var apiKey = config.GetValue<string>("GEOCODER_API_KEY") ?? "";
 
                 client.BaseAddress = new Uri(baseAddress);

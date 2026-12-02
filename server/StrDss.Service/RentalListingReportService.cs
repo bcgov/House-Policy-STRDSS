@@ -31,7 +31,7 @@ namespace StrDss.Service
         private readonly IUploadDeliveryRepository _uploadRepo;
         private readonly IRentalListingReportRepository _reportRepo;
         private readonly IPhysicalAddressRepository _addressRepo;
-        private readonly IGeocoderApi _geocoder;
+        private readonly IGeocoderService _geocoder;
         private readonly IUserRepository _userRepo;
         private readonly IEmailMessageService _emailService;
         private readonly IEmailMessageRepository _emailRepo;
@@ -42,7 +42,7 @@ namespace StrDss.Service
 
         public RentalListingReportService(ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor,
             IOrganizationRepository orgRepo, IUploadDeliveryRepository uploadRepo, IRentalListingReportRepository reportRepo, IPhysicalAddressRepository addressRepo,
-            IGeocoderApi geocoder, IUserRepository userRepo, IEmailMessageService emailService, IEmailMessageRepository emailRepo, IBizLicenceRepository bizLicRepo,
+            IGeocoderService geocoder, IUserRepository userRepo, IEmailMessageService emailService, IEmailMessageRepository emailRepo, IBizLicenceRepository bizLicRepo,
             IPermitValidationService permitValidation, IConfiguration config, IListingActionService listingActionService, ILogger<StrDssLogger> logger)
             : base(currentUser, validator, unitOfWork, httpContextAccessor, logger)
         {

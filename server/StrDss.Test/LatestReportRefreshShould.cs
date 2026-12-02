@@ -174,7 +174,7 @@ namespace StrDss.Test
                 Mock.Of<IUploadDeliveryRepository>(),
                 Mock.Of<IRentalListingReportRepository>(),
                 Mock.Of<IPhysicalAddressRepository>(),
-                Mock.Of<StrDss.Service.HttpClients.IGeocoderApi>(),
+                Mock.Of<StrDss.Service.IGeocoderService>(),
                 Mock.Of<IUserRepository>(),
                 Mock.Of<IEmailMessageService>(),
                 Mock.Of<IEmailMessageRepository>(),

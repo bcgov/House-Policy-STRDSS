@@ -20,6 +20,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\StrDss.Data\StrDss.Data.csproj" />
+        <ProjectReference Include="..\StrDss.Hangfire\StrDss.Hangfire.csproj" />
     </ItemGroup>
 
     <ItemGroup>

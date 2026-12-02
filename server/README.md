@@ -8,6 +8,32 @@ The API and Hangfire web hosts negotiate Brotli or gzip response compression for
 
 Compressing HTTPS responses that combine secrets and attacker-controlled input can expose them to BREACH-style attacks. Avoid reflecting attacker-controlled input alongside secrets in compressed responses, or disable compression for affected responses.
 
+## Hangfire recurring jobs
+
+The Hangfire host registers the following recurring jobs in UTC. Configure their cron expressions in the Hangfire project's configuration; missing settings retain the existing schedules:
+
+| Configuration key | Default | Dashboard job |
+| --- | --- | --- |
+| `Hangfire:RecurringJobs:ProcessUpload` | `*/5 * * * *` | Process Uploaded Data |
+| `Hangfire:RecurringJobs:ProcessTakedownRequestBatchEmails` | `50 6 * * *` | Process Takedown Request Batch Emails |
+| `Hangfire:RecurringJobs:CreateRentalListingExportFiles` | `50 5 * * *` | Create Rental Listing Export Files |
+
+Set `Hangfire:RecurringJobs:ManualOnly` to `true` to register these jobs with Hangfire's never-firing cron expression. They remain visible in the dashboard at `/hangfire`, under **Recurring Jobs**, where **Trigger now** enqueues them for execution. The default is `false`; restarting with it set to `false` restores the configured schedules. Environment variables use double underscores, for example `Hangfire__RecurringJobs__ManualOnly=true`.
+
+When launching through AppHost, set `AppHost:Services:Hangfire:ManualOnly` to `true` in AppHost configuration (or `AppHost__Services__Hangfire__ManualOnly=true` in its environment) to pass this setting to the Hangfire process. For example, alongside the AppHost command below, set `$env:AppHost__Services__Hangfire__ManualOnly = 'true'`; remove it afterwards with `Remove-Item Env:AppHost__Services__Hangfire__ManualOnly`. If the AppHost setting is absent, the Hangfire project's own configuration is used.
+
+These settings update persistent, database-wide recurring definitions. Manual-only mode applies only to the three jobs above, does not remove other recurring jobs, and does not cancel already queued or running work. Another host using the same Hangfire database can reschedule these jobs or process queued work. Use an isolated local database for testing; manual triggers can still change data and send emails.
+
+### Hangfire job traces
+
+The Hangfire host uses the beta OpenTelemetry Hangfire instrumentation to create a span for each job execution. Instrumented operations performed by the job are recorded as child spans. Failed executions are marked as errors. Trace export requires `OTEL_EXPORTER_OTLP_ENDPOINT` to be configured; Npgsql tracing is enabled by the shared service defaults only in development. The API does not currently propagate trace context when it enqueues jobs, so those job spans start a separate trace.
+
+### Hangfire storage traces
+
+In the Hangfire process, successful Npgsql spans whose `db.query.text` contains `hangfire` (case-insensitive) are excluded from trace export by default. This reduces storage polling noise while retaining failed database spans, other database queries, and job logs. This is a text match, so it can also exclude unrelated SQL containing that word, and cannot exclude storage commands that omit it. It does not filter logs or metrics. Npgsql tracing is enabled by the shared service defaults only in development; the API is unaffected.
+
+To restore all Npgsql traces in the Hangfire process, set `Hangfire:Tracing:FilterStorageQueries` to `false` (or `Hangfire__Tracing__FilterStorageQueries=false`) and restart it.
+
 ## Keycloak
 
 * SSO_AUTHORITY:
@@ -57,7 +83,16 @@ AppHost services can be enabled independently:
 | `AppHost:Services:Hangfire:Enabled` | `false` | Hangfire project |
 | `AppHost:Services:Postgres:Mode` | `Aspire` | `Aspire` hosts local PostGIS; `External` uses a developer-supplied database |
 
-Set these in `server.AppHost/appsettings.json`, the selected AppHost launch profile, or configuration overrides. For example, to use Angular's development server instead of building and launching the frontend container, set `AppHost:Services:Frontend:Enabled` to `false` and run `npm run dev` from `frontend`. The frontend development proxy in `frontend/proxy.conf.json` targets `http://127.0.0.1:5174`.
+Set these in `server.AppHost/appsettings.json`, the selected AppHost launch profile, or configuration overrides. Launch profile environment variables override `appsettings.json` and user secrets. For example, to use Angular's development server instead of building and launching the frontend container, set `AppHost:Services:Frontend:Enabled` to `false` in the selected profile and run `npm run dev` from `frontend`. The frontend development proxy in `frontend/proxy.conf.json` targets `http://127.0.0.1:5174`.
+
+Hangfire is already registered as `strdss-hangfire` and can run alongside the API and frontend. To enable it in Visual Studio, set `AppHost__Services__Hangfire__Enabled` to `true` in the selected AppHost launch profile. Alternatively, from the repository root in PowerShell, run without a launch profile so its settings do not override the environment:
+
+```powershell
+$env:AppHost__Services__Hangfire__Enabled = 'true'
+dotnet run --project server/server.AppHost --no-launch-profile
+```
+
+Remove the environment variable afterwards with `Remove-Item Env:AppHost__Services__Hangfire__Enabled`. Hangfire uses the selected PostgreSQL database. On startup it updates its recurring jobs in that database; its workers can also process jobs and send emails. Use an isolated local database unless those effects are intended, and do not enable Hangfire against a shared database inadvertently. See [Hangfire recurring jobs](#hangfire-recurring-jobs) for manual-only mode.
 
 These keys replace the previous `AppHost:Launch*` and database selection settings; update any existing user-secrets or environment variables to use the new names. PostgreSQL is required by the API and Hangfire, so select its hosting mode rather than disabling the service.
 

@@ -8,12 +8,10 @@ using StrDss.Data.Entities;
 using StrDss.Data.Telemetry;
 using Microsoft.EntityFrameworkCore;
 using StrDss.Service.Bceid;
-using StrDss.Service.Hangfire;
 using Hangfire.PostgreSql;
 using OpenTelemetry.Metrics;
 using StrDss.Hangfire;
 using Serilog;
-using Hangfire.Storage;
 
 public partial class Program
 {
@@ -21,7 +19,10 @@ public partial class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
+        // The filter must run before the exporters registered by service defaults.
+        builder.AddHangfireStorageTraceFilter();
         builder.AddServiceDefaults();
+        builder.Services.AddHangfireJobTracing();
 
         builder.WebHost.ConfigureKestrel((context, options) =>
         {
@@ -153,26 +154,7 @@ public partial class Program
         app.MapControllers();
 
         app.UseHangfireDashboard();
-
-        // make sure this is after app.UseHangfireDashboard()
-
-        // Retrieve all recurring jobs
-        var recurringJobs = JobStorage.Current.GetConnection().GetRecurringJobs();
-
-        // Remove each recurring job
-        foreach (var job in recurringJobs)
-        {
-            RecurringJob.RemoveIfExists(job.Id);
-        }
-
-        // process uploads
-        RecurringJob.AddOrUpdate<HangfireJobs>("Process Uploaded Data", job => job.ProcessUpload(), "*/5 * * * *");
-
-        // process nightly job of sending takedown request emails to plaforms
-        RecurringJob.AddOrUpdate<HangfireJobs>("Process Takedown Request Batch Emails", job => job.ProcessTakedownRequestBatchEmails(), "50 6 * * *");
-
-        // daily export
-        RecurringJob.AddOrUpdate<HangfireJobs>("Create Rental Listing Export Files", job => job.CreateRentalListingExportFiles(), "50 5 * * *");
+        app.UseRecurringJobs();
 
         app.Run();
     }

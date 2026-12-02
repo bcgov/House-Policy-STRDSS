@@ -12,7 +12,6 @@ using Microsoft.EntityFrameworkCore;
 using StrDss.Api.Middlewares;
 using StrDss.Api;
 using StrDss.Service.Bceid;
-using Npgsql;
 using Serilog;
 using OpenTelemetry.Metrics;
 using StrDss.Common;
@@ -56,9 +55,6 @@ builder.Services.AddDbContext<DssDbContext>(opt =>
         opt.EnableSensitiveDataLogging();
     }
 });
-
-//https://github.com/npgsql/efcore.pg/issues/2736#issuecomment-1875391344
-NpgsqlConnection.GlobalTypeMapper.UseNetTopologySuite();
 
 builder.Services.AddApiVersioning(options =>
 {

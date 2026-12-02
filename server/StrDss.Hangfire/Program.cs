@@ -10,7 +10,6 @@ using Microsoft.EntityFrameworkCore;
 using StrDss.Service.Bceid;
 using StrDss.Service.Hangfire;
 using Hangfire.PostgreSql;
-using Npgsql;
 using OpenTelemetry.Metrics;
 using StrDss.Hangfire;
 using Serilog;
@@ -57,9 +56,6 @@ public partial class Program
                 opt.EnableSensitiveDataLogging();
             }
         });
-
-        //https://github.com/npgsql/efcore.pg/issues/2736#issuecomment-1875391344
-        NpgsqlConnection.GlobalTypeMapper.UseNetTopologySuite();
 
         builder.Services.AddApiVersioning(options =>
         {

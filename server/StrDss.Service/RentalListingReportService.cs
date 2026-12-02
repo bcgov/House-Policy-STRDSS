@@ -262,7 +262,7 @@ namespace StrDss.Service
                 {
                     RentalListingId = masterListing.RentalListingId,
                     ListingActionType = ListingActionTypes.LgTransfer
-                });
+                }, CancellationToken.None);
             }
 
             if (needUpdate)
@@ -465,7 +465,7 @@ namespace StrDss.Service
             masterListing.EffectiveHostNm = CommonUtils.SanitizeAndUppercaseString(row.PropertyHostNm);
 
             var managingOrgId = physicalAddress.ContainingOrganizationId.HasValue ?
-                await _orgRepo.GetManagingOrgId(physicalAddress.ContainingOrganizationId.Value) : null;
+                await _orgRepo.GetManagingOrgIdAsync(physicalAddress.ContainingOrganizationId.Value, CancellationToken.None) : null;
 
             var needBusinessLicenceLink = await NeedBusinessLicenceLink(masterListing, managingOrgId);
 
@@ -475,9 +475,9 @@ namespace StrDss.Service
                 {
                     var sanitizedBizLicNo = CommonUtils.SanitizeAndUppercaseString(masterListing.BusinessLicenceNo);
 
-                    var (businessLicenceId, businessLicenceNo) = await _bizLicRepo.GetMatchingBusinessLicenceIdAndNo(
+                    var (businessLicenceId, businessLicenceNo) = await _bizLicRepo.GetMatchingBusinessLicenceIdAndNoAsync(
                         managingOrgId.Value,
-                        sanitizedBizLicNo
+                        sanitizedBizLicNo, CancellationToken.None
                     );
 
                     masterListing.GoverningBusinessLicenceId = businessLicenceId;
@@ -653,7 +653,7 @@ namespace StrDss.Service
         private async Task SendEmails(DssUploadDelivery upload, bool doValidateRegistration, int errorCount)
         {
             if (upload.UploadUserGuid == null) return;
-            var user = await _userRepo.GetUserByGuid((Guid)upload.UploadUserGuid!);
+            var user = await _userRepo.GetUserByGuidAsync((Guid)upload.UploadUserGuid!, CancellationToken.None);
             if (user == null) return;
             var history = await _uploadRepo.GetRentalListingUpload(upload.UploadDeliveryId);
             if (history == null) return;
@@ -693,8 +693,8 @@ namespace StrDss.Service
                     InvolvedInOrganizationId = upload.ProvidingOrganizationId
                 };
 
-                await _emailRepo.AddEmailMessage(emailEntity);
-                emailEntity.ExternalMessageNo = await template.SendEmail();
+                await _emailRepo.AddEmailMessageAsync(emailEntity, CancellationToken.None);
+                emailEntity.ExternalMessageNo = await template.SendEmailAsync(CancellationToken.None);
             }
 
             if (errorCount > 0)
@@ -729,8 +729,8 @@ namespace StrDss.Service
                     InvolvedInOrganizationId = upload.ProvidingOrganizationId
                 };
 
-                await _emailRepo.AddEmailMessage(emailEntity);
-                emailEntity.ExternalMessageNo = await template.SendEmail();
+                await _emailRepo.AddEmailMessageAsync(emailEntity, CancellationToken.None);
+                emailEntity.ExternalMessageNo = await template.SendEmailAsync(CancellationToken.None);
             }
 
             _unitOfWork.SaveChanges();

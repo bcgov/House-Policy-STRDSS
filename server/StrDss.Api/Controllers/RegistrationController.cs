@@ -22,7 +22,7 @@ namespace StrDss.Api.Controllers
 
         [ApiAuthorize(Permissions.ValidateRegistration)]
         [HttpPost]
-        public async Task<ActionResult> UploadValidateRegistration([FromForm] ValidateRegistrationUploadDto dto)
+        public async Task<ActionResult> UploadValidateRegistrationAsync([FromForm] ValidateRegistrationUploadDto dto, CancellationToken cancellationToken)
         {
             Dictionary<string, List<string>> errors = new Dictionary<string, List<string>>();
 
@@ -49,7 +49,7 @@ namespace StrDss.Api.Controllers
 
             using var stream = dto.File.OpenReadStream();
 
-            errors = await _uploadService.UploadData(UploadDeliveryTypes.RegistrationData, string.Empty, dto.OrganizationId, stream);
+            errors = await _uploadService.UploadDataAsync(UploadDeliveryTypes.RegistrationData, string.Empty, dto.OrganizationId, stream, cancellationToken);
 
             if (errors.Count > 0)
             {
@@ -61,19 +61,19 @@ namespace StrDss.Api.Controllers
 
         [ApiAuthorize(Permissions.ValidateRegistration)]
         [HttpGet("registrationvalidationhistory")]
-        public async Task<ActionResult> GetRegistrationValidationHistory(long? platformId, int pageSize, int pageNumber, string orderBy = "UpdDtm", string direction = "desc")
+        public async Task<ActionResult> GetRegistrationValidationHistoryAsync(long? platformId, int pageSize, int pageNumber, string orderBy = "UpdDtm", string direction = "desc", CancellationToken cancellationToken = default)
         {
-            var history = await _uploadService.GetUploadHistory(platformId, pageSize, pageNumber, orderBy, direction,
-                [UploadDeliveryTypes.RegistrationData, UploadDeliveryTypes.ListingData]);
+            var history = await _uploadService.GetUploadHistoryAsync(platformId, pageSize, pageNumber, orderBy, direction,
+                [UploadDeliveryTypes.RegistrationData, UploadDeliveryTypes.ListingData], cancellationToken);
 
             return Ok(history);
         }
 
         [ApiAuthorize(Permissions.ValidateRegistration)]
         [HttpGet("downloadvalidationreport/{uploadId}")]
-        public async Task<ActionResult> DownloadValidationReport(long uploadId)
+        public async Task<ActionResult> DownloadValidationReportAsync(long uploadId, CancellationToken cancellationToken)
         {
-            var bytes = await _uploadService.DownloadValidationReportAsync(uploadId);
+            var bytes = await _uploadService.DownloadValidationReportAsync(uploadId, cancellationToken);
 
             if (bytes == null)
                 return NotFound();

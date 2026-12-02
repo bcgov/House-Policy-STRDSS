@@ -28,17 +28,17 @@ namespace StrDss.Test
             var currentUserEmail = "user@example.com";
             currentUserMock.Setup(m => m.EmailAddress).Returns(currentUserEmail);
             currentUserMock.Setup(m => m.OrganizationId).Returns(1);
-            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(dto.PlatformId)).ReturnsAsync(platform);
+            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(dto.PlatformId, It.IsAny<CancellationToken>())).ReturnsAsync(platform);
 
             var lg = CommonUtils.CloneObject(platform);
             lg.OrganizationType = OrganizationTypes.LG;
-            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(1)).ReturnsAsync(lg);
+            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(lg);
 
             configMock.Setup(x => x.GetValue(typeof(string), "")).Returns("https://ches.example.com");
 
             platform.ContactPeople.First().EmailMessageType = EmailMessageTypes.NoticeOfTakedown;
             // Act
-            var result = await sut.CreateTakedownNoticeAsync(dto);;
+            var result = await sut.CreateTakedownNoticeAsync(dto, CancellationToken.None);;
 
             // Assert
             Assert.Empty(result);
@@ -54,7 +54,7 @@ namespace StrDss.Test
             dto.PlatformId = 0;
 
             // Act
-            var result = await sut.CreateTakedownNoticeAsync(dto);;
+            var result = await sut.CreateTakedownNoticeAsync(dto, CancellationToken.None);;
 
             // Assert
             Assert.Contains("platformId", result.Keys);
@@ -72,7 +72,7 @@ namespace StrDss.Test
             dto.ListingUrl = string.Empty;
 
             // Act
-            var result = await sut.CreateTakedownNoticeAsync(dto);;
+            var result = await sut.CreateTakedownNoticeAsync(dto, CancellationToken.None);;
 
             // Assert
             Assert.Contains("listingUrl", result.Keys);
@@ -90,7 +90,7 @@ namespace StrDss.Test
             dto.ListingUrl = "invalidurl";
 
             // Act
-            var result = await sut.CreateTakedownNoticeAsync(dto);;
+            var result = await sut.CreateTakedownNoticeAsync(dto, CancellationToken.None);;
 
             // Assert
             Assert.Contains("listingUrl", result.Keys);
@@ -109,7 +109,7 @@ namespace StrDss.Test
             dto.HostEmail = string.Empty;
 
             // Act
-            var result = await sut.CreateTakedownNoticeAsync(dto);;
+            var result = await sut.CreateTakedownNoticeAsync(dto, CancellationToken.None);;
 
             // Assert
             Assert.Contains("hostEmail", result.Keys);
@@ -127,7 +127,7 @@ namespace StrDss.Test
             dto.HostEmail = "invalidemail";
 
             // Act
-            var result = await sut.CreateTakedownNoticeAsync(dto);;
+            var result = await sut.CreateTakedownNoticeAsync(dto, CancellationToken.None);;
 
             // Assert
             Assert.Contains("hostEmail", result.Keys);
@@ -145,7 +145,7 @@ namespace StrDss.Test
             dto.CcList = new List<string> { "invalidemail" };
 
             // Act
-            var result = await sut.CreateTakedownNoticeAsync(dto);;
+            var result = await sut.CreateTakedownNoticeAsync(dto, CancellationToken.None);;
 
             // Assert
             Assert.Contains("ccList", result.Keys);
@@ -163,7 +163,7 @@ namespace StrDss.Test
             dto.LgContactEmail = string.Empty;
 
             // Act
-            var result = await sut.CreateTakedownNoticeAsync(dto);;
+            var result = await sut.CreateTakedownNoticeAsync(dto, CancellationToken.None);;
 
             // Assert
             Assert.Contains("lgContactEmail", result.Keys);
@@ -181,7 +181,7 @@ namespace StrDss.Test
             dto.LgContactEmail = "invalidemail";
 
             // Act
-            var result = await sut.CreateTakedownNoticeAsync(dto);;
+            var result = await sut.CreateTakedownNoticeAsync(dto, CancellationToken.None);;
 
             // Assert
             Assert.Contains("lgContactEmail", result.Keys);
@@ -199,7 +199,7 @@ namespace StrDss.Test
             dto.LgContactPhone = "invalidphone";
 
             // Act
-            var result = await sut.CreateTakedownNoticeAsync(dto);;
+            var result = await sut.CreateTakedownNoticeAsync(dto, CancellationToken.None);;
 
             // Assert
             Assert.Contains("lgContactPhone", result.Keys);
@@ -217,7 +217,7 @@ namespace StrDss.Test
             dto.StrBylawUrl = "invalidurl";
 
             // Act
-            var result = await sut.CreateTakedownNoticeAsync(dto);;
+            var result = await sut.CreateTakedownNoticeAsync(dto, CancellationToken.None);;
 
             // Assert
             Assert.Contains("strByLawUrl", result.Keys);
@@ -235,7 +235,7 @@ namespace StrDss.Test
             dto.PlatformId = 0;
 
             // Act
-            var result = await sut.CreateTakedownRequestAsync(dto);
+            var result = await sut.CreateTakedownRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Contains("platformId", result.Keys);
@@ -254,7 +254,7 @@ namespace StrDss.Test
             currentUserMock.Setup(m => m.OrganizationId).Returns(0);
 
             // Act
-            var result = await sut.CreateTakedownRequestAsync(dto);
+            var result = await sut.CreateTakedownRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Contains("currentUser", result.Keys);
@@ -272,7 +272,7 @@ namespace StrDss.Test
             dto.ListingUrl = string.Empty;
 
             // Act
-            var result = await sut.CreateTakedownRequestAsync(dto);
+            var result = await sut.CreateTakedownRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Contains("listingUrl", result.Keys);
@@ -290,7 +290,7 @@ namespace StrDss.Test
             dto.ListingUrl = "invalidurl";
 
             // Act
-            var result = await sut.CreateTakedownRequestAsync(dto);
+            var result = await sut.CreateTakedownRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Contains("listingUrl", result.Keys);
@@ -308,7 +308,7 @@ namespace StrDss.Test
             dto.CcList = new List<string> { "invalidemail" };
 
             // Act
-            var result = await sut.CreateTakedownRequestAsync(dto);
+            var result = await sut.CreateTakedownRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Contains("ccList", result.Keys);
@@ -331,19 +331,19 @@ namespace StrDss.Test
             var currentUserEmail = "user@example.com";
             currentUserMock.Setup(m => m.EmailAddress).Returns(currentUserEmail);
             currentUserMock.Setup(m => m.OrganizationId).Returns(1);
-            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(dto.PlatformId)).ReturnsAsync(platform);
+            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(dto.PlatformId, It.IsAny<CancellationToken>())).ReturnsAsync(platform);
 
             var lg = CommonUtils.CloneObject(platform);
             lg.OrganizationType = OrganizationTypes.LG;
-            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(1)).ReturnsAsync(lg);
+            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(lg);
 
             platform.ContactPeople.First().EmailMessageType = EmailMessageTypes.NoticeOfTakedown;
 
             // Act
-            await sut.CreateTakedownNoticeAsync(dto);
+            await sut.CreateTakedownNoticeAsync(dto, CancellationToken.None);
 
             // Assert
-            emailServiceMock.Verify(m => m.SendEmailAsync(It.IsAny<EmailContent>()), Times.Once);
+            emailServiceMock.Verify(m => m.SendEmailAsync(It.IsAny<EmailContent>(), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Theory]
@@ -360,18 +360,18 @@ namespace StrDss.Test
             var currentUserEmail = "user@example.com";
             currentUserMock.Setup(m => m.EmailAddress).Returns(currentUserEmail);
             currentUserMock.Setup(m => m.OrganizationId).Returns(1);
-            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(dto.PlatformId)).ReturnsAsync(platform);
+            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(dto.PlatformId, It.IsAny<CancellationToken>())).ReturnsAsync(platform);
 
             var lg = CommonUtils.CloneObject(platform);
             lg.OrganizationType = OrganizationTypes.LG;
-            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(1)).ReturnsAsync(lg);
+            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(lg);
 
             dto.HostEmail = "host@example.com";
 
             platform.ContactPeople.First().EmailMessageType = EmailMessageTypes.NoticeOfTakedown;
 
             // Act
-            await sut.CreateTakedownNoticeAsync(dto);
+            await sut.CreateTakedownNoticeAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Contains(dto.HostEmail, dto.ToList);
@@ -387,7 +387,7 @@ namespace StrDss.Test
             dto.HostEmail = string.Empty;
 
             // Act
-            await sut.CreateTakedownNoticeAsync(dto);
+            await sut.CreateTakedownNoticeAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.DoesNotContain(dto.HostEmail, dto.ToList);
@@ -407,15 +407,15 @@ namespace StrDss.Test
             var currentUserEmail = "user@example.com";
             currentUserMock.Setup(m => m.EmailAddress).Returns(currentUserEmail);
             currentUserMock.Setup(m => m.OrganizationId).Returns(1);
-            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(dto.PlatformId)).ReturnsAsync(platform);
+            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(dto.PlatformId, It.IsAny<CancellationToken>())).ReturnsAsync(platform);
             
             var lg = CommonUtils.CloneObject(platform);
             lg.OrganizationType = OrganizationTypes.LG;
-            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(1)).ReturnsAsync(lg);
+            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(lg);
 
             platform.ContactPeople.First().EmailMessageType = EmailMessageTypes.NoticeOfTakedown;
             // Act
-            await sut.CreateTakedownNoticeAsync(dto);
+            await sut.CreateTakedownNoticeAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Contains(currentUserEmail, dto.CcList);
@@ -435,19 +435,19 @@ namespace StrDss.Test
             dto.PlatformId = 2;
             currentUserMock.Setup(m => m.EmailAddress).Returns("currentUser@example.com");
             currentUserMock.Setup(m => m.OrganizationId).Returns(1);
-            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(dto.PlatformId)).ReturnsAsync(platform);
+            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(dto.PlatformId, It.IsAny<CancellationToken>())).ReturnsAsync(platform);
             
             var lg = CommonUtils.CloneObject(platform);
             lg.OrganizationType = OrganizationTypes.LG;
-            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(1)).ReturnsAsync(lg);
+            orgServiceMock.Setup(x => x.GetOrganizationByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(lg);
 
             platform.ContactPeople.First().EmailMessageType = EmailMessageTypes.TakedownRequest;
 
             // Act
-            await sut.CreateTakedownRequestAsync(dto);
+            await sut.CreateTakedownRequestAsync(dto, CancellationToken.None);
 
             // Assert
-            emailServiceMock.Verify(m => m.SendEmailAsync(It.IsAny<EmailContent>()), Times.Once);
+            emailServiceMock.Verify(m => m.SendEmailAsync(It.IsAny<EmailContent>(), It.IsAny<CancellationToken>()), Times.Once);
         }
     }
 }

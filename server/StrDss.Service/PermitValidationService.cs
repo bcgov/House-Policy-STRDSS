@@ -173,7 +173,7 @@ internal class PermitValidationService : IPermitValidationService
             }
             else
             {
-                var org = await _orgRepo.GetOrganizationByIdAsync(containingOrganizationId.Value);
+                var org = await _orgRepo.GetOrganizationByIdAsync(containingOrganizationId.Value, CancellationToken.None);
                 if (org == null || org.IsStraaExempt == null)
                 {
                     _logger.LogError("Could not determine straaExempt status from the containing jurisdiction.");

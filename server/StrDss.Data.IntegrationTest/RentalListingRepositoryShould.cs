@@ -150,7 +150,7 @@ public class RentalListingRepositoryShould : RentalListingQueryTestBase
         var host = scoped.SourceList.First(x => !string.IsNullOrEmpty(x.EffectiveHostNm)).EffectiveHostNm!;
         var expectedProperties = scoped.SourceList.Where(x => x.EffectiveHostNm == host)
             .Select(x => new { x.EffectiveBusinessLicenceNo, x.EffectiveHostNm, x.MatchAddressTxt }).Distinct().Count();
-        Assert.Equal(expectedProperties, await repository.CountHostListingsAsync(host));
+        Assert.Equal(expectedProperties, await repository.CountHostListingsAsync(host, CancellationToken.None));
 
         Assert.Equal(0, await CountListings(repository, new(LgId: long.MaxValue)));
     }
@@ -163,7 +163,7 @@ public class RentalListingRepositoryShould : RentalListingQueryTestBase
     {
         var interceptor = new ExecuteReaderAsyncCountingInterceptor();
         await using var context = CreateDbContext(interceptor);
-        var count = await CreateRepository(context).CountHostListingsAsync(host);
+        var count = await CreateRepository(context).CountHostListingsAsync(host, CancellationToken.None);
         Assert.Equal(1, interceptor.ReadersExecuted);
         Assert.True(count >= 0);
         Assert.Empty(context.ChangeTracker.Entries());

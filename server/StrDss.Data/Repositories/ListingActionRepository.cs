@@ -8,8 +8,8 @@ namespace StrDss.Data.Repositories
 {
     public interface IListingActionRepository
     {
-        Task AddActionAsync(DssRentalListingAction action);
-        Task<bool> ActionExistsForEmailAsync(long emailMessageId);
+        Task AddActionAsync(DssRentalListingAction action, CancellationToken cancellationToken);
+        Task<bool> ActionExistsForEmailAsync(long emailMessageId, CancellationToken cancellationToken);
     }
 
     internal class ListingActionRepository : RepositoryBase<DssRentalListingAction>, IListingActionRepository
@@ -19,15 +19,15 @@ namespace StrDss.Data.Repositories
         {
         }
 
-        public async Task AddActionAsync(DssRentalListingAction action)
+        public async Task AddActionAsync(DssRentalListingAction action, CancellationToken cancellationToken)
         {
-            await _dbSet.AddAsync(action);
+            await _dbSet.AddAsync(action, cancellationToken);
         }
 
-        public async Task<bool> ActionExistsForEmailAsync(long emailMessageId)
+        public async Task<bool> ActionExistsForEmailAsync(long emailMessageId, CancellationToken cancellationToken)
         {
             return await _dbContext.DssRentalListingActions
-                .AnyAsync(x => x.SourceEmailMessageId == emailMessageId);
+                .AnyAsync(x => x.SourceEmailMessageId == emailMessageId, cancellationToken);
         }
     }
 }

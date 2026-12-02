@@ -62,7 +62,7 @@ public class UploadDeliveryRepositoryShould : DatabaseTestBase
 
         await using (var context = CreateDbContext())
         {
-            await CreateRepository(context).AddUploadDeliveryAsync(upload);
+            await CreateRepository(context).AddUploadDeliveryAsync(upload, CancellationToken.None);
 
             Assert.False(await DbContext.DssUploadDeliveries.AnyAsync(x => x.SourceHashDsc == hash));
             context.SaveChanges();
@@ -88,12 +88,12 @@ public class UploadDeliveryRepositoryShould : DatabaseTestBase
         await using var context = CreateDbContext();
         var repository = CreateRepository(context);
 
-        Assert.True(await repository.IsDuplicateRentalReportUploadAsnyc(upload.ReportPeriodYm, platform.OrganizationId, "dup-hash"));
-        Assert.False(await repository.IsDuplicateRentalReportUploadAsnyc(new DateOnly(2025, 3, 1), platform.OrganizationId, "dup-hash"));
-        Assert.False(await repository.IsDuplicateRentalReportUploadAsnyc(upload.ReportPeriodYm, otherPlatform.OrganizationId, "dup-hash"));
-        Assert.False(await repository.IsDuplicateRentalReportUploadAsnyc(upload.ReportPeriodYm, platform.OrganizationId, "other-hash"));
-        Assert.True(await repository.IsDuplicateRentalReportUploadAsnyc(noPeriod.ReportPeriodYm, platform.OrganizationId, "licence-hash"));
-        Assert.False(await repository.IsDuplicateRentalReportUploadAsnyc(null, platform.OrganizationId, "dup-hash"));
+        Assert.True(await repository.IsDuplicateRentalReportUploadAsync(upload.ReportPeriodYm, platform.OrganizationId, "dup-hash", CancellationToken.None));
+        Assert.False(await repository.IsDuplicateRentalReportUploadAsync(new DateOnly(2025, 3, 1), platform.OrganizationId, "dup-hash", CancellationToken.None));
+        Assert.False(await repository.IsDuplicateRentalReportUploadAsync(upload.ReportPeriodYm, otherPlatform.OrganizationId, "dup-hash", CancellationToken.None));
+        Assert.False(await repository.IsDuplicateRentalReportUploadAsync(upload.ReportPeriodYm, platform.OrganizationId, "other-hash", CancellationToken.None));
+        Assert.True(await repository.IsDuplicateRentalReportUploadAsync(noPeriod.ReportPeriodYm, platform.OrganizationId, "licence-hash", CancellationToken.None));
+        Assert.False(await repository.IsDuplicateRentalReportUploadAsync(null, platform.OrganizationId, "dup-hash", CancellationToken.None));
     }
 
     [Fact]
@@ -259,19 +259,19 @@ public class UploadDeliveryRepositoryShould : DatabaseTestBase
         var repository = CreateRepository(context);
 
         Assert.Equal(new[] { validation.UploadLineId, system.UploadLineId }.OrderBy(x => x),
-            (await repository.GetUploadLineIdsWithErrors(upload.UploadDeliveryId, false)).OrderBy(x => x));
+            (await repository.GetUploadLineIdsWithErrorsAsync(upload.UploadDeliveryId, false, CancellationToken.None)).OrderBy(x => x));
         Assert.Equal(new[] { clean.UploadLineId, validation.UploadLineId, system.UploadLineId }.OrderBy(x => x),
-            (await repository.GetUploadLineIdsWithErrors(upload.UploadDeliveryId, true)).OrderBy(x => x));
-        Assert.Empty(await repository.GetUploadLineIdsWithErrors(cleanUpload.UploadDeliveryId, false));
+            (await repository.GetUploadLineIdsWithErrorsAsync(upload.UploadDeliveryId, true, CancellationToken.None)).OrderBy(x => x));
+        Assert.Empty(await repository.GetUploadLineIdsWithErrorsAsync(cleanUpload.UploadDeliveryId, false, CancellationToken.None));
         Assert.True(await repository.UploadHasErrors(upload.UploadDeliveryId));
         Assert.False(await repository.UploadHasErrors(cleanUpload.UploadDeliveryId));
         Assert.False(await repository.UploadHasErrors(long.MaxValue));
 
-        var error = await repository.GetUploadLineWithError(validation.UploadLineId);
+        var error = await repository.GetUploadLineWithErrorAsync(validation.UploadLineId, CancellationToken.None);
         Assert.Equal("ORG,BAD-1", error.LineText);
         Assert.Equal("validation error", error.ErrorText);
         Assert.Equal("registration text", error.RegistrationTxt);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => repository.GetUploadLineWithError(long.MaxValue));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => repository.GetUploadLineWithErrorAsync(long.MaxValue, CancellationToken.None));
     }
 
     [Theory]
@@ -293,8 +293,8 @@ public class UploadDeliveryRepositoryShould : DatabaseTestBase
         await using var context = CreateDbContext();
         var repository = CreateRepository(context);
 
-        var validationFailure = await repository.GetRentalListingUploadWithErrors(failing.UploadDeliveryId);
-        var systemFailure = await repository.GetRentalListingUploadWithErrors(systemFailing.UploadDeliveryId);
+        var validationFailure = await repository.GetRentalListingUploadWithErrorsAsync(failing.UploadDeliveryId, CancellationToken.None);
+        var systemFailure = await repository.GetRentalListingUploadWithErrorsAsync(systemFailing.UploadDeliveryId, CancellationToken.None);
 
         if (expectsFailingUploads)
         {
@@ -306,8 +306,8 @@ public class UploadDeliveryRepositoryShould : DatabaseTestBase
             Assert.Null(validationFailure);
             Assert.Null(systemFailure);
         }
-        Assert.Null(await repository.GetRentalListingUploadWithErrors(clean.UploadDeliveryId));
-        Assert.Null(await repository.GetRentalListingUploadWithErrors(long.MaxValue));
+        Assert.Null(await repository.GetRentalListingUploadWithErrorsAsync(clean.UploadDeliveryId, CancellationToken.None));
+        Assert.Null(await repository.GetRentalListingUploadWithErrorsAsync(long.MaxValue, CancellationToken.None));
         Assert.Empty(context.ChangeTracker.Entries());
     }
 
@@ -329,7 +329,7 @@ public class UploadDeliveryRepositoryShould : DatabaseTestBase
         await using var context = CreateDbContext();
         var repository = CreateRepository(context);
 
-        var actual = await repository.GetUploadDeliveryAsync(upload.UploadDeliveryId);
+        var actual = await repository.GetUploadDeliveryAsync(upload.UploadDeliveryId, CancellationToken.None);
 
         if (userOrganizationType == OrganizationTypes.BCGov || userIsUploadOwner)
         {
@@ -341,7 +341,7 @@ public class UploadDeliveryRepositoryShould : DatabaseTestBase
         {
             Assert.Null(actual);
         }
-        Assert.Null(await repository.GetUploadDeliveryAsync(long.MaxValue));
+        Assert.Null(await repository.GetUploadDeliveryAsync(long.MaxValue, CancellationToken.None));
         Assert.Empty(context.ChangeTracker.Entries());
     }
 
@@ -398,7 +398,7 @@ public class UploadDeliveryRepositoryShould : DatabaseTestBase
             CurrentUser.OrganizationType = organizationType;
             CurrentUser.OrganizationId = organizationId;
             await using var context = CreateDbContext();
-            var page = await CreateRepository(context).GetUploadHistory(orgId, 0, 1, "UploadDeliveryId", "asc", reportTypes);
+            var page = await CreateRepository(context).GetUploadHistoryAsync(orgId, 0, 1, "UploadDeliveryId", "asc", reportTypes, CancellationToken.None);
             Assert.Equal(page.SourceList.Count(), page.PageInfo.ItemCount);
             return page.SourceList.Select(x => x.UploadDeliveryId).ToArray();
         }
@@ -450,8 +450,8 @@ public class UploadDeliveryRepositoryShould : DatabaseTestBase
         await using var context = CreateDbContext();
         var repository = CreateRepository(context);
 
-        var pageTwo = await repository.GetUploadHistory(null, 2, 2, "UploadDeliveryId", "asc", Array.Empty<string>());
-        var descending = await repository.GetUploadHistory(null, 0, 1, "UploadDeliveryId", "desc", Array.Empty<string>());
+        var pageTwo = await repository.GetUploadHistoryAsync(null, 2, 2, "UploadDeliveryId", "asc", Array.Empty<string>(), CancellationToken.None);
+        var descending = await repository.GetUploadHistoryAsync(null, 0, 1, "UploadDeliveryId", "desc", Array.Empty<string>(), CancellationToken.None);
 
         Assert.Equal(5, pageTwo.PageInfo.TotalCount);
         Assert.Equal(2, pageTwo.PageInfo.PageNumber);

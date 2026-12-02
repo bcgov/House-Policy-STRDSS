@@ -29,14 +29,14 @@ namespace StrDss.Test
             };
             var repository = new Mock<IOrganizationRepository>(MockBehavior.Strict);
             repository.Setup(x => x.GetOrganizationsAsync(type,
-                    It.IsAny<Expression<Func<DssOrganization, DropdownNumDto>>>()))
-                .Returns((string? _, Expression<Func<DssOrganization, DropdownNumDto>> projection) =>
+                    It.IsAny<Expression<Func<DssOrganization, DropdownNumDto>>>(), It.IsAny<CancellationToken>()))
+                .Returns((string? _, Expression<Func<DssOrganization, DropdownNumDto>> projection, CancellationToken _) =>
                     Task.FromResult(organizations.AsQueryable().Select(projection).ToList()));
             var service = new OrganizationService(Mock.Of<ICurrentUser>(), Mock.Of<IFieldValidatorService>(),
                 Mock.Of<IUnitOfWork>(), Mock.Of<IHttpContextAccessor>(),
                 NullLogger<StrDssLogger>.Instance, repository.Object, Mock.Of<ICodeSetRepository>());
 
-            var actual = await service.GetOrganizationsDropdownAsync(type);
+            var actual = await service.GetOrganizationsDropdownAsync(type, CancellationToken.None);
 
             Assert.Collection(actual,
                 item =>
@@ -52,8 +52,8 @@ namespace StrDss.Test
                     Assert.Null(item.LocalGovernmentType);
                 });
             repository.Verify(x => x.GetOrganizationsAsync(type,
-                It.IsAny<Expression<Func<DssOrganization, DropdownNumDto>>>()), Times.Once);
-            repository.Verify(x => x.GetOrganizationsAsync(It.IsAny<string?>()), Times.Never);
+                It.IsAny<Expression<Func<DssOrganization, DropdownNumDto>>>(), It.IsAny<CancellationToken>()), Times.Once);
+            repository.Verify(x => x.GetOrganizationsAsync(It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
         }
     }
 }

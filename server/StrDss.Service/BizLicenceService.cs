@@ -13,10 +13,10 @@ namespace StrDss.Service
 {
     public interface IBizLicenceService
     {
-        Task<BizLicenceDto?> GetBizLicence(long businessLicenceId);
+        Task<BizLicenceDto?> GetBizLicenceAsync(long businessLicenceId, CancellationToken cancellationToken);
         Task ProcessBizLicenceUploadMainAsync(DssUploadDelivery upload);
-        Task<(long?, string?)> GetMatchingBusinessLicenceIdAndNo(long orgId, string effectiveBizLicNo);
-        Task<List<BizLicenceSearchDto>> SearchBizLicence(long orgId, string bizLicNo);
+        Task<(long?, string?)> GetMatchingBusinessLicenceIdAndNoAsync(long orgId, string effectiveBizLicNo, CancellationToken cancellationToken);
+        Task<List<BizLicenceSearchDto>> SearchBizLicenceAsync(long orgId, string bizLicNo, CancellationToken cancellationToken);
 
     }
     internal class BizLicenceService : ServiceBase, IBizLicenceService
@@ -41,16 +41,16 @@ namespace StrDss.Service
             _listingService = listingService;
         }
 
-        public async Task<BizLicenceDto?> GetBizLicence(long businessLicenceId)
+        public async Task<BizLicenceDto?> GetBizLicenceAsync(long businessLicenceId, CancellationToken cancellationToken)
         {
-            return await _bizLicenceRepo.GetBizLicence(businessLicenceId);
+            return await _bizLicenceRepo.GetBizLicenceAsync(businessLicenceId, cancellationToken);
         }
 
         public async Task ProcessBizLicenceUploadMainAsync(DssUploadDelivery upload)
         {
             if (!_validator.CommonCodes.Any())
             {
-                _validator.CommonCodes = await _codeSetRepo.LoadCodeSetAsync();
+                _validator.CommonCodes = await _codeSetRepo.LoadCodeSetAsync(CancellationToken.None);
             }
 
             var processStopwatch = Stopwatch.StartNew();
@@ -167,14 +167,14 @@ namespace StrDss.Service
             uploadLine.IsProcessed = true;
         }
 
-        public async Task<(long?, string?)> GetMatchingBusinessLicenceIdAndNo(long orgId, string effectiveBizLicNo)
+        public async Task<(long?, string?)> GetMatchingBusinessLicenceIdAndNoAsync(long orgId, string effectiveBizLicNo, CancellationToken cancellationToken)
         {
-            return await _bizLicenceRepo.GetMatchingBusinessLicenceIdAndNo(orgId, effectiveBizLicNo);
+            return await _bizLicenceRepo.GetMatchingBusinessLicenceIdAndNoAsync(orgId, effectiveBizLicNo, cancellationToken);
         }
 
-        public async Task<List<BizLicenceSearchDto>> SearchBizLicence(long orgId, string bizLicNo)
+        public async Task<List<BizLicenceSearchDto>> SearchBizLicenceAsync(long orgId, string bizLicNo, CancellationToken cancellationToken)
         {
-            return await _bizLicenceRepo.SearchBizLicence(orgId, bizLicNo);
+            return await _bizLicenceRepo.SearchBizLicenceAsync(orgId, bizLicNo, cancellationToken);
         }
     }
 }

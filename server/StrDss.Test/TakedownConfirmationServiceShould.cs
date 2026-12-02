@@ -85,13 +85,13 @@ namespace StrDss.Test
 
             await sut.ProcessTakedownConfirmationUploadAsync(upload);
 
-            emailRepoMock.Verify(x => x.AddEmailMessage(It.IsAny<DssEmailMessage>()), Times.Never);
+            emailRepoMock.Verify(x => x.AddEmailMessageAsync(It.IsAny<DssEmailMessage>(), It.IsAny<CancellationToken>()), Times.Never);
             listingActionServiceMock.Verify(
                 x => x.RecordActionAsync(It.Is<RecordListingActionDto>(dto =>
                     dto.RentalListingId == RentalListingId
                     && dto.ListingActionType == ListingActionTypes.PlatformTakedown
                     && dto.TakedownReason == TakeDownReasonStatus.LGRequest
-                    && dto.SourceEmailMessageId == null)),
+                    && dto.SourceEmailMessageId == null), It.IsAny<CancellationToken>()),
                 Times.Once);
             Assert.True(line.IsProcessed);
             unitOfWorkMock.Verify(x => x.SaveChanges(), Times.AtLeast(2));
@@ -124,16 +124,16 @@ namespace StrDss.Test
                 .ReturnsAsync(listing);
 
             emailRepoMock
-                .Setup(x => x.AddEmailMessage(It.IsAny<DssEmailMessage>()))
-                .Callback<DssEmailMessage>(email => email.EmailMessageId = 555)
+                .Setup(x => x.AddEmailMessageAsync(It.IsAny<DssEmailMessage>(), It.IsAny<CancellationToken>()))
+                .Callback<DssEmailMessage, CancellationToken>((email, _) => email.EmailMessageId = 555)
                 .Returns(Task.CompletedTask);
 
             await sut.ProcessTakedownConfirmationUploadAsync(upload);
 
             emailRepoMock.Verify(
-                x => x.AddEmailMessage(It.Is<DssEmailMessage>(email =>
+                x => x.AddEmailMessageAsync(It.Is<DssEmailMessage>(email =>
                     email.EmailMessageType == EmailMessageTypes.CompletedTakedown
-                    && email.ConcernedWithRentalListingId == RentalListingId)),
+                    && email.ConcernedWithRentalListingId == RentalListingId), It.IsAny<CancellationToken>()),
                 Times.Once);
             Assert.True(listing.IsTakenDown);
             Assert.Equal(TakeDownReasonStatus.InvalidRegistration, listing.TakeDownReason);
@@ -142,7 +142,7 @@ namespace StrDss.Test
                     dto.RentalListingId == RentalListingId
                     && dto.ListingActionType == ListingActionTypes.PlatformTakedown
                     && dto.TakedownReason == TakeDownReasonStatus.InvalidRegistration
-                    && dto.SourceEmailMessageId == 555)),
+                    && dto.SourceEmailMessageId == 555), It.IsAny<CancellationToken>()),
                 Times.Once);
             Assert.True(line.IsProcessed);
         }

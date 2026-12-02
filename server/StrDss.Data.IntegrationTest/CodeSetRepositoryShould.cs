@@ -31,7 +31,7 @@ public class CodeSetRepositoryShould : DatabaseTestBase
         await using var context = new DssDbContext(options, CurrentUser, NullLogger<StrDssLogger>.Instance);
         var repository = new CodeSetRepository(context, CurrentUser, NullLogger<StrDssLogger>.Instance);
 
-        var result = await repository.LoadCodeSetAsync();
+        var result = await repository.LoadCodeSetAsync(CancellationToken.None);
 
         Assert.NotNull(result);
         Assert.Equal(4, interceptor.ReadersExecuted);

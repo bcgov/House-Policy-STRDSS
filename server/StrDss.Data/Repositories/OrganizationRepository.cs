@@ -13,31 +13,30 @@ namespace StrDss.Data.Repositories
 {
     public interface IOrganizationRepository
     {
-        Task<List<LocalGovTypeDto>> GetLocalGovTypesAsync();
-        Task<List<EconomicRegionDto>> GetEconomicRegionsAsync();
-        Task<List<OrganizationTypeDto>> GetOrganizationTypesAsync();
-        Task<List<OrganizationDto>> GetOrganizationsAsync(string? type);
-        Task<List<TDto>> GetOrganizationsAsync<TDto>(string? type, Expression<Func<DssOrganization, TDto>> projection);
-        Task<OrganizationDto?> GetOrganizationByIdAsync(long orgId);
+        Task<List<LocalGovTypeDto>> GetLocalGovTypesAsync(CancellationToken cancellationToken);
+        Task<List<EconomicRegionDto>> GetEconomicRegionsAsync(CancellationToken cancellationToken);
+        Task<List<OrganizationTypeDto>> GetOrganizationTypesAsync(CancellationToken cancellationToken);
+        Task<List<OrganizationDto>> GetOrganizationsAsync(string? type, CancellationToken cancellationToken);
+        Task<List<TDto>> GetOrganizationsAsync<TDto>(string? type, Expression<Func<DssOrganization, TDto>> projection, CancellationToken cancellationToken);
         Task<OrganizationDto?> GetOrganizationByIdAsync(long orgId, CancellationToken cancellationToken);
-        Task<List<string>> GetManagingOrgCdsAsync(long orgId);
+        Task<List<string>> GetManagingOrgCdsAsync(long orgId, CancellationToken cancellationToken);
         Task<OrganizationDto> GetOrganizationByOrgCdAsync(string orgCd);
         Task<long?> GetContainingOrganizationIdAsync(Point point, CancellationToken cancellationToken = default);
-        Task<long?> GetManagingOrgId(long orgId);
-        Task<StrRequirementsDto?> GetStrRequirements(double longitude, double latitude);
-        Task<PagedDto<PlatformViewDto>> GetPlatforms(int pageSize, int pageNumber, string orderBy, string direction);
-        Task<PlatformViewDto?> GetPlatform(long id);
-        Task<List<PlatformTypeDto>> GetPlatformTypesAsync();
-        Task<DssOrganization> CreatePlatformAsync(PlatformCreateDto dto);
-        Task<bool> DoesOrgCdExist(string orgCd);
-        Task UpdatePlatformAsync(PlatformUpdateDto dto);
-        Task<DssOrganization> CreatePlatformSubAsync(PlatformSubCreateDto dto);
-        Task UpdatePlatformSubAsync(PlatformSubUpdateDto dto);
-        Task<PagedDto<LocalGovViewDto>> GetLocalGovs(int pageSize, int pageNumber, string orderBy, string direction);
-        Task UpdateLocalGovAsync(LocalGovUpdateDto dto);
-        Task<LocalGovViewDto?> GetLocalGov(long id);
-        Task<JurisdictionsViewDto?> GetJurisdiction(long id);
-        Task UpdateJurisdictionAsync(JurisdictionUpdateDto dto);
+        Task<long?> GetManagingOrgIdAsync(long orgId, CancellationToken cancellationToken);
+        Task<StrRequirementsDto?> GetStrRequirementsAsync(double longitude, double latitude, CancellationToken cancellationToken);
+        Task<PagedDto<PlatformViewDto>> GetPlatformsAsync(int pageSize, int pageNumber, string orderBy, string direction, CancellationToken cancellationToken);
+        Task<PlatformViewDto?> GetPlatformAsync(long id, CancellationToken cancellationToken);
+        Task<List<PlatformTypeDto>> GetPlatformTypesAsync(CancellationToken cancellationToken);
+        Task<DssOrganization> CreatePlatformAsync(PlatformCreateDto dto, CancellationToken cancellationToken);
+        Task<bool> DoesOrgCdExistAsync(string orgCd, CancellationToken cancellationToken);
+        Task UpdatePlatformAsync(PlatformUpdateDto dto, CancellationToken cancellationToken);
+        Task<DssOrganization> CreatePlatformSubAsync(PlatformSubCreateDto dto, CancellationToken cancellationToken);
+        Task UpdatePlatformSubAsync(PlatformSubUpdateDto dto, CancellationToken cancellationToken);
+        Task<PagedDto<LocalGovViewDto>> GetLocalGovsAsync(int pageSize, int pageNumber, string orderBy, string direction, CancellationToken cancellationToken);
+        Task UpdateLocalGovAsync(LocalGovUpdateDto dto, CancellationToken cancellationToken);
+        Task<LocalGovViewDto?> GetLocalGovAsync(long id, CancellationToken cancellationToken);
+        Task<JurisdictionsViewDto?> GetJurisdictionAsync(long id, CancellationToken cancellationToken);
+        Task UpdateJurisdictionAsync(JurisdictionUpdateDto dto, CancellationToken cancellationToken);
     }
     internal class OrganizationRepository : RepositoryBase<DssOrganization>, IOrganizationRepository
     {
@@ -49,57 +48,57 @@ namespace StrDss.Data.Repositories
         {
             _connectionStringProvider = connectionStringProvider;
         }
-        public async Task<List<LocalGovTypeDto>> GetLocalGovTypesAsync()
+        public async Task<List<LocalGovTypeDto>> GetLocalGovTypesAsync(CancellationToken cancellationToken)
         {
             return await _dbContext.DssLocalGovernmentTypes
                 .OrderBy(x => x.LocalGovernmentTypeSortNo)
                 .Select(LocalGovTypeDto.Projection)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<List<EconomicRegionDto>> GetEconomicRegionsAsync()
+        public async Task<List<EconomicRegionDto>> GetEconomicRegionsAsync(CancellationToken cancellationToken)
         {
             return await _dbContext.DssEconomicRegions
                 .OrderBy(x => x.EconomicRegionSortNo)
                 .Select(EconomicRegionDto.Projection)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<List<OrganizationTypeDto>> GetOrganizationTypesAsync()
+        public async Task<List<OrganizationTypeDto>> GetOrganizationTypesAsync(CancellationToken cancellationToken)
         {
             return await _dbContext.DssOrganizationTypes
                 .Where(x => x.OrganizationType != OrganizationTypes.LGSub)
                 .Select(OrganizationTypeDto.Projection)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<List<PlatformTypeDto>> GetPlatformTypesAsync()
+        public async Task<List<PlatformTypeDto>> GetPlatformTypesAsync(CancellationToken cancellationToken)
         {
             return await _dbContext.DssPlatformTypes
                 .Select(PlatformTypeDto.Projection)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<List<OrganizationDto>> GetOrganizationsAsync(string? type)
+        public async Task<List<OrganizationDto>> GetOrganizationsAsync(string? type, CancellationToken cancellationToken)
         {
             var query = FilterByOrganizationType(_dbSet, type);
 
             var organizations = await query.OrderBy(x => x.OrganizationNm)
                 .ThenBy(x => x.OrganizationId)
                 .Select(OrganizationDto.Projection)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
-            await LoadContactPeopleAsync(organizations, query.Select(x => x.OrganizationId));
+            await LoadContactPeopleAsync(organizations, query.Select(x => x.OrganizationId), cancellationToken);
 
             return organizations;
         }
 
-        public async Task<List<TDto>> GetOrganizationsAsync<TDto>(string? type, Expression<Func<DssOrganization, TDto>> projection)
+        public async Task<List<TDto>> GetOrganizationsAsync<TDto>(string? type, Expression<Func<DssOrganization, TDto>> projection, CancellationToken cancellationToken)
         {
             return await FilterByOrganizationType(_dbSet, type)
                 .OrderBy(x => x.OrganizationNm)
                 .Select(projection)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
         private static IQueryable<DssOrganization> FilterByOrganizationType(IQueryable<DssOrganization> query, string? type)
@@ -112,7 +111,7 @@ namespace StrDss.Data.Repositories
         private async Task LoadContactPeopleAsync(
             List<OrganizationDto> organizations,
             IQueryable<long> organizationIds,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken)
         {
             if (organizations.Count == 0) return;
 
@@ -127,9 +126,6 @@ namespace StrDss.Data.Repositories
                 organization.ContactPeople = contacts[organization.OrganizationId].ToList();
             }
         }
-
-        public Task<OrganizationDto?> GetOrganizationByIdAsync(long orgId)
-            => GetOrganizationByIdAsync(orgId, CancellationToken.None);
 
         public async Task<OrganizationDto?> GetOrganizationByIdAsync(long orgId, CancellationToken cancellationToken)
         {
@@ -147,12 +143,12 @@ namespace StrDss.Data.Repositories
             return organization;
         }
 
-        public async Task<List<string>> GetManagingOrgCdsAsync(long orgId)
+        public async Task<List<string>> GetManagingOrgCdsAsync(long orgId, CancellationToken cancellationToken)
         {
             var org = await _dbSet
                 .Where(x => x.OrganizationId == orgId)
                 .Select(x => new { x.OrganizationType, x.OrganizationCd })
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (org == null) return new List<string>();
 
@@ -162,7 +158,7 @@ namespace StrDss.Data.Repositories
             var orgCds = await _dbSet
                 .Where(x => x.OrganizationId == orgId || x.ManagingOrganizationId == orgId)
                 .Select(x => x.OrganizationCd)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             return orgCds;
         }
@@ -194,15 +190,15 @@ namespace StrDss.Data.Repositories
             return result == DBNull.Value ? null : (long)result!;
         }
 
-        public async Task<long?> GetManagingOrgId(long orgId)
+        public async Task<long?> GetManagingOrgIdAsync(long orgId, CancellationToken cancellationToken)
         {
             return await _dbSet
                 .Where(x => x.OrganizationId == orgId)
                 .Select(x => x.ManagingOrganizationId)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
         }
 
-        public async Task<StrRequirementsDto?> GetStrRequirements(double longitude, double latitude)
+        public async Task<StrRequirementsDto?> GetStrRequirementsAsync(double longitude, double latitude, CancellationToken cancellationToken)
         {
             var point = new Point(longitude, latitude) { SRID = 4326 };
 
@@ -221,16 +217,16 @@ namespace StrDss.Data.Repositories
                     IsStraaExempt = o.IsStraaExempt
                 })
                 .OrderBy(o => o.OrganizationNm)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
             return strRequirement;
         }
 
-        public async Task<PagedDto<PlatformViewDto>> GetPlatforms(int pageSize, int pageNumber, string orderBy, string direction)
+        public async Task<PagedDto<PlatformViewDto>> GetPlatformsAsync(int pageSize, int pageNumber, string orderBy, string direction, CancellationToken cancellationToken)
         {
             var query = _dbContext.DssPlatformVws.Where(x => x.ManagingOrganizationId == null);
 
-            var platforms = await Page(query, pageSize, pageNumber, orderBy, direction, PlatformViewDto.Projection);
+            var platforms = await PageAsync(query, pageSize, pageNumber, orderBy, direction, PlatformViewDto.Projection, cancellationToken);
 
             var platformIds = platforms.SourceList.Select(x => x.OrganizationId).ToList();
 
@@ -239,7 +235,7 @@ namespace StrDss.Data.Repositories
                 var subsidiaries = (await _dbContext.DssPlatformVws
                     .Where(x => x.ManagingOrganizationId != null && platformIds.Contains(x.ManagingOrganizationId.Value))
                     .Select(PlatformViewDto.Projection)
-                    .ToListAsync())
+                    .ToListAsync(cancellationToken))
                     .ToLookup(x => x.ManagingOrganizationId);
 
                 foreach (var platform in platforms.SourceList)
@@ -251,12 +247,12 @@ namespace StrDss.Data.Repositories
             return platforms;
         }
 
-        public async Task<PlatformViewDto?> GetPlatform(long id)
+        public async Task<PlatformViewDto?> GetPlatformAsync(long id, CancellationToken cancellationToken)
         {
             var platform = await _dbContext.DssPlatformVws
                 .Where(x => x.OrganizationId == id)
                 .Select(PlatformViewDto.Projection)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (platform == null)
                 return null;
@@ -264,19 +260,19 @@ namespace StrDss.Data.Repositories
             platform.Subsidiaries = await _dbContext.DssPlatformVws
                 .Where(x => x.ManagingOrganizationId == id)
                 .Select(PlatformViewDto.Projection)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             return platform;
         }
 
-        public async Task<DssOrganization> CreatePlatformAsync(PlatformCreateDto dto)
+        public async Task<DssOrganization> CreatePlatformAsync(PlatformCreateDto dto, CancellationToken cancellationToken)
         {
             var entity = dto.ToSource();
 
             entity.OrganizationCd = dto.OrganizationCd.ToUpperInvariant();
             entity.OrganizationType = OrganizationTypes.Platform;
 
-            await _dbSet.AddAsync(entity);
+            await _dbSet.AddAsync(entity, cancellationToken);
 
             CreateContact(entity, EmailMessageTypes.NoticeOfTakedown, dto.PrimaryNoticeOfTakedownContactEmail, true);
             CreateContact(entity, EmailMessageTypes.NoticeOfTakedown, dto.SecondaryNoticeOfTakedownContactEmail, false);
@@ -301,16 +297,16 @@ namespace StrDss.Data.Repositories
             }
         }
 
-        public async Task<bool> DoesOrgCdExist(string orgCd)
+        public async Task<bool> DoesOrgCdExistAsync(string orgCd, CancellationToken cancellationToken)
         {
-            return await _dbSet.AnyAsync(x => x.OrganizationCd == orgCd.ToUpperInvariant());
+            return await _dbSet.AnyAsync(x => x.OrganizationCd == orgCd.ToUpperInvariant(), cancellationToken);
         }
 
-        public async Task UpdatePlatformAsync(PlatformUpdateDto dto)
+        public async Task UpdatePlatformAsync(PlatformUpdateDto dto, CancellationToken cancellationToken)
         {
             var entity = await _dbSet
                 .Include(x => x.DssOrganizationContactPeople)
-                .FirstAsync(x => x.OrganizationId == dto.OrganizationId);
+                .FirstAsync(x => x.OrganizationId == dto.OrganizationId, cancellationToken);
 
             dto.ApplyToSource(entity);
 
@@ -345,7 +341,7 @@ namespace StrDss.Data.Repositories
             }
         }
 
-        public async Task<DssOrganization> CreatePlatformSubAsync(PlatformSubCreateDto dto)
+        public async Task<DssOrganization> CreatePlatformSubAsync(PlatformSubCreateDto dto, CancellationToken cancellationToken)
         {
             var entity = new DssOrganization
             {
@@ -357,7 +353,7 @@ namespace StrDss.Data.Repositories
                 UpdDtm = dto.UpdDtm,
             };
 
-            await _dbSet.AddAsync(entity);
+            await _dbSet.AddAsync(entity, cancellationToken);
 
             CreateContact(entity, EmailMessageTypes.NoticeOfTakedown, dto.PrimaryNoticeOfTakedownContactEmail, true);
             CreateContact(entity, EmailMessageTypes.NoticeOfTakedown, dto.SecondaryNoticeOfTakedownContactEmail, false);
@@ -369,11 +365,11 @@ namespace StrDss.Data.Repositories
             return entity;
         }
 
-        public async Task UpdatePlatformSubAsync(PlatformSubUpdateDto dto)
+        public async Task UpdatePlatformSubAsync(PlatformSubUpdateDto dto, CancellationToken cancellationToken)
         {
             var entity = await _dbSet
                 .Include(x => x.DssOrganizationContactPeople)
-                .FirstAsync(x => x.OrganizationId == dto.OrganizationId);
+                .FirstAsync(x => x.OrganizationId == dto.OrganizationId, cancellationToken);
 
             entity.OrganizationNm = dto.OrganizationNm;
             entity.ManagingOrganizationId = dto.ManagingOrganizationId;
@@ -388,11 +384,11 @@ namespace StrDss.Data.Repositories
             UpdateContact(entity, EmailMessageTypes.BatchTakedownRequest, dto.SecondaryTakedownRequestContactEmail, false);
         }
 
-        public async Task<PagedDto<LocalGovViewDto>> GetLocalGovs(int pageSize, int pageNumber, string orderBy, string direction)
+        public async Task<PagedDto<LocalGovViewDto>> GetLocalGovsAsync(int pageSize, int pageNumber, string orderBy, string direction, CancellationToken cancellationToken)
         {
             var query = _dbContext.DssLocalGovVws.AsQueryable();
 
-            var lgs = await Page(query, pageSize, pageNumber, orderBy, direction, LocalGovViewDto.Projection);
+            var lgs = await PageAsync(query, pageSize, pageNumber, orderBy, direction, LocalGovViewDto.Projection, cancellationToken);
 
             var lgIds = lgs.SourceList.Select(x => x.OrganizationId).ToList();
 
@@ -401,7 +397,7 @@ namespace StrDss.Data.Repositories
                 var jurisdictions = (await _dbSet
                     .Where(x => x.ManagingOrganizationId != null && lgIds.Contains(x.ManagingOrganizationId.Value))
                     .Select(JurisdictionsViewDto.Projection)
-                    .ToListAsync())
+                    .ToListAsync(cancellationToken))
                     .ToLookup(x => x.ManagingOrganizationId);
 
                 foreach (var lg in lgs.SourceList)
@@ -413,10 +409,10 @@ namespace StrDss.Data.Repositories
             return lgs;
         }
 
-        public async Task UpdateLocalGovAsync(LocalGovUpdateDto dto)
+        public async Task UpdateLocalGovAsync(LocalGovUpdateDto dto, CancellationToken cancellationToken)
         {
             var entity = await _dbSet
-                .FirstAsync(x => x.OrganizationId == dto.OrganizationId);
+                .FirstAsync(x => x.OrganizationId == dto.OrganizationId, cancellationToken);
 
             entity.OrganizationNm = dto.OrganizationNm;
             entity.LocalGovernmentType = dto.LocalGovernmentType;
@@ -424,26 +420,26 @@ namespace StrDss.Data.Repositories
             entity.UpdDtm = dto.UpdDtm;
         }
 
-        public async Task<LocalGovViewDto?> GetLocalGov(long id)
+        public async Task<LocalGovViewDto?> GetLocalGovAsync(long id, CancellationToken cancellationToken)
         {
             return await _dbContext.DssLocalGovVws
                 .Where(x => x.OrganizationId == id)
                 .Select(LocalGovViewDto.Projection)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
         }
 
-        public async Task<JurisdictionsViewDto?> GetJurisdiction(long id)
+        public async Task<JurisdictionsViewDto?> GetJurisdictionAsync(long id, CancellationToken cancellationToken)
         {
             return await _dbSet
                 .Where(x => x.OrganizationType == OrganizationTypes.LGSub && x.OrganizationId == id)
                 .Select(JurisdictionsViewDto.Projection)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
         }
 
-        public async Task UpdateJurisdictionAsync(JurisdictionUpdateDto dto)
+        public async Task UpdateJurisdictionAsync(JurisdictionUpdateDto dto, CancellationToken cancellationToken)
         {
             var entity = await _dbSet
-                .FirstAsync(x => x.OrganizationId == dto.OrganizationId);
+                .FirstAsync(x => x.OrganizationId == dto.OrganizationId, cancellationToken);
 
             dto.ApplyToSource(entity);
         }

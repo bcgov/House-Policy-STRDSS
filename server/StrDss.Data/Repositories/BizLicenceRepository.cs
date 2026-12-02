@@ -10,13 +10,13 @@ namespace StrDss.Data.Repositories
 {
     public interface IBizLicenceRepository
     {
-        Task<BizLicenceDto?> GetBizLicence(long businessLicenceId);
+        Task<BizLicenceDto?> GetBizLicenceAsync(long businessLicenceId, CancellationToken cancellationToken);
         Task<(string?, long?)> GetBizLicenceNoAndLgId(long businessLicenceId);
         Task CreateBizLicTempTable();
         Task InsertRowToBizLicTempTable(BizLicenceRowUntyped row, long providingOrganizationId);
         Task ProcessBizLicTempTable(long lgId);
-        Task<(long?, string?)> GetMatchingBusinessLicenceIdAndNo(long orgId, string effectiveBizLicNo);
-        Task<List<BizLicenceSearchDto>> SearchBizLicence(long orgId, string bizLicNo);
+        Task<(long?, string?)> GetMatchingBusinessLicenceIdAndNoAsync(long orgId, string effectiveBizLicNo, CancellationToken cancellationToken);
+        Task<List<BizLicenceSearchDto>> SearchBizLicenceAsync(long orgId, string bizLicNo, CancellationToken cancellationToken);
 
     }
 
@@ -27,12 +27,12 @@ namespace StrDss.Data.Repositories
         {
         }
 
-        public async Task<BizLicenceDto?> GetBizLicence(long businessLicenceId)
+        public async Task<BizLicenceDto?> GetBizLicenceAsync(long businessLicenceId, CancellationToken cancellationToken)
         {
             return await _dbSet
                 .Where(x => x.BusinessLicenceId == businessLicenceId)
                 .Select(BizLicenceDto.Projection)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
         }
 
         public async Task<(string?, long?)> GetBizLicenceNoAndLgId(long businessLicenceId)
@@ -200,7 +200,7 @@ namespace StrDss.Data.Repositories
             _logger.LogInformation($"Business Licence Process (Update) finished  - {processStopwatch.Elapsed.TotalSeconds} seconds");
         }
 
-        public async Task<(long?, string?)> GetMatchingBusinessLicenceIdAndNo(long orgId, string effectiveBizLicNo)
+        public async Task<(long?, string?)> GetMatchingBusinessLicenceIdAndNoAsync(long orgId, string effectiveBizLicNo, CancellationToken cancellationToken)
         {
             // Raw SQL query using PostgreSQL regexp_replace to remove non-alphanumeric characters in the database query
             var sqlQuery = @"
@@ -213,19 +213,19 @@ namespace StrDss.Data.Repositories
             var licence = await _dbContext.DssBusinessLicences
                 .FromSqlRaw(sqlQuery, new NpgsqlParameter("orgId", orgId), new NpgsqlParameter("sanitizedBizLicNo", effectiveBizLicNo))
                 .Select(x => new { x.BusinessLicenceId, x.BusinessLicenceNo })
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
             return licence == null ? (null, null) : (licence.BusinessLicenceId, CommonUtils.SanitizeAndUppercaseString(licence.BusinessLicenceNo));
         }
 
-        public async Task<List<BizLicenceSearchDto>> SearchBizLicence(long orgId, string bizLicNo)
+        public async Task<List<BizLicenceSearchDto>> SearchBizLicenceAsync(long orgId, string bizLicNo, CancellationToken cancellationToken)
         {
             bizLicNo = bizLicNo.ToUpper();
 
             return await _dbSet
                 .Where(x => x.ProvidingOrganizationId == orgId && x.BusinessLicenceNo.Contains(bizLicNo))
                 .Select(BizLicenceSearchDto.Projection)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
     }

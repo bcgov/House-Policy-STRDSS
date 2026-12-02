@@ -15,34 +15,34 @@ namespace StrDss.Data.Repositories
 {
     public interface IRentalListingRepository
     {
-        Task<PagedDto<RentalListingTableRowDto>> GetRentalListings(string? all, string? address, string? url, string? listingId, string? hostName, string? businessLicence, string? registrationNumber,
-            bool? prRequirement, bool? blRequirement, long? lgId, bool recent, int pageSize, int pageNumber, string orderBy, string direction, bool includeTotalCount = true);
+        Task<PagedDto<RentalListingTableRowDto>> GetRentalListingsAsync(string? all, string? address, string? url, string? listingId, string? hostName, string? businessLicence, string? registrationNumber,
+            bool? prRequirement, bool? blRequirement, long? lgId, bool recent, int pageSize, int pageNumber, string orderBy, string direction, bool includeTotalCount, CancellationToken cancellationToken);
         Task<int> GetRentalListingsCountAsync(string? all, string? address, string? url, string? listingId, string? hostName, string? businessLicence, string? registrationNumber,
-            bool? prRequirement, bool? blRequirement, long? lgId, bool recent);
+            bool? prRequirement, bool? blRequirement, long? lgId, bool recent, CancellationToken cancellationToken);
         Task<int> GetGroupedRentalListingsCountAsync(string? all, string? address, string? url, string? listingId, string? hostName, string? businessLicence, string? registrationNumber,
-            bool? prRequirement, bool? blRequirement, long? lgId, bool recent);
+            bool? prRequirement, bool? blRequirement, long? lgId, bool recent, CancellationToken cancellationToken);
         Task<PagedDto<RentalListingGroupSummaryDto>> GetGroupedRentalListingsPagedAsync(string? all, string? address, string? url, string? listingId, string? hostName, string? businessLicence, string? registrationNumber,
-            bool? prRequirement, bool? blRequirement, long? lgId, bool recent, int pageSize, int pageNumber, string orderBy, string direction, bool includeTotalCount = true);
+            bool? prRequirement, bool? blRequirement, long? lgId, bool recent, int pageSize, int pageNumber, string orderBy, string direction, bool includeTotalCount, CancellationToken cancellationToken);
         Task<List<RentalListingTableRowDto>> GetGroupedListingChildrenAsync(string? all, string? address, string? url, string? listingId, string? hostName, string? businessLicence, string? registrationNumber,
-            bool? prRequirement, bool? blRequirement, long? lgId, bool recent, string? bcRegistryNo, string? matchAddressTxt, string? matchUnitNo, string? effectiveHostNm, string? effectiveBusinessLicenceNo);
-        Task<int> CountHostListingsAsync(string hostName);
-        Task<RentalListingViewDto?> GetRentalListing(long rentaListingId, bool loadHistory = true);
-        Task<RentalListingForTakedownDto?> GetRentalListingForTakedownAction(long rentlListingId, bool includeHostEmails);
+            bool? prRequirement, bool? blRequirement, long? lgId, bool recent, string? bcRegistryNo, string? matchAddressTxt, string? matchUnitNo, string? effectiveHostNm, string? effectiveBusinessLicenceNo, CancellationToken cancellationToken);
+        Task<int> CountHostListingsAsync(string hostName, CancellationToken cancellationToken);
+        Task<RentalListingViewDto?> GetRentalListingAsync(long rentaListingId, bool loadHistory, CancellationToken cancellationToken);
+        Task<RentalListingForTakedownDto?> GetRentalListingForTakedownActionAsync(long rentlListingId, bool includeHostEmails, CancellationToken cancellationToken);
         Task<List<long>> GetRentalListingIdsToExport();
         Task<RentalListingExportDto?> GetRentalListingToExport(long rentalListingId);
         Task<DssRentalListingExtract> GetOrCreateRentalListingExtractByOrgId(long organizationId);
         Task<DssRentalListingExtract> GetOrCreateRentalListingExtractByExtractNm(string name);
-        Task<List<RentalListingExtractDto>> GetRetalListingExportsAsync();
-        Task<RentalListingExtractDto?> GetRetalListingExportAsync(long extractId);
-        Task<RentalListingExtractDto?> GetRetalListingExportByNameAsync(string extractName);
-        Task ConfirmAddressAsync(long rentalListingId);
-        Task<DssRentalListing> UpdateAddressAsync(UpdateListingAddressDto dto);
+        Task<List<RentalListingExtractDto>> GetRetalListingExportsAsync(CancellationToken cancellationToken);
+        Task<RentalListingExtractDto?> GetRetalListingExportAsync(long extractId, CancellationToken cancellationToken);
+        Task<RentalListingExtractDto?> GetRetalListingExportByNameAsync(string extractName, CancellationToken cancellationToken);
+        Task ConfirmAddressAsync(long rentalListingId, CancellationToken cancellationToken);
+        Task<DssRentalListing> UpdateAddressAsync(UpdateListingAddressDto dto, CancellationToken cancellationToken);
         DateTime GetLatestRentalListingExportTime();
         Task<bool> ListingDataToProcessExists();
-        Task LinkBizLicence(long rentalListingId, long licenceId);
-        Task UnLinkBizLicence(long rentalListingId);
+        Task LinkBizLicenceAsync(long rentalListingId, long licenceId, CancellationToken cancellationToken);
+        Task UnLinkBizLicenceAsync(long rentalListingId, CancellationToken cancellationToken);
         Task ResetLgTransferFlag();
-        Task<bool> DismissIdUpdatedStatusAsync(long rentalListingId);
+        Task<bool> DismissIdUpdatedStatusAsync(long rentalListingId, CancellationToken cancellationToken);
     }
     internal partial class RentalListingRepository : RepositoryBase<DssRentalListingVw>, IRentalListingRepository
     {
@@ -274,7 +274,7 @@ namespace StrDss.Data.Repositories
         }
 
         public async Task<int> GetRentalListingsCountAsync(string? all, string? address, string? url, string? listingId, string? hostName, string? businessLicence, string? registrationNumber,
-            bool? prRequirement, bool? blRequirement, long? lgId, bool recent)
+            bool? prRequirement, bool? blRequirement, long? lgId, bool recent, CancellationToken cancellationToken)
         {
             var query = GetRentalListingsTableBaseQuery();
 
@@ -290,11 +290,11 @@ namespace StrDss.Data.Repositories
 
             ApplyFiltersTable(all, address, url, listingId, hostName, businessLicence, registrationNumber, prRequirement, blRequirement, lgId, ref query);
 
-            return await query.CountAsync();
+            return await query.CountAsync(cancellationToken);
         }
 
-        public async Task<PagedDto<RentalListingTableRowDto>> GetRentalListings(string? all, string? address, string? url, string? listingId, string? hostName, string? businessLicence, string? registrationNumber,
-            bool? prRequirement, bool? blRequirement, long? lgId, bool recent, int pageSize, int pageNumber, string orderBy, string direction, bool includeTotalCount = true)
+        public async Task<PagedDto<RentalListingTableRowDto>> GetRentalListingsAsync(string? all, string? address, string? url, string? listingId, string? hostName, string? businessLicence, string? registrationNumber,
+            bool? prRequirement, bool? blRequirement, long? lgId, bool recent, int pageSize, int pageNumber, string orderBy, string direction, bool includeTotalCount, CancellationToken cancellationToken)
         {
             var stopwatch = Stopwatch.StartNew();
 
@@ -318,7 +318,7 @@ namespace StrDss.Data.Repositories
             int? countAfterFilters = null;
             if (includeTotalCount)
             {
-                countAfterFilters = await query.CountAsync();
+                countAfterFilters = await query.CountAsync(cancellationToken);
                 _logger.LogInformation($"Get Rental Listings - Total Listings After Filter: {countAfterFilters}, Time: {stopwatch.Elapsed.TotalSeconds} seconds");
             }
 
@@ -336,7 +336,7 @@ namespace StrDss.Data.Repositories
             var pagedQuery = pageSize > 0
                 ? ordered.Skip(skipRecordCount).Take(pageSize)
                 : ordered;
-            var pagedList = await pagedQuery.ToListAsync();
+            var pagedList = await pagedQuery.ToListAsync(cancellationToken);
 
             _logger.LogInformation($"Get Rental Listings - Total Listings After Paging: {pagedList.Count}, Page: {pageNumber}, PageSize: {pageSize}, Time: {stopwatch.Elapsed.TotalSeconds} seconds");
 
@@ -421,18 +421,18 @@ namespace StrDss.Data.Repositories
             return new GroupedSql(GroupedRentalListingSql.FilteredNormalized(filters), parameters);
         }
 
-        private async Task<T> ExecuteGroupedSqlAsync<T>(GroupedSql grouped, string query, Func<DbDataReader, T>? map = null)
+        private async Task<T> ExecuteGroupedSqlAsync<T>(GroupedSql grouped, string query, CancellationToken cancellationToken, Func<DbDataReader, T>? map = null)
         {
-            await _dbContext.Database.OpenConnectionAsync();
+            await _dbContext.Database.OpenConnectionAsync(cancellationToken);
             try
             {
                 await using var command = _dbContext.Database.GetDbConnection().CreateCommand();
                 command.CommandText = grouped.Text + query;
                 command.Parameters.AddRange(grouped.Parameters.ToArray());
-                await using var reader = await command.ExecuteReaderAsync();
+                await using var reader = await command.ExecuteReaderAsync(cancellationToken);
                 if (map == null)
                 {
-                    await reader.ReadAsync();
+                    await reader.ReadAsync(cancellationToken);
                     return (T)Convert.ChangeType(reader.GetValue(0), typeof(T));
                 }
                 return map(reader);
@@ -440,7 +440,7 @@ namespace StrDss.Data.Repositories
             finally { await _dbContext.Database.CloseConnectionAsync(); }
         }
 
-        private async Task<List<RentalListingGroupSummaryDto>> GetGroupedPageAsync(GroupedSql grouped, string orderBy, string direction, int pageSize, int pageNumber)
+        private async Task<List<RentalListingGroupSummaryDto>> GetGroupedPageAsync(GroupedSql grouped, string orderBy, string direction, int pageSize, int pageNumber, CancellationToken cancellationToken)
         {
             var pageQuery = GroupedRentalListingSql.PageQuery(orderBy, direction, pageSize);
             if (pageSize > 0)
@@ -449,7 +449,7 @@ namespace StrDss.Data.Repositories
                 grouped.Parameters.Add(new NpgsqlParameter("page_offset", (Math.Max(pageNumber, 1) - 1) * pageSize));
             }
 
-            return await ExecuteGroupedSqlAsync(grouped, pageQuery,
+            return await ExecuteGroupedSqlAsync(grouped, pageQuery, cancellationToken,
                 reader =>
                 {
                     var page = new List<RentalListingGroupSummaryDto>();
@@ -497,15 +497,15 @@ namespace StrDss.Data.Repositories
         }
 
         public async Task<int> GetGroupedRentalListingsCountAsync(string? all, string? address, string? url, string? listingId, string? hostName, string? businessLicence, string? registrationNumber,
-            bool? prRequirement, bool? blRequirement, long? lgId, bool recent)
+            bool? prRequirement, bool? blRequirement, long? lgId, bool recent, CancellationToken cancellationToken)
         {
             return await ExecuteGroupedSqlAsync<int>(
                 BuildGroupedSql(all, address, url, listingId, hostName, businessLicence, registrationNumber, prRequirement, blRequirement, lgId, recent),
-                GroupedRentalListingSql.CountQuery);
+                GroupedRentalListingSql.CountQuery, cancellationToken);
         }
 
         public async Task<PagedDto<RentalListingGroupSummaryDto>> GetGroupedRentalListingsPagedAsync(string? all, string? address, string? url, string? listingId, string? hostName, string? businessLicence, string? registrationNumber,
-            bool? prRequirement, bool? blRequirement, long? lgId, bool recent, int pageSize, int pageNumber, string orderBy, string direction, bool includeTotalCount = true)
+            bool? prRequirement, bool? blRequirement, long? lgId, bool recent, int pageSize, int pageNumber, string orderBy, string direction, bool includeTotalCount, CancellationToken cancellationToken)
         {
             if (string.IsNullOrEmpty(orderBy) || !GroupedAllowedSortColumns.Contains(orderBy))
             {
@@ -516,14 +516,14 @@ namespace StrDss.Data.Repositories
             pageNumber = Math.Max(pageNumber, 1);
             var page = await GetGroupedPageAsync(
                 BuildGroupedSql(all, address, url, listingId, hostName, businessLicence, registrationNumber, prRequirement, blRequirement, lgId, recent),
-                orderBy, direction, pageSize, pageNumber);
+                orderBy, direction, pageSize, pageNumber, cancellationToken);
             var total = includeTotalCount
-                ? await GetGroupedRentalListingsCountAsync(all, address, url, listingId, hostName, businessLicence, registrationNumber, prRequirement, blRequirement, lgId, recent)
+                ? await GetGroupedRentalListingsCountAsync(all, address, url, listingId, hostName, businessLicence, registrationNumber, prRequirement, blRequirement, lgId, recent, cancellationToken)
                 : 0;
 
             if (page.Count > 0)
             {
-                await ApplyHostMultiplePropertiesAsync(page);
+                await ApplyHostMultiplePropertiesAsync(page, cancellationToken);
             }
 
             return new PagedDto<RentalListingGroupSummaryDto>
@@ -545,12 +545,13 @@ namespace StrDss.Data.Repositories
         /// Expand: same filtered and normalized CTEs as the parent group, then the registration or no-registration key. No aggregation and no paging.
         /// </summary>
         public Task<List<RentalListingTableRowDto>> GetGroupedListingChildrenAsync(string? all, string? address, string? url, string? listingId, string? hostName, string? businessLicence, string? registrationNumber,
-            bool? prRequirement, bool? blRequirement, long? lgId, bool recent, string? bcRegistryNo, string? matchAddressTxt, string? matchUnitNo, string? effectiveHostNm, string? effectiveBusinessLicenceNo)
+            bool? prRequirement, bool? blRequirement, long? lgId, bool recent, string? bcRegistryNo, string? matchAddressTxt, string? matchUnitNo, string? effectiveHostNm, string? effectiveBusinessLicenceNo, CancellationToken cancellationToken)
         {
             return ExecuteGroupedSqlAsync(
                 BuildGroupedChildrenSql(all, address, url, listingId, hostName, businessLicence, registrationNumber, prRequirement, blRequirement, lgId, recent,
                     bcRegistryNo, matchAddressTxt, matchUnitNo, effectiveHostNm, effectiveBusinessLicenceNo),
                 "",
+                cancellationToken,
                 ReadGroupedChildRows);
         }
 
@@ -590,7 +591,7 @@ namespace StrDss.Data.Repositories
             return rows;
         }
 
-        private async Task ApplyHostMultiplePropertiesAsync(List<RentalListingGroupSummaryDto> page)
+        private async Task ApplyHostMultiplePropertiesAsync(List<RentalListingGroupSummaryDto> page, CancellationToken cancellationToken)
         {
             var normalized = page
                 .Select(s => s.EffectiveHostNm)
@@ -617,6 +618,7 @@ namespace StrDss.Data.Repositories
             var multiple = await ExecuteGroupedSqlAsync(
                 new GroupedSql(GroupedRentalListingSql.HostMultipleProperties(limitToCurrentLocalGovernment), parameters),
                 "",
+                cancellationToken,
                 reader =>
                 {
                     var hosts = new List<string>();
@@ -635,7 +637,7 @@ namespace StrDss.Data.Repositories
             }
         }
 
-        public async Task<int> CountHostListingsAsync(string hostName)
+        public async Task<int> CountHostListingsAsync(string hostName, CancellationToken cancellationToken)
         {
             var query = GetRentalListingsTableBaseQuery();
 
@@ -648,15 +650,15 @@ namespace StrDss.Data.Repositories
                 .Where(x => x.EffectiveHostNm == hostName)
                 .Select(x => new { x.EffectiveBusinessLicenceNo, x.EffectiveHostNm, x.MatchAddressTxt })
                 .Distinct()
-                .CountAsync();
+                .CountAsync(cancellationToken);
         }
 
-        public async Task<RentalListingViewDto?> GetRentalListing(long rentalListingId, bool loadHistory = true)
+        public async Task<RentalListingViewDto?> GetRentalListingAsync(long rentalListingId, bool loadHistory, CancellationToken cancellationToken)
         {
             var listing = await _dbSet
                 .Where(x => x.RentalListingId == rentalListingId)
                 .Select(RentalListingViewDto.Projection)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (listing == null) return listing;
 
@@ -676,7 +678,7 @@ namespace StrDss.Data.Repositories
             listing.Hosts = await _dbContext.DssRentalListingContacts
                 .Where(x => x.ContactedThroughRentalListingId == listing.RentalListingId)
                 .Select(RentalListingContactDto.Projection)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             if (!loadHistory) return listing;
 
@@ -689,7 +691,7 @@ namespace StrDss.Data.Repositories
                     ReportPeriodYM = x.IncludingRentalListingReport!.ReportPeriodYm!.ToString("yyyy-MM"),
                     NightsBookedQty = x.NightsBookedQty,
                     SeparateReservationsQty = x.SeparateReservationsQty
-                }).ToListAsync();
+                }).ToListAsync(cancellationToken);
 
             // If there's history, fill in missing months
             if (existingHistory.Any())
@@ -751,7 +753,7 @@ namespace StrDss.Data.Repositories
                         FirstName = x.InitiatingUserIdentity == null ? "" : x.InitiatingUserIdentity.GivenNm,
                         LastName = x.InitiatingUserIdentity == null ? "" : x.InitiatingUserIdentity.FamilyNm
                     })
-                    .ToListAsync());
+                    .ToListAsync(cancellationToken));
 
             foreach (var action in listing.ActionHistory)
             {
@@ -759,32 +761,32 @@ namespace StrDss.Data.Repositories
                 action.User = fullName == "" ? "System" : fullName;
             }
 
-            listing.AddressChangeHistory = await GetAddressChangeHistoryAsync(rentalListingId);
+            listing.AddressChangeHistory = await GetAddressChangeHistoryAsync(rentalListingId, cancellationToken);
 
             listing.BizLicenceInfo = await _dbContext.DssBusinessLicences
                 .Where(x => x.BusinessLicenceId == listing.BusinessLicenceId)
                 .Select(BizLicenceDto.Projection)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
             return listing;
         }
 
-        public async Task<RentalListingForTakedownDto?> GetRentalListingForTakedownAction(long rentalListingId, bool includeHostEmail)
+        public async Task<RentalListingForTakedownDto?> GetRentalListingForTakedownActionAsync(long rentalListingId, bool includeHostEmail, CancellationToken cancellationToken)
         {
-            var listing = await GetRentalListingAsync(rentalListingId);
+            var listing = await GetRentalListingForTakedownDtoAsync(rentalListingId, cancellationToken);
             if (listing == null) return null;
 
             if (includeHostEmail)
             {
-                listing.HostEmails = await GetHostEmailsAsync(rentalListingId);
+                listing.HostEmails = await GetHostEmailsAsync(rentalListingId, cancellationToken);
             }
 
-            (listing.PlatformEmails, listing.ProvidingPlatformId) = await GetPlatformEmailsAsync(listing.OfferingPlatformId);
+            (listing.PlatformEmails, listing.ProvidingPlatformId) = await GetPlatformEmailsAsync(listing.OfferingPlatformId, cancellationToken);
 
             return listing;
         }
 
-        private async Task<RentalListingForTakedownDto?> GetRentalListingAsync(long rentalListingId)
+        private async Task<RentalListingForTakedownDto?> GetRentalListingForTakedownDtoAsync(long rentalListingId, CancellationToken cancellationToken)
         {
             return await _dbContext.DssRentalListingVws
                 .Where(x => x.RentalListingId == rentalListingId)
@@ -798,15 +800,15 @@ namespace StrDss.Data.Repositories
                     LocalGovernmentId = x.ManagingOrganizationId ?? 0,
                     IsTakedownActionSuspended = x.IsTakedownActionSuspended
                 })
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
         }
 
-        private async Task<List<string>> GetHostEmailsAsync(long rentalListingId)
+        private async Task<List<string>> GetHostEmailsAsync(long rentalListingId, CancellationToken cancellationToken)
         {
             var emails = await _dbContext.DssRentalListingContacts
                 .Where(x => x.ContactedThroughRentalListingId == rentalListingId && x.EmailAddressDsc != null)
                 .Select(x => x.EmailAddressDsc)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             var hostEmails = new List<string>();
             
@@ -821,13 +823,13 @@ namespace StrDss.Data.Repositories
             return hostEmails;
         }
 
-        private async Task<(List<string>, long)> GetPlatformEmailsAsync(long platformId)
+        private async Task<(List<string>, long)> GetPlatformEmailsAsync(long platformId, CancellationToken cancellationToken)
         {
             var platform = await _dbContext.DssOrganizations
                 .Include(x => x.DssOrganizationContactPeople)
                 .Include(x => x.ManagingOrganization)
                     .ThenInclude(x => x.DssOrganizationContactPeople)
-                .FirstAsync(x => x.OrganizationId == platformId);
+                .FirstAsync(x => x.OrganizationId == platformId, cancellationToken);
 
             var platformEmails = platform.ManagingOrganization == null
                 ? platform.DssOrganizationContactPeople
@@ -1023,23 +1025,23 @@ namespace StrDss.Data.Repositories
 
             return extract;
         }
-        public async Task<RentalListingExtractDto?> GetRetalListingExportAsync(long extractId)
+        public async Task<RentalListingExtractDto?> GetRetalListingExportAsync(long extractId, CancellationToken cancellationToken)
         {
             return await _dbContext.DssRentalListingExtracts
                 .Where(x => x.RentalListingExtractId == extractId)
                 .Select(RentalListingExtractDto.Projection)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
         }
 
-        public async Task<RentalListingExtractDto?> GetRetalListingExportByNameAsync(string extractName)
+        public async Task<RentalListingExtractDto?> GetRetalListingExportByNameAsync(string extractName, CancellationToken cancellationToken)
         {
             return await _dbContext.DssRentalListingExtracts
                 .Where(x => x.RentalListingExtractNm == extractName)
                 .Select(RentalListingExtractDto.Projection)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
         }
 
-        public async Task<List<RentalListingExtractDto>> GetRetalListingExportsAsync()
+        public async Task<List<RentalListingExtractDto>> GetRetalListingExportsAsync(CancellationToken cancellationToken)
         {
             var query = _dbContext.DssRentalListingExtracts.AsQueryable();
 
@@ -1055,15 +1057,15 @@ namespace StrDss.Data.Repositories
 
             return await query
                 .Select(RentalListingExtractDto.Projection)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task ConfirmAddressAsync(long rentalListingId)
+        public async Task ConfirmAddressAsync(long rentalListingId, CancellationToken cancellationToken)
         {
             var listing = await _dbContext
                 .DssRentalListings
                 .Include(x => x.LocatingPhysicalAddress)
-                .FirstAsync(x => x.RentalListingId == rentalListingId);
+                .FirstAsync(x => x.RentalListingId == rentalListingId, cancellationToken);
 
             var newAddress = CopyEntityValues(listing.LocatingPhysicalAddress);
 
@@ -1081,22 +1083,22 @@ namespace StrDss.Data.Repositories
             _dbContext.Entry(newAddress).State = EntityState.Added;
         }
 
-        public async Task<List<AddressChangeHistoryDto>> GetAddressChangeHistoryAsync(long rentalListingId)
+        public async Task<List<AddressChangeHistoryDto>> GetAddressChangeHistoryAsync(long rentalListingId, CancellationToken cancellationToken)
         {
             var history = new List<AddressChangeHistoryDto>();
             var listing = await _dbContext.DssRentalListings
                 .Include(x => x.LocatingPhysicalAddress)
-                .FirstOrDefaultAsync(x => x.RentalListingId == rentalListingId);
+                .FirstOrDefaultAsync(x => x.RentalListingId == rentalListingId, cancellationToken);
 
             if (listing?.LocatingPhysicalAddress == null)
                 return history;
 
             var addressIds = new HashSet<long>();
-            await BuildAddressHistoryRecursivelyAsync(listing.LocatingPhysicalAddress, history, addressIds);
+            await BuildAddressHistoryRecursivelyAsync(listing.LocatingPhysicalAddress, history, addressIds, cancellationToken);
             return history.OrderByDescending(x => x.Date).ToList();
         }
 
-        private async Task BuildAddressHistoryRecursivelyAsync(DssPhysicalAddress address, List<AddressChangeHistoryDto> history, HashSet<long> processedAddressIds)
+        private async Task BuildAddressHistoryRecursivelyAsync(DssPhysicalAddress address, List<AddressChangeHistoryDto> history, HashSet<long> processedAddressIds, CancellationToken cancellationToken)
         {
             if (address == null || !processedAddressIds.Add(address.PhysicalAddressId))
                 return;
@@ -1107,7 +1109,7 @@ namespace StrDss.Data.Repositories
                 PlatformAddress = address.OriginalAddressTxt,
                 BestMatchAddress = address.MatchAddressTxt ?? "",
                 Date = DateUtils.ConvertUtcToPacificTime(address.UpdDtm),
-                User = await GetUserNameAsync(address.UpdUserGuid)
+                User = await GetUserNameAsync(address.UpdUserGuid, cancellationToken)
             };
 
             history.Add(addressDto);
@@ -1115,17 +1117,17 @@ namespace StrDss.Data.Repositories
             if (address.ReplacingPhysicalAddressId.HasValue)
             {
                 var previousAddress = await _dbContext.DssPhysicalAddresses
-                    .FirstOrDefaultAsync(a => a.PhysicalAddressId == address.ReplacingPhysicalAddressId);
-                await BuildAddressHistoryRecursivelyAsync(previousAddress, history, processedAddressIds);
+                    .FirstOrDefaultAsync(a => a.PhysicalAddressId == address.ReplacingPhysicalAddressId, cancellationToken);
+                await BuildAddressHistoryRecursivelyAsync(previousAddress, history, processedAddressIds, cancellationToken);
             }
         }
 
-        private async Task<string> GetUserNameAsync(Guid? userGuid)
+        private async Task<string> GetUserNameAsync(Guid? userGuid, CancellationToken cancellationToken)
         {
             if (userGuid == null || userGuid == Guid.Empty)
                 return "System";
 
-            var user = await _userRepo.GetUserByGuid(userGuid.Value);
+            var user = await _userRepo.GetUserByGuidAsync(userGuid.Value, cancellationToken);
             return user == null ? "System" : CommonUtils.GetFullName(user.GivenNm ?? "", user.FamilyNm ?? "");
         }
 
@@ -1146,12 +1148,12 @@ namespace StrDss.Data.Repositories
             return "Platform Data";
         }
 
-        public async Task<DssRentalListing> UpdateAddressAsync(UpdateListingAddressDto dto)
+        public async Task<DssRentalListing> UpdateAddressAsync(UpdateListingAddressDto dto, CancellationToken cancellationToken)
         {
             var listing = await _dbContext
                 .DssRentalListings
                 .Include(x => x.LocatingPhysicalAddress)
-                .FirstAsync(x => x.RentalListingId == dto.RentalListingId);
+                .FirstAsync(x => x.RentalListingId == dto.RentalListingId, cancellationToken);
 
             var newAddress = CopyEntityValues(listing.LocatingPhysicalAddress);
 
@@ -1190,11 +1192,11 @@ namespace StrDss.Data.Repositories
         }
 
 
-        public async Task LinkBizLicence(long rentalListingId, long licenceId)
+        public async Task LinkBizLicenceAsync(long rentalListingId, long licenceId, CancellationToken cancellationToken)
         {
             //assume they exist - validated already
-            var licence = await _dbContext.DssBusinessLicences.FirstAsync(x => x.BusinessLicenceId == licenceId);
-            var listing = await _dbContext.DssRentalListings.FirstAsync(x => x.RentalListingId == rentalListingId);
+            var licence = await _dbContext.DssBusinessLicences.FirstAsync(x => x.BusinessLicenceId == licenceId, cancellationToken);
+            var listing = await _dbContext.DssRentalListings.FirstAsync(x => x.RentalListingId == rentalListingId, cancellationToken);
 
             var blFromLg = CommonUtils.SanitizeAndUppercaseString(licence.BusinessLicenceNo);
             var blFromPlatform = CommonUtils.SanitizeAndUppercaseString(listing.BusinessLicenceNo);
@@ -1204,11 +1206,11 @@ namespace StrDss.Data.Repositories
             listing.IsChangedBusinessLicence = blFromLg != blFromPlatform;
         }
 
-        public async Task UnLinkBizLicence(long rentalListingId)
+        public async Task UnLinkBizLicenceAsync(long rentalListingId, CancellationToken cancellationToken)
         {
             //assume it exists - validated already
             var listing = await _dbContext.DssRentalListings
-                .FirstAsync(x => x.RentalListingId == rentalListingId);
+                .FirstAsync(x => x.RentalListingId == rentalListingId, cancellationToken);
 
             if (listing.GoverningBusinessLicenceId == null)
                 return;
@@ -1218,10 +1220,10 @@ namespace StrDss.Data.Repositories
             listing.IsChangedBusinessLicence = true;
         }
 
-        public async Task<bool> DismissIdUpdatedStatusAsync(long rentalListingId)
+        public async Task<bool> DismissIdUpdatedStatusAsync(long rentalListingId, CancellationToken cancellationToken)
         {
             var listing = await _dbContext.DssRentalListings
-                .FirstOrDefaultAsync(x => x.RentalListingId == rentalListingId);
+                .FirstOrDefaultAsync(x => x.RentalListingId == rentalListingId, cancellationToken);
 
             if (listing == null || listing.ListingStatusType != "U")
                 return false;

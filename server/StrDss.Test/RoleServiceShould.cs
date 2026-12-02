@@ -19,10 +19,10 @@ namespace StrDss.Test
             List<RoleDto> expectedRoles)
         {
             // Arrange
-            roleRepoMock.Setup(x => x.GetRolesAync()).ReturnsAsync(expectedRoles);
+            roleRepoMock.Setup(x => x.GetRolesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(expectedRoles);
 
             // Act
-            var result = await sut.GetRolesAync();
+            var result = await sut.GetRolesAsync(CancellationToken.None);
 
             // Assert
             Assert.Equal(expectedRoles, result);
@@ -37,10 +37,10 @@ namespace StrDss.Test
             RoleDto expectedRole)
         {
             // Arrange
-            roleRepoMock.Setup(x => x.GetRoleAync(roleCd)).ReturnsAsync(expectedRole);
+            roleRepoMock.Setup(x => x.GetRoleAsync(roleCd, It.IsAny<CancellationToken>())).ReturnsAsync(expectedRole);
 
             // Act
-            var result = await sut.GetRoleAync(roleCd);
+            var result = await sut.GetRoleAsync(roleCd, CancellationToken.None);
 
             // Assert
             Assert.Equal(expectedRole, result);
@@ -54,10 +54,10 @@ namespace StrDss.Test
             [Sut] IRoleService sut)
         {
             // Arrange
-            roleRepoMock.Setup(x => x.GetRoleAync(roleCd)).ReturnsAsync((RoleDto)null);
+            roleRepoMock.Setup(x => x.GetRoleAsync(roleCd, It.IsAny<CancellationToken>())).ReturnsAsync((RoleDto)null);
 
             // Act
-            var result = await sut.GetRoleAync(roleCd);
+            var result = await sut.GetRoleAsync(roleCd, CancellationToken.None);
 
             // Assert
             Assert.Null(result);
@@ -71,10 +71,10 @@ namespace StrDss.Test
             List<PermissionDto> expectedPermissions)
         {
             // Arrange
-            roleRepoMock.Setup(x => x.GetPermissionsAync()).ReturnsAsync(expectedPermissions);
+            roleRepoMock.Setup(x => x.GetPermissionsAsync(It.IsAny<CancellationToken>())).ReturnsAsync(expectedPermissions);
 
             // Act
-            var result = await sut.GetPermissionsAync();
+            var result = await sut.GetPermissionsAsync(CancellationToken.None);
 
             // Assert
             Assert.Equal(expectedPermissions, result);
@@ -92,16 +92,16 @@ namespace StrDss.Test
             // Arrange
             validatorMock.Setup(x => x.Validate(Entities.Role, dto, It.IsAny<Dictionary<string, List<string>>>(), It.IsAny<int>(), It.IsAny<string[]>()))
                 .Returns(new Dictionary<string, List<string>>());
-            roleRepoMock.Setup(x => x.DoesRoleCdExist(dto.UserRoleCd)).ReturnsAsync(false);
-            roleRepoMock.Setup(x => x.CountActivePermissionIdsAsnyc(dto.Permissions)).ReturnsAsync(dto.Permissions.Count);
+            roleRepoMock.Setup(x => x.DoesRoleCdExistAsync(dto.UserRoleCd, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+            roleRepoMock.Setup(x => x.CountActivePermissionIdsAsync(dto.Permissions, It.IsAny<CancellationToken>())).ReturnsAsync(dto.Permissions.Count);
 
             // Act
-            var result = await sut.CreateRoleAsync(dto);
+            var result = await sut.CreateRoleAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Empty(result);
-            roleRepoMock.Verify(x => x.CreateRoleAsync(dto), Times.Once);
-            unitOfWorkMock.Verify(x => x.SaveChanges(), Times.Once);
+            roleRepoMock.Verify(x => x.CreateRoleAsync(dto, It.IsAny<CancellationToken>()), Times.Once);
+            unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Theory]
@@ -112,10 +112,10 @@ namespace StrDss.Test
             [Sut] IRoleService sut)
         {
             // Arrange
-            roleRepoMock.Setup(x => x.DoesRoleCdExist(dto.UserRoleCd)).ReturnsAsync(true);
+            roleRepoMock.Setup(x => x.DoesRoleCdExistAsync(dto.UserRoleCd, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
             // Act
-            var result = await sut.CreateRoleAsync(dto);
+            var result = await sut.CreateRoleAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Contains("userRoleCd", result.Keys);
@@ -134,11 +134,11 @@ namespace StrDss.Test
             // Arrange
             validatorMock.Setup(x => x.Validate(Entities.Role, dto, It.IsAny<Dictionary<string, List<string>>>(), It.IsAny<int>(), It.IsAny<string[]>()))
                 .Returns(new Dictionary<string, List<string>>());
-            roleRepoMock.Setup(x => x.DoesRoleCdExist(dto.UserRoleCd)).ReturnsAsync(false);
-            roleRepoMock.Setup(x => x.CountActivePermissionIdsAsnyc(dto.Permissions)).ReturnsAsync(0);
+            roleRepoMock.Setup(x => x.DoesRoleCdExistAsync(dto.UserRoleCd, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+            roleRepoMock.Setup(x => x.CountActivePermissionIdsAsync(dto.Permissions, It.IsAny<CancellationToken>())).ReturnsAsync(0);
 
             // Act
-            var result = await sut.CreateRoleAsync(dto);
+            var result = await sut.CreateRoleAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Contains("permission", result.Keys);
@@ -158,16 +158,16 @@ namespace StrDss.Test
             // Arrange
             validatorMock.Setup(x => x.Validate(Entities.Role, dto, It.IsAny<Dictionary<string, List<string>>>(), It.IsAny<int>(), It.IsAny<string[]>()))
                 .Returns(new Dictionary<string, List<string>>());
-            roleRepoMock.Setup(x => x.DoesRoleCdExist(dto.UserRoleCd)).ReturnsAsync(true);
-            roleRepoMock.Setup(x => x.CountActivePermissionIdsAsnyc(dto.Permissions)).ReturnsAsync(dto.Permissions.Count);
+            roleRepoMock.Setup(x => x.DoesRoleCdExistAsync(dto.UserRoleCd, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+            roleRepoMock.Setup(x => x.CountActivePermissionIdsAsync(dto.Permissions, It.IsAny<CancellationToken>())).ReturnsAsync(dto.Permissions.Count);
 
             // Act
-            var result = await sut.UpdateRoleAsync(dto);
+            var result = await sut.UpdateRoleAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Empty(result);
-            roleRepoMock.Verify(x => x.UpdateRoleAsync(dto), Times.Once);
-            unitOfWorkMock.Verify(x => x.SaveChanges(), Times.Once);
+            roleRepoMock.Verify(x => x.UpdateRoleAsync(dto, It.IsAny<CancellationToken>()), Times.Once);
+            unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Theory]
@@ -178,10 +178,10 @@ namespace StrDss.Test
             [Sut] IRoleService sut)
         {
             // Arrange
-            roleRepoMock.Setup(x => x.DoesRoleCdExist(dto.UserRoleCd)).ReturnsAsync(false);
+            roleRepoMock.Setup(x => x.DoesRoleCdExistAsync(dto.UserRoleCd, It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
             // Act
-            var result = await sut.UpdateRoleAsync(dto);
+            var result = await sut.UpdateRoleAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Contains("userRoleCd", result.Keys);
@@ -199,16 +199,16 @@ namespace StrDss.Test
             RoleDto role)
         {
             // Arrange
-            roleRepoMock.Setup(x => x.GetRoleAync(roleCd)).ReturnsAsync(role);
+            roleRepoMock.Setup(x => x.GetRoleAsync(roleCd, It.IsAny<CancellationToken>())).ReturnsAsync(role);
             role.IsReferenced = false;
 
             // Act
-            var result = await sut.DeleteRoleAsync(roleCd);
+            var result = await sut.DeleteRoleAsync(roleCd, CancellationToken.None);
 
             // Assert
             Assert.Empty(result);
-            roleRepoMock.Verify(x => x.DeleteRoleAsync(roleCd), Times.Once);
-            unitOfWorkMock.Verify(x => x.SaveChanges(), Times.Once);
+            roleRepoMock.Verify(x => x.DeleteRoleAsync(roleCd, It.IsAny<CancellationToken>()), Times.Once);
+            unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Theory]
@@ -219,10 +219,10 @@ namespace StrDss.Test
             [Sut] IRoleService sut)
         {
             // Arrange
-            roleRepoMock.Setup(x => x.GetRoleAync(roleCd)).ReturnsAsync((RoleDto)null);
+            roleRepoMock.Setup(x => x.GetRoleAsync(roleCd, It.IsAny<CancellationToken>())).ReturnsAsync((RoleDto)null);
 
             // Act
-            var result = await sut.DeleteRoleAsync(roleCd);
+            var result = await sut.DeleteRoleAsync(roleCd, CancellationToken.None);
 
             // Assert
             Assert.Contains("userRoleCd", result.Keys);
@@ -239,10 +239,10 @@ namespace StrDss.Test
         {
             // Arrange
             var role = new RoleDto { UserRoleCd = roleCd, IsReferenced = true };
-            roleRepoMock.Setup(x => x.GetRoleAync(roleCd)).ReturnsAsync(role);
+            roleRepoMock.Setup(x => x.GetRoleAsync(roleCd, It.IsAny<CancellationToken>())).ReturnsAsync(role);
 
             // Act
-            var result = await sut.DeleteRoleAsync(roleCd);
+            var result = await sut.DeleteRoleAsync(roleCd, CancellationToken.None);
 
             // Assert
             Assert.Contains("userRoleCd", result.Keys);

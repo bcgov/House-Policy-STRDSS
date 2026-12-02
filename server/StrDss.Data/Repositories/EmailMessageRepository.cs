@@ -8,7 +8,7 @@ namespace StrDss.Data.Repositories
 {
     public interface IEmailMessageRepository
     {
-        Task AddEmailMessage(DssEmailMessage message);
+        Task AddEmailMessageAsync(DssEmailMessage message, CancellationToken cancellationToken);
         Task<List<DssEmailMessage>> GetTakedownRequestEmailsToBatch();
     }
     internal class EmailMessageRepository : RepositoryBase<DssEmailMessage>, IEmailMessageRepository
@@ -18,9 +18,9 @@ namespace StrDss.Data.Repositories
         {
         }
 
-        public async Task AddEmailMessage(DssEmailMessage message)
+        public async Task AddEmailMessageAsync(DssEmailMessage message, CancellationToken cancellationToken)
         {
-            await _dbSet.AddAsync(message);
+            await _dbSet.AddAsync(message, cancellationToken);
         }
 
         public async Task<List<DssEmailMessage>> GetTakedownRequestEmailsToBatch()

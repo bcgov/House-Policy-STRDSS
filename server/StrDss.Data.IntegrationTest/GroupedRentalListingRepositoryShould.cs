@@ -186,7 +186,7 @@ public class GroupedRentalListingRepositoryShould : RentalListingQueryTestBase
             var contact = contacts.FirstOrDefault(x => x.ContactedThroughRentalListingId == group.AnchorRentalListingId);
             Assert.Equal(!string.IsNullOrWhiteSpace(contact?.FullNm) ? contact.FullNm.Trim() : group.EffectiveHostNm, group.PrimaryHostNm);
             if (!string.IsNullOrEmpty(group.EffectiveHostNm))
-                Assert.Equal(await repository.CountHostListingsAsync(group.EffectiveHostNm) > 1, group.HasMultipleProperties);
+                Assert.Equal(await repository.CountHostListingsAsync(group.EffectiveHostNm, CancellationToken.None) > 1, group.HasMultipleProperties);
         }
         Assert.Empty(context.ChangeTracker.Entries());
     }
@@ -213,7 +213,7 @@ public class GroupedRentalListingRepositoryShould : RentalListingQueryTestBase
             Assert.All(children, x => Assert.Contains(x.RentalListingId, ids));
             Assert.Equal(group.ListingCount, children.Count);
             if (!string.IsNullOrEmpty(group.EffectiveHostNm))
-                Assert.Equal(await repository.CountHostListingsAsync(group.EffectiveHostNm) > 1, group.HasMultipleProperties);
+                Assert.Equal(await repository.CountHostListingsAsync(group.EffectiveHostNm, CancellationToken.None) > 1, group.HasMultipleProperties);
         }
         Assert.Equal(0, await CountGroups(repository, new(LgId: long.MaxValue)));
     }

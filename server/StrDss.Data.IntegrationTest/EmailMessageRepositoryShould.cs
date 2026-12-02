@@ -39,7 +39,7 @@ public class EmailMessageRepositoryShould : DatabaseTestBase
 
         await using (var context = CreateDbContext())
         {
-            await CreateRepository(context).AddEmailMessage(message);
+            await CreateRepository(context).AddEmailMessageAsync(message, CancellationToken.None);
 
             Assert.False(await DbContext.DssEmailMessages.AnyAsync(x => x.CustomDetailTxt == "custom detail"));
             context.SaveChanges();

@@ -9,25 +9,25 @@ namespace StrDss.Data.Repositories
 {
     public interface IUserRepository
     {
-        Task<PagedDto<UserListtDto>> GetUserListAsync(string status, string search, long? orgranizationId, int pageSize, int pageNumber, string orderBy, string direction);
-        Task CreateUserAsync(UserCreateDto dto);
+        Task<PagedDto<UserListtDto>> GetUserListAsync(string status, string search, long? orgranizationId, int pageSize, int pageNumber, string orderBy, string direction, CancellationToken cancellationToken);
+        Task CreateUserAsync(UserCreateDto dto, CancellationToken cancellationToken);
         Task<(UserDto? user, List<string> permissions)> GetUserAndPermissionsByGuidAsync(Guid guid);
         Task<(UserDto? user, List<string> permissions)> GetUserAndPermissionsByCurrentUserAsync();
         Task<(UserDto? user, List<string> permissions)> GetUserAndPermissionsByDisplayNameAsync(string displayName);
-        Task<UserDto?> GetUserById(long id);
-        Task<UserDto?> GetUserByGuid(Guid guid);
-        Task<UserDto?> GetUserByCurrentUser();
-        Task UpdateUserAsync(UserDto dto);
-        Task UpdateUserAsync(UserUpdateDto dto);
-        Task DenyAccessRequest(AccessRequestDenyDto dto);
-        Task ApproveAccessRequest(AccessRequestApproveDto dto, string role);
-        Task<List<UserDto>> GetAdminUsers();
-        Task UpdateIsEnabled(UpdateIsEnabledDto dto);
-        Task<List<DropdownStrDto>> GetAccessRequestStatuses();
-        Task AcceptTermsConditions();
+        Task<UserDto?> GetUserByIdAsync(long id, CancellationToken cancellationToken);
+        Task<UserDto?> GetUserByGuidAsync(Guid guid, CancellationToken cancellationToken);
+        Task<UserDto?> GetUserByCurrentUserAsync(CancellationToken cancellationToken);
+        Task UpdateUserAsync(UserDto dto, CancellationToken cancellationToken);
+        Task UpdateUserAsync(UserUpdateDto dto, CancellationToken cancellationToken);
+        Task DenyAccessRequestAsync(AccessRequestDenyDto dto, CancellationToken cancellationToken);
+        Task ApproveAccessRequestAsync(AccessRequestApproveDto dto, string role, CancellationToken cancellationToken);
+        Task<List<UserDto>> GetAdminUsersAsync(CancellationToken cancellationToken);
+        Task UpdateIsEnabledAsync(UpdateIsEnabledDto dto, CancellationToken cancellationToken);
+        Task<List<DropdownStrDto>> GetAccessRequestStatusesAsync(CancellationToken cancellationToken);
+        Task AcceptTermsConditionsAsync(CancellationToken cancellationToken);
         Task UpdateUserNamesAsync(long userId, string firstName, string lastName);
-        Task<DssUserIdentity> CreateApsUserAsync(ApsUserCreateDto dto);
-        Task<bool> ApsUserExists(string clientId);
+        Task<DssUserIdentity> CreateApsUserAsync(ApsUserCreateDto dto, CancellationToken cancellationToken);
+        Task<bool> ApsUserExistsAsync(string clientId, CancellationToken cancellationToken);
     }
     internal class UserRepository : RepositoryBase<DssUserIdentity>, IUserRepository
     {
@@ -36,7 +36,7 @@ namespace StrDss.Data.Repositories
         {
         }
 
-        public async Task<PagedDto<UserListtDto>> GetUserListAsync(string status, string search, long? orgranizationId, int pageSize, int pageNumber, string orderBy, string direction)
+        public async Task<PagedDto<UserListtDto>> GetUserListAsync(string status, string search, long? orgranizationId, int pageSize, int pageNumber, string orderBy, string direction, CancellationToken cancellationToken)
         {
             var query = _dbContext.DssUserIdentityViews.AsQueryable();
 
@@ -60,14 +60,14 @@ namespace StrDss.Data.Repositories
                 );
             }
 
-            var results = await Page(query, pageSize, pageNumber, orderBy, direction, UserListtDto.Projection);
+            var results = await PageAsync(query, pageSize, pageNumber, orderBy, direction, UserListtDto.Projection, cancellationToken);
 
             return results;
         }
 
-        public async Task CreateUserAsync(UserCreateDto dto)
+        public async Task CreateUserAsync(UserCreateDto dto, CancellationToken cancellationToken)
         {
-            await _dbContext.AddAsync(dto.ToSource());
+            await _dbContext.AddAsync(dto.ToSource(), cancellationToken);
         }
 
         public async Task<(UserDto? user, List<string> permissions)> GetUserAndPermissionsByGuidAsync(Guid guid)
@@ -137,17 +137,17 @@ namespace StrDss.Data.Repositories
 
             return (user, permissions);
         }
-        public async Task<UserDto?> GetUserById(long id)
+        public async Task<UserDto?> GetUserByIdAsync(long id, CancellationToken cancellationToken)
         {
             var user = await _dbSet
                 .Where(x => x.UserIdentityId == id)
                 .Select(UserDto.Projection)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (user == null) return null;
 
             var grantedMessage = await _dbContext.DssEmailMessages
-                .FirstOrDefaultAsync(x => x.EmailMessageType == EmailMessageTypes.AccessGranted && x.AffectedByUserIdentityId == user.UserIdentityId);
+                .FirstOrDefaultAsync(x => x.EmailMessageType == EmailMessageTypes.AccessGranted && x.AffectedByUserIdentityId == user.UserIdentityId, cancellationToken);
 
             if (grantedMessage != null)
             {
@@ -157,15 +157,15 @@ namespace StrDss.Data.Repositories
             return user;
         }
 
-        public async Task<UserDto?> GetUserByGuid(Guid guid)
+        public async Task<UserDto?> GetUserByGuidAsync(Guid guid, CancellationToken cancellationToken)
         {
             return await _dbSet
                 .Where(x => x.UserGuid == guid)
                 .Select(UserDto.Projection)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
         }
 
-        public async Task<UserDto?> GetUserByCurrentUser()
+        public async Task<UserDto?> GetUserByCurrentUserAsync(CancellationToken cancellationToken)
         {
             var query = _dbSet.AsQueryable();
 
@@ -178,12 +178,12 @@ namespace StrDss.Data.Repositories
                 query = query.Where(x => x.UserGuid == _currentUser.UserGuid);
             }
 
-            return await query.Select(UserDto.Projection).FirstOrDefaultAsync();
+            return await query.Select(UserDto.Projection).FirstOrDefaultAsync(cancellationToken);
         }
 
-        public async Task UpdateUserAsync(UserDto dto)
+        public async Task UpdateUserAsync(UserDto dto, CancellationToken cancellationToken)
         {
-            var entity = await _dbSet.FirstAsync(x => x.UserIdentityId == dto.UserIdentityId);
+            var entity = await _dbSet.FirstAsync(x => x.UserIdentityId == dto.UserIdentityId, cancellationToken);
 
             entity.UserGuid = dto.UserGuid;
             entity.ExternalIdentityCd = dto.ExternalIdentityCd;
@@ -202,11 +202,11 @@ namespace StrDss.Data.Repositories
             entity.UpdDtm = dto.UpdDtm;
         }
 
-        public async Task UpdateUserAsync(UserUpdateDto dto)
+        public async Task UpdateUserAsync(UserUpdateDto dto, CancellationToken cancellationToken)
         {
             var userEntity = await _dbSet
                 .Include(x => x.DssUserRoleAssignments)
-                .FirstAsync(x => x.UserIdentityId == dto.UserIdentityId);
+                .FirstAsync(x => x.UserIdentityId == dto.UserIdentityId, cancellationToken);
 
             userEntity.RepresentedByOrganizationId = dto.RepresentedByOrganizationId;
             userEntity.IsEnabled = dto.IsEnabled;
@@ -228,27 +228,27 @@ namespace StrDss.Data.Repositories
             }
         }
 
-        public async Task DenyAccessRequest(AccessRequestDenyDto dto)
+        public async Task DenyAccessRequestAsync(AccessRequestDenyDto dto, CancellationToken cancellationToken)
         {
-            var entity = await _dbSet.FirstAsync(x => x.UserIdentityId == dto.UserIdentityId);
+            var entity = await _dbSet.FirstAsync(x => x.UserIdentityId == dto.UserIdentityId, cancellationToken);
             entity.AccessRequestStatusCd = dto.AccessRequestStatusCd;
             entity.UpdDtm = dto.UpdDtm;
         }
 
-        public async Task ApproveAccessRequest(AccessRequestApproveDto dto, string role)
+        public async Task ApproveAccessRequestAsync(AccessRequestApproveDto dto, string role, CancellationToken cancellationToken)
         {
-            var entity = await _dbSet.FirstAsync(x => x.UserIdentityId == dto.UserIdentityId);
+            var entity = await _dbSet.FirstAsync(x => x.UserIdentityId == dto.UserIdentityId, cancellationToken);
             entity.RepresentedByOrganizationId = dto.RepresentedByOrganizationId;
             entity.AccessRequestStatusCd = dto.AccessRequestStatusCd;
             entity.IsEnabled = dto.IsEnabled;
             entity.UpdDtm = dto.UpdDtm;
 
-            var roleEntity = await _dbContext.DssUserRoles.FirstAsync(x => x.UserRoleCd == role);
+            var roleEntity = await _dbContext.DssUserRoles.FirstAsync(x => x.UserRoleCd == role, cancellationToken);
             var userRole = new DssUserRoleAssignment { UserIdentityId = dto.UserIdentityId, UserRoleCd = role };
             entity.DssUserRoleAssignments.Add(userRole);
         }
 
-        public async Task<List<UserDto>> GetAdminUsers()
+        public async Task<List<UserDto>> GetAdminUsersAsync(CancellationToken cancellationToken)
         {
             var adminUsers = await _dbContext.DssUserRoles
                 .Where(x => x.UserRoleCd == Roles.CeuAdmin)
@@ -256,30 +256,30 @@ namespace StrDss.Data.Repositories
                 .Select(x => x.UserIdentity)
                 .Where(x => x.IsEnabled == true)
                 .Select(UserDto.Projection)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             return adminUsers;
         }
 
-        public async Task UpdateIsEnabled(UpdateIsEnabledDto dto)
+        public async Task UpdateIsEnabledAsync(UpdateIsEnabledDto dto, CancellationToken cancellationToken)
         {
-            var entity = await _dbSet.FirstAsync(x => x.UserIdentityId == dto.UserIdentityId);
+            var entity = await _dbSet.FirstAsync(x => x.UserIdentityId == dto.UserIdentityId, cancellationToken);
             entity.IsEnabled = dto.IsEnabled;
             entity.UpdDtm = dto.UpdDtm;
         }
 
-        public async Task<List<DropdownStrDto>> GetAccessRequestStatuses()
+        public async Task<List<DropdownStrDto>> GetAccessRequestStatusesAsync(CancellationToken cancellationToken)
         {
             var statuses = await _dbContext.DssAccessRequestStatuses
                 .Select(x => new DropdownStrDto { Id = x.AccessRequestStatusCd, Description = x.AccessRequestStatusNm })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             return statuses;
         }
 
-        public async Task AcceptTermsConditions()
+        public async Task AcceptTermsConditionsAsync(CancellationToken cancellationToken)
         {
-            var entity = await _dbSet.FirstAsync(x => x.UserIdentityId == _currentUser.Id);
+            var entity = await _dbSet.FirstAsync(x => x.UserIdentityId == _currentUser.Id, cancellationToken);
 
             if(entity != null)
                 entity.TermsAcceptanceDtm = DateTime.UtcNow;
@@ -291,7 +291,7 @@ namespace StrDss.Data.Repositories
             entity.GivenNm = firstName;
         }
 
-        public async Task<DssUserIdentity> CreateApsUserAsync(ApsUserCreateDto dto)
+        public async Task<DssUserIdentity> CreateApsUserAsync(ApsUserCreateDto dto, CancellationToken cancellationToken)
         {
             dto.FamilyNm = dto.DisplayNm;
 
@@ -320,14 +320,14 @@ namespace StrDss.Data.Repositories
                     .Add(new DssUserRoleAssignment { UserRoleCd = roleCd });
             }
 
-            await _dbContext.AddAsync(userEntity);
+            await _dbContext.AddAsync(userEntity, cancellationToken);
 
             return userEntity;
         }
 
-        public async Task<bool> ApsUserExists(string clientId)
+        public async Task<bool> ApsUserExistsAsync(string clientId, CancellationToken cancellationToken)
         {
-            return await _dbSet.AnyAsync(x => x.DisplayNm == clientId);
+            return await _dbSet.AnyAsync(x => x.DisplayNm == clientId, cancellationToken);
         }
     }
 }

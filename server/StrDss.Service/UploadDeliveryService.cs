@@ -14,13 +14,13 @@ namespace StrDss.Service
 {
     public interface IUploadDeliveryService
     {
-        Task<Dictionary<string, List<string>>> UploadData(string reportType, string reportPeriod, long orgId, Stream stream);
-        Task<(Dictionary<string, List<string>>, string header)> ValidateAndParseUploadAsync(string reportPeriod, long orgId, string reportType, string hashValue, string[] mandatoryFields, TextReader textReader, List<DssUploadLine> uploadLines);
-        Task<PagedDto<UploadHistoryViewDto>> GetUploadHistory(long? orgId, int pageSize, int pageNumber, string orderBy, string direction, string[] reportTypes);
-        Task<(byte[]?, bool hasAccess)> GetErrorFile(long uploadId);
+        Task<Dictionary<string, List<string>>> UploadDataAsync(string reportType, string reportPeriod, long orgId, Stream stream, CancellationToken cancellationToken);
+        Task<(Dictionary<string, List<string>>, string header)> ValidateAndParseUploadAsync(string reportPeriod, long orgId, string reportType, string hashValue, string[] mandatoryFields, TextReader textReader, List<DssUploadLine> uploadLines, CancellationToken cancellationToken);
+        Task<PagedDto<UploadHistoryViewDto>> GetUploadHistoryAsync(long? orgId, int pageSize, int pageNumber, string orderBy, string direction, string[] reportTypes, CancellationToken cancellationToken);
+        Task<(byte[]?, bool hasAccess)> GetErrorFileAsync(long uploadId, CancellationToken cancellationToken);
         Task<DssUploadDelivery?> GetNonTakedownUploadToProcessAsync();
         Task<DssUploadDelivery?> GetUploadToProcessAsync(string reportType);
-        Task<byte[]?> DownloadValidationReportAsync(long uploadId);
+        Task<byte[]?> DownloadValidationReportAsync(long uploadId, CancellationToken cancellationToken);
     }
     internal class UploadDeliveryService : ServiceBase, IUploadDeliveryService
     {
@@ -36,7 +36,7 @@ namespace StrDss.Service
             _orgRepo = orgRepo;
         }
 
-        public async Task<Dictionary<string, List<string>>> UploadData(string reportType, string reportPeriod, long orgId, Stream stream)
+        public async Task<Dictionary<string, List<string>>> UploadDataAsync(string reportType, string reportPeriod, long orgId, Stream stream, CancellationToken cancellationToken)
         {
             if (_currentUser.OrganizationType != OrganizationTypes.BCGov && _currentUser.OrganizationId != orgId)
             {
@@ -47,7 +47,7 @@ namespace StrDss.Service
             byte[] sourceBin;
             using (var memoryStream = new MemoryStream())
             {
-                await stream.CopyToAsync(memoryStream);
+                await stream.CopyToAsync(memoryStream, cancellationToken);
                 sourceBin = memoryStream.ToArray();
             }
 
@@ -60,7 +60,7 @@ namespace StrDss.Service
 
             var mandatoryFields = GetMandatoryFields(reportType);
 
-            var (errors, header) = await ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines);
+            var (errors, header) = await ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines, cancellationToken);
 
             if (errors.Count > 0) return errors;
 
@@ -91,9 +91,9 @@ namespace StrDss.Service
                 entity.DssUploadLines.Add(line);
             }
 
-            await _uploadRepo.AddUploadDeliveryAsync(entity);
+            await _uploadRepo.AddUploadDeliveryAsync(entity, cancellationToken);
 
-            _unitOfWork.SaveChanges();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return errors;
         }
@@ -124,7 +124,7 @@ namespace StrDss.Service
         }
 
         public async Task<(Dictionary<string, List<string>>, string header)> ValidateAndParseUploadAsync(string reportPeriod, long orgId, 
-            string reportType, string hashValue, string[] mandatoryFields, TextReader textReader, List<DssUploadLine> uploadLines)
+            string reportType, string hashValue, string[] mandatoryFields, TextReader textReader, List<DssUploadLine> uploadLines, CancellationToken cancellationToken)
         {
             var errors = new Dictionary<string, List<string>>();
             DateOnly? firstDayOfReportMonth = null;
@@ -149,7 +149,7 @@ namespace StrDss.Service
 
             if (!mandatoryFields.Contains("rental_street"))
             {
-                var isDuplicate = await _uploadRepo.IsDuplicateRentalReportUploadAsnyc(firstDayOfReportMonth, orgId, hashValue);
+                var isDuplicate = await _uploadRepo.IsDuplicateRentalReportUploadAsync(firstDayOfReportMonth, orgId, hashValue, cancellationToken);
                 if (isDuplicate)
                 {
                     errors.AddItem("File", "The file has already been uploaded");
@@ -157,7 +157,7 @@ namespace StrDss.Service
                 }
             }            
 
-            var org = await _orgRepo.GetOrganizationByIdAsync(orgId);
+            var org = await _orgRepo.GetOrganizationByIdAsync(orgId, cancellationToken);
             if (org == null)
             {
                 errors.AddItem("OrganizationId", $"Organization ID [{orgId}] doesn't exist.");
@@ -248,6 +248,8 @@ namespace StrDss.Service
 
             while (csv.Read())
             {
+                cancellationToken.ThrowIfCancellationRequested();
+
                 UploadLine row = null!;
 
                 try
@@ -396,7 +398,7 @@ namespace StrDss.Service
                 }
             }
 
-            var validOrgCds = await _orgRepo.GetManagingOrgCdsAsync(orgId);
+            var validOrgCds = await _orgRepo.GetManagingOrgCdsAsync(orgId, cancellationToken);
 
             foreach (var orgCd in orgCds)
             {
@@ -500,14 +502,14 @@ namespace StrDss.Service
             return errors.Count == 0;
         }
 
-        public async Task<PagedDto<UploadHistoryViewDto>> GetUploadHistory(long? orgId, int pageSize, int pageNumber, string orderBy, string direction, string[] reportTypes)
+        public async Task<PagedDto<UploadHistoryViewDto>> GetUploadHistoryAsync(long? orgId, int pageSize, int pageNumber, string orderBy, string direction, string[] reportTypes, CancellationToken cancellationToken)
         {
-            return await _uploadRepo.GetUploadHistory(orgId, pageSize, pageNumber, orderBy, direction, reportTypes);
+            return await _uploadRepo.GetUploadHistoryAsync(orgId, pageSize, pageNumber, orderBy, direction, reportTypes, cancellationToken);
         }
 
-        public async Task<(byte[]?, bool hasAccess)> GetErrorFile(long uploadId)
+        public async Task<(byte[]?, bool hasAccess)> GetErrorFileAsync(long uploadId, CancellationToken cancellationToken)
         {
-            var upload = await _uploadRepo.GetRentalListingUploadWithErrors(uploadId);
+            var upload = await _uploadRepo.GetRentalListingUploadWithErrorsAsync(uploadId, cancellationToken);
 
             if (upload == null) return (null, true);
 
@@ -523,7 +525,7 @@ namespace StrDss.Service
                 return (null, false);
             }
 
-            var linesWithError = await _uploadRepo.GetUploadLineIdsWithErrors(uploadId, licenceData);
+            var linesWithError = await _uploadRepo.GetUploadLineIdsWithErrorsAsync(uploadId, licenceData, cancellationToken);
 
             var memoryStream = new MemoryStream(upload.SourceBin!);
             using TextReader textReader = new StreamReader(memoryStream, Encoding.UTF8);
@@ -542,7 +544,7 @@ namespace StrDss.Service
 
             foreach (var lineId in linesWithError)
             {
-                var line = await _uploadRepo.GetUploadLineWithError(lineId);
+                var line = await _uploadRepo.GetUploadLineWithErrorAsync(lineId, cancellationToken);
                 contents.AppendLine($"\"{line.ErrorText ?? ""}\"," + line.LineText.TrimEndNewLine());
             }
 
@@ -559,11 +561,11 @@ namespace StrDss.Service
             return await _uploadRepo.GetUploadToProcessAsync(reportType);
         }
 
-        public async Task<byte[]?> DownloadValidationReportAsync(long uploadId)
+        public async Task<byte[]?> DownloadValidationReportAsync(long uploadId, CancellationToken cancellationToken)
         {
-            var upload = await _uploadRepo.GetUploadDeliveryAsync(uploadId);
+            var upload = await _uploadRepo.GetUploadDeliveryAsync(uploadId, cancellationToken);
             if (upload == null) return null;
-            var lines = await _uploadRepo.GetUploadLineIdsWithErrors(uploadId, true);
+            var lines = await _uploadRepo.GetUploadLineIdsWithErrorsAsync(uploadId, true, cancellationToken);
 
             var memoryStream = new MemoryStream(upload.SourceBin!);
             using TextReader textReader = new StreamReader(memoryStream, Encoding.UTF8);
@@ -582,7 +584,7 @@ namespace StrDss.Service
 
             foreach (var lineId in lines)
             {
-                var line = await _uploadRepo.GetUploadLineWithError(lineId);
+                var line = await _uploadRepo.GetUploadLineWithErrorAsync(lineId, cancellationToken);
                 var text = string.IsNullOrEmpty(line.RegistrationTxt) ? "" : line.RegistrationTxt;
 
                 string? code = null;

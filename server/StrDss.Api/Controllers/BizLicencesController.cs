@@ -26,7 +26,7 @@ namespace StrDss.Api.Controllers
 
         [ApiAuthorize(Permissions.LicenceFileUpload)]
         [HttpPost]
-        public async Task<ActionResult> UploadBizLicences([FromForm] PlatformDataUploadDto dto)
+        public async Task<ActionResult> UploadBizLicencesAsync([FromForm] PlatformDataUploadDto dto, CancellationToken cancellationToken)
         {
             Dictionary<string, List<string>> errors = new Dictionary<string, List<string>>();
 
@@ -53,7 +53,7 @@ namespace StrDss.Api.Controllers
 
             using var stream = dto.File.OpenReadStream();
 
-            errors = await _uploadService.UploadData(UploadDeliveryTypes.LicenceData, dto.ReportPeriod, dto.OrganizationId, stream);
+            errors = await _uploadService.UploadDataAsync(UploadDeliveryTypes.LicenceData, dto.ReportPeriod, dto.OrganizationId, stream, cancellationToken);
 
             if (errors.Count > 0)
             {
@@ -65,21 +65,21 @@ namespace StrDss.Api.Controllers
 
         [ApiAuthorize(Permissions.UploadHistoryRead)]
         [HttpGet("uploadhistory")]
-        public async Task<ActionResult> GetUploadHistory(long? orgId, int pageSize, int pageNumber, string orderBy = "UpdDtm", string direction = "desc")
+        public async Task<ActionResult> GetUploadHistoryAsync(long? orgId, int pageSize, int pageNumber, string orderBy = "UpdDtm", string direction = "desc", CancellationToken cancellationToken = default)
         {
             if (_currentUser.OrganizationType != OrganizationTypes.BCGov)
             {
                 orgId = _currentUser.OrganizationId;
             }
 
-            var history = await _uploadService.GetUploadHistory(orgId, pageSize, pageNumber, orderBy, direction, new string[] { UploadDeliveryTypes.LicenceData });
+            var history = await _uploadService.GetUploadHistoryAsync(orgId, pageSize, pageNumber, orderBy, direction, new string[] { UploadDeliveryTypes.LicenceData }, cancellationToken);
 
             return Ok(history);
         }
 
         [ApiAuthorize(Permissions.ListingRead)]
         [HttpGet("{orgId}/{licenceNo}")]
-        public async Task<ActionResult> SearchBizLicence(long orgId, string licenceNo)
+        public async Task<ActionResult> SearchBizLicenceAsync(long orgId, string licenceNo, CancellationToken cancellationToken)
         {
             if (_currentUser.OrganizationType != OrganizationTypes.BCGov && _currentUser.OrganizationId != orgId)
             {
@@ -88,7 +88,7 @@ namespace StrDss.Api.Controllers
                 return ValidationUtils.GetValidationErrorResult(authError, ControllerContext, "One or more validation errors occurred in uploaded file.");
             }
 
-            var licenceNos = await _bizLicenceService.SearchBizLicence(orgId, licenceNo);
+            var licenceNos = await _bizLicenceService.SearchBizLicenceAsync(orgId, licenceNo, cancellationToken);
 
             return Ok(licenceNos);
         }

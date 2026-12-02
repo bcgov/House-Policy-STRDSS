@@ -90,7 +90,7 @@ namespace StrDss.Service
             _unitOfWork.SaveChanges();
 
             if (upload.UploadUserGuid == null) return;
-            var user = await _userRepo.GetUserByGuid((Guid)upload.UploadUserGuid!);
+            var user = await _userRepo.GetUserByGuidAsync((Guid)upload.UploadUserGuid!, CancellationToken.None);
             if (user == null) return;
 
             var adminEmail = _config.GetValue<string>("ADMIN_EMAIL");
@@ -128,9 +128,9 @@ namespace StrDss.Service
                 InvolvedInOrganizationId = upload.ProvidingOrganizationId
             };
 
-            await _emailRepo.AddEmailMessage(emailEntity);
+            await _emailRepo.AddEmailMessageAsync(emailEntity, CancellationToken.None);
 
-            emailEntity.ExternalMessageNo = await template.SendEmail();
+            emailEntity.ExternalMessageNo = await template.SendEmailAsync(CancellationToken.None);
             _unitOfWork.SaveChanges();
             transaction.Commit();
 

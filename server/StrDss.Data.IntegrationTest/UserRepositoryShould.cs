@@ -152,9 +152,9 @@ public class UserRepositoryShould : DatabaseTestBase
             .OrderBy(x => x.UserIdentityId).FirstAsync();
         var repository = CreateRepository(DbContext);
 
-        var all = await repository.GetUserListAsync("All", "", null, 0, 1, "UserIdentityId", "asc");
+        var all = await repository.GetUserListAsync("All", "", null, 0, 1, "UserIdentityId", "asc", CancellationToken.None);
         var filtered = await repository.GetUserListAsync(viewUser.AccessRequestStatusCd!, viewUser.GivenNm!,
-            viewUser.RepresentedByOrganizationId, 10, 1, "UserIdentityId", "asc");
+            viewUser.RepresentedByOrganizationId, 10, 1, "UserIdentityId", "asc", CancellationToken.None);
 
         Assert.Equal(await DbContext.DssUserIdentityViews.CountAsync(), all.PageInfo.TotalCount);
         Assert.Contains(all.SourceList, x => x.UserIdentityId == viewUser.UserIdentityId);
@@ -172,11 +172,11 @@ public class UserRepositoryShould : DatabaseTestBase
         var expected = new UserDto(entity);
         var repository = CreateRepository(DbContext);
 
-        AssertUserEqual(expected, await repository.GetUserById(entity.UserIdentityId));
-        AssertUserEqual(expected, await repository.GetUserByGuid(entity.UserGuid));
+        AssertUserEqual(expected, await repository.GetUserByIdAsync(entity.UserIdentityId, CancellationToken.None));
+        AssertUserEqual(expected, await repository.GetUserByGuidAsync(entity.UserGuid, CancellationToken.None));
         CurrentUser.IsBcServicesCard = false;
         CurrentUser.UserGuid = entity.UserGuid;
-        AssertUserEqual(expected, await repository.GetUserByCurrentUser());
+        AssertUserEqual(expected, await repository.GetUserByCurrentUserAsync(CancellationToken.None));
 
         var externalIdentity = $"user_read_{Guid.NewGuid():N}";
         await DbContext.DssUserIdentities.Where(x => x.UserIdentityId == entity.UserIdentityId)
@@ -185,9 +185,9 @@ public class UserRepositoryShould : DatabaseTestBase
             .SingleAsync(x => x.UserIdentityId == entity.UserIdentityId));
         CurrentUser.IsBcServicesCard = true;
         CurrentUser.ExternalIdentityCd = externalIdentity;
-        AssertUserEqual(expected, await repository.GetUserByCurrentUser());
-        Assert.Null(await repository.GetUserById(long.MaxValue));
-        Assert.Null(await repository.GetUserByGuid(Guid.NewGuid()));
+        AssertUserEqual(expected, await repository.GetUserByCurrentUserAsync(CancellationToken.None));
+        Assert.Null(await repository.GetUserByIdAsync(long.MaxValue, CancellationToken.None));
+        Assert.Null(await repository.GetUserByGuidAsync(Guid.NewGuid(), CancellationToken.None));
     }
 
     [Fact]
@@ -211,7 +211,7 @@ public class UserRepositoryShould : DatabaseTestBase
             .Select(x => x.UpdDtm).SingleAsync();
         var repository = CreateRepository(DbContext);
 
-        var user = await repository.GetUserById(userId);
+        var user = await repository.GetUserByIdAsync(userId, CancellationToken.None);
 
         Assert.NotNull(user);
         Assert.Equal(expectedAccessGrantedDtm, user.AccessGrantedDtm);
@@ -224,13 +224,13 @@ public class UserRepositoryShould : DatabaseTestBase
         var expectedAdminIds = await DbContext.DssUserRoleAssignments
             .Where(x => x.UserRoleCd == Roles.CeuAdmin && x.UserIdentity.IsEnabled)
             .Select(x => x.UserIdentityId).OrderBy(x => x).ToListAsync();
-        var statuses = await repository.GetAccessRequestStatuses();
+        var statuses = await repository.GetAccessRequestStatusesAsync(CancellationToken.None);
 
-        Assert.Equal(expectedAdminIds, (await repository.GetAdminUsers()).Select(x => x.UserIdentityId).OrderBy(x => x));
+        Assert.Equal(expectedAdminIds, (await repository.GetAdminUsersAsync(CancellationToken.None)).Select(x => x.UserIdentityId).OrderBy(x => x));
         Assert.Equal(await DbContext.DssAccessRequestStatuses.CountAsync(), statuses.Count);
         var displayName = await DbContext.DssUserIdentities.Select(x => x.DisplayNm).FirstAsync();
-        Assert.True(await repository.ApsUserExists(displayName));
-        Assert.False(await repository.ApsUserExists($"missing_{Guid.NewGuid():N}"));
+        Assert.True(await repository.ApsUserExistsAsync(displayName, CancellationToken.None));
+        Assert.False(await repository.ApsUserExistsAsync($"missing_{Guid.NewGuid():N}", CancellationToken.None));
     }
 
     [Fact]
@@ -248,7 +248,7 @@ public class UserRepositoryShould : DatabaseTestBase
         };
         var repository = CreateRepository(DbContext);
 
-        await repository.CreateUserAsync(dto);
+        await repository.CreateUserAsync(dto, CancellationToken.None);
         await DbContext.SaveChangesAsync();
         DbContext.ChangeTracker.Clear();
 
@@ -266,7 +266,7 @@ public class UserRepositoryShould : DatabaseTestBase
         var roles = await DbContext.DssUserRoles.Select(x => x.UserRoleCd).Take(3).ToListAsync();
         var timestamp = DateTime.UtcNow;
         var repository = CreateRepository(DbContext);
-        var fullUpdate = await repository.GetUserById(entity.UserIdentityId);
+        var fullUpdate = await repository.GetUserByIdAsync(entity.UserIdentityId, CancellationToken.None);
         Assert.NotNull(fullUpdate);
         fullUpdate.DisplayNm = "Fully updated user";
         fullUpdate.GivenNm = "Updated";
@@ -275,7 +275,7 @@ public class UserRepositoryShould : DatabaseTestBase
         fullUpdate.IsEnabled = false;
         fullUpdate.RepresentedByOrganizationId = organizationId;
         fullUpdate.UpdDtm = timestamp;
-        await repository.UpdateUserAsync(fullUpdate);
+        await repository.UpdateUserAsync(fullUpdate, CancellationToken.None);
         await DbContext.SaveChangesAsync();
         DbContext.ChangeTracker.Clear();
 
@@ -283,21 +283,21 @@ public class UserRepositoryShould : DatabaseTestBase
         {
             UserIdentityId = entity.UserIdentityId, RepresentedByOrganizationId = organizationId,
             IsEnabled = true, UpdDtm = timestamp.AddMinutes(1), RoleCds = [roles[0], roles[0], roles[1]]
-        });
+        }, CancellationToken.None);
         await DbContext.SaveChangesAsync();
 
-        await repository.DenyAccessRequest(new AccessRequestDenyDto { UserIdentityId = entity.UserIdentityId, UpdDtm = timestamp.AddMinutes(2) });
+        await repository.DenyAccessRequestAsync(new AccessRequestDenyDto { UserIdentityId = entity.UserIdentityId, UpdDtm = timestamp.AddMinutes(2) }, CancellationToken.None);
         await DbContext.SaveChangesAsync();
-        await repository.ApproveAccessRequest(new AccessRequestApproveDto
+        await repository.ApproveAccessRequestAsync(new AccessRequestApproveDto
         {
             UserIdentityId = entity.UserIdentityId, RepresentedByOrganizationId = organizationId, IsEnabled = true,
             UpdDtm = timestamp.AddMinutes(3)
-        }, roles[2]);
+        }, roles[2], CancellationToken.None);
         await DbContext.SaveChangesAsync();
-        await repository.UpdateIsEnabled(new UpdateIsEnabledDto { UserIdentityId = entity.UserIdentityId, IsEnabled = false, UpdDtm = timestamp.AddMinutes(4) });
+        await repository.UpdateIsEnabledAsync(new UpdateIsEnabledDto { UserIdentityId = entity.UserIdentityId, IsEnabled = false, UpdDtm = timestamp.AddMinutes(4) }, CancellationToken.None);
         await repository.UpdateUserNamesAsync(entity.UserIdentityId, "Final", "Name");
         CurrentUser.Id = entity.UserIdentityId;
-        await repository.AcceptTermsConditions();
+        await repository.AcceptTermsConditionsAsync(CancellationToken.None);
         await DbContext.SaveChangesAsync();
         DbContext.ChangeTracker.Clear();
 
@@ -326,7 +326,7 @@ public class UserRepositoryShould : DatabaseTestBase
         };
         var repository = CreateRepository(DbContext);
 
-        var created = await repository.CreateApsUserAsync(dto);
+        var created = await repository.CreateApsUserAsync(dto, CancellationToken.None);
         await DbContext.SaveChangesAsync();
         DbContext.ChangeTracker.Clear();
 
@@ -335,7 +335,7 @@ public class UserRepositoryShould : DatabaseTestBase
         Assert.Equal(dto.DisplayNm, persisted.DisplayNm);
         Assert.Equal(dto.DisplayNm, persisted.FamilyNm);
         Assert.Single(persisted.DssUserRoleAssignments);
-        Assert.True(await repository.ApsUserExists(dto.DisplayNm));
+        Assert.True(await repository.ApsUserExistsAsync(dto.DisplayNm, CancellationToken.None));
     }
 
     private static Task<(UserDto? user, List<string> permissions)> LookupAsync(

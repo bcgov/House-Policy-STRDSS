@@ -134,7 +134,7 @@ namespace StrDss.Service
                     ConcernedWithRentalListingId = listing.RentalListingId
                 };
 
-                await _emailRepo.AddEmailMessage(emailEntity);
+                await _emailRepo.AddEmailMessageAsync(emailEntity, CancellationToken.None);
             }
 
             line.IsProcessed = true;
@@ -148,7 +148,7 @@ namespace StrDss.Service
                 ListingActionType = ListingActionTypes.PlatformTakedown,
                 TakedownReason = normalizedReason,
                 SourceEmailMessageId = emailEntity?.EmailMessageId
-            });
+            }, CancellationToken.None);
             _unitOfWork.SaveChanges();
 
             _logger.LogInformation($"Takedown Confirmation - listing taken down successfully - ({row.OrgCd} - {row.ListingId})");

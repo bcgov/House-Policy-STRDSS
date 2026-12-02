@@ -169,7 +169,6 @@ namespace StrDss.Test
                 Mock.Of<StrDss.Model.ICurrentUser>(),
                 Mock.Of<IFieldValidatorService>(),
                 Mock.Of<StrDss.Data.IUnitOfWork>(),
-                Mock.Of<AutoMapper.IMapper>(),
                 Mock.Of<Microsoft.AspNetCore.Http.IHttpContextAccessor>(),
                 Mock.Of<IOrganizationRepository>(),
                 Mock.Of<IUploadDeliveryRepository>(),

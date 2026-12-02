@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -24,9 +23,9 @@ namespace StrDss.Service
         private readonly IConfiguration _config;
         private readonly IChesTokenApi _chesTokenApi;
 
-        public EmailMessageService(ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IMapper mapper, IHttpContextAccessor httpContextAccessor,
+        public EmailMessageService(ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor,
             IEmailMessageRepository emailRepo, IConfiguration config, IChesTokenApi chesTokenApi, HttpClient httpClient, ILogger<StrDssLogger> logger)
-            : base(currentUser, validator, unitOfWork, mapper, httpContextAccessor, logger)
+            : base(currentUser, validator, unitOfWork, httpContextAccessor, logger)
         {
             _emailRepo = emailRepo;
             _config = config;

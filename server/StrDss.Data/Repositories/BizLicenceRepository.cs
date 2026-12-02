@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Npgsql;
@@ -26,19 +25,22 @@ namespace StrDss.Data.Repositories
 
     public class BizLicenceRepository : RepositoryBase<DssBusinessLicence>, IBizLicenceRepository
     {
-        public BizLicenceRepository(DssDbContext dbContext, IMapper mapper, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
-            : base(dbContext, mapper, currentUser, logger)
+        public BizLicenceRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
+            : base(dbContext, currentUser, logger)
         {
         }
 
         public async Task<BizLicenceDto?> GetBizLicence(long businessLicenceId)
         {
-            return _mapper.Map<BizLicenceDto>(await _dbSet.AsNoTracking().FirstOrDefaultAsync(x => x.BusinessLicenceId == businessLicenceId));            
+            return await _dbSet
+                .Where(x => x.BusinessLicenceId == businessLicenceId)
+                .Select(BizLicenceDto.Projection)
+                .FirstOrDefaultAsync();
         }
 
         public async Task<(string?, long?)> GetBizLicenceNoAndLgId(long businessLicenceId)
         {
-            var lincese = await _dbSet.AsNoTracking()
+            var lincese = await _dbSet
                 .Where(x => x.BusinessLicenceId == businessLicenceId)
                 .Select(x => new { x.BusinessLicenceNo, x.ProvidingOrganizationId })
                 .FirstOrDefaultAsync();
@@ -223,11 +225,10 @@ namespace StrDss.Data.Repositories
         {
             bizLicNo = bizLicNo.ToUpper();
 
-            var licences = await _dbSet.AsNoTracking()
+            return await _dbSet
                 .Where(x => x.ProvidingOrganizationId == orgId && x.BusinessLicenceNo.Contains(bizLicNo))
+                .Select(BizLicenceSearchDto.Projection)
                 .ToListAsync();
-
-            return _mapper.Map<List<BizLicenceSearchDto>>(licences);
         }
 
     }

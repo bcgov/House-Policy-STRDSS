@@ -1,13 +1,9 @@
-﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using StrDss.Common;
 using StrDss.Data.Entities;
 using StrDss.Model;
-using StrDss.Model.OrganizationDtos;
 using StrDss.Model.UserDtos;
-using System;
-using System.Linq.Expressions;
 
 namespace StrDss.Data.Repositories
 {
@@ -35,55 +31,14 @@ namespace StrDss.Data.Repositories
     }
     public class UserRepository : RepositoryBase<DssUserIdentity>, IUserRepository
     {
-        private static readonly Expression<Func<DssUserIdentity, UserDto>> UserProjection = entity => new UserDto
-        {
-            UserIdentityId = entity.UserIdentityId,
-            UserGuid = entity.UserGuid,
-            ExternalIdentityCd = entity.ExternalIdentityCd,
-            DisplayNm = entity.DisplayNm,
-            IdentityProviderNm = entity.IdentityProviderNm,
-            IsEnabled = entity.IsEnabled,
-            AccessRequestStatusCd = entity.AccessRequestStatusCd,
-            AccessRequestDtm = entity.AccessRequestDtm,
-            AccessRequestJustificationTxt = entity.AccessRequestJustificationTxt,
-            GivenNm = entity.GivenNm,
-            FamilyNm = entity.FamilyNm,
-            EmailAddressDsc = entity.EmailAddressDsc,
-            BusinessNm = entity.BusinessNm,
-            TermsAcceptanceDtm = entity.TermsAcceptanceDtm,
-            RepresentedByOrganizationId = entity.RepresentedByOrganizationId,
-            UpdDtm = entity.UpdDtm,
-            RoleCds = entity.DssUserRoleAssignments.Select(x => x.UserRoleCd).ToList(),
-            RepresentedByOrganization = entity.RepresentedByOrganization == null ? null : new OrganizationDto
-            {
-                OrganizationId = entity.RepresentedByOrganization.OrganizationId,
-                OrganizationType = entity.RepresentedByOrganization.OrganizationType,
-                OrganizationCd = entity.RepresentedByOrganization.OrganizationCd,
-                OrganizationNm = entity.RepresentedByOrganization.OrganizationNm,
-                EconomicRegionDsc = entity.RepresentedByOrganization.EconomicRegionDsc,
-                LocalGovernmentType = entity.RepresentedByOrganization.LocalGovernmentType,
-                ManagingOrganizationId = entity.RepresentedByOrganization.ManagingOrganizationId,
-                UpdDtm = entity.RepresentedByOrganization.UpdDtm,
-                UpdUserGuid = entity.RepresentedByOrganization.UpdUserGuid,
-                IsLgParticipating = entity.RepresentedByOrganization.IsLgParticipating,
-                IsPrincipalResidenceRequired = entity.RepresentedByOrganization.IsPrincipalResidenceRequired,
-                IsBusinessLicenceRequired = entity.RepresentedByOrganization.IsBusinessLicenceRequired,
-                IsStrProhibited = entity.RepresentedByOrganization.IsStrProhibited,
-                IsStraaExempt = entity.RepresentedByOrganization.IsStraaExempt,
-                IsActive = entity.RepresentedByOrganization.IsActive,
-                PlatformType = entity.RepresentedByOrganization.PlatformType,
-                BusinessLicenceFormatTxt = entity.RepresentedByOrganization.BusinessLicenceFormatTxt
-            }
-        };
-
-        public UserRepository(DssDbContext dbContext, IMapper mapper, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
-            : base(dbContext, mapper, currentUser, logger)
+        public UserRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
+            : base(dbContext, currentUser, logger)
         {
         }
 
         public async Task<PagedDto<UserListtDto>> GetUserListAsync(string status, string search, long? orgranizationId, int pageSize, int pageNumber, string orderBy, string direction)
         {
-            var query = _dbContext.DssUserIdentityViews.AsNoTracking();
+            var query = _dbContext.DssUserIdentityViews.AsQueryable();
 
             if (status.IsNotEmpty() && status != "All")
             {
@@ -105,21 +60,21 @@ namespace StrDss.Data.Repositories
                 );
             }
 
-            var results = await Page<DssUserIdentityView, UserListtDto>(query, pageSize, pageNumber, orderBy, direction);
+            var results = await Page(query, pageSize, pageNumber, orderBy, direction, UserListtDto.Projection);
 
             return results;
         }
 
         public async Task CreateUserAsync(UserCreateDto dto)
         {
-            await _dbContext.AddAsync(_mapper.Map<DssUserIdentity>(dto));
+            await _dbContext.AddAsync(dto.ToSource());
         }
 
         public async Task<(UserDto? user, List<string> permissions)> GetUserAndPermissionsByGuidAsync(Guid guid)
         {
-            var user = await _dbSet.AsNoTracking()
+            var user = await _dbSet
                 .Where(x => x.UserGuid == guid)
-                .Select(UserProjection)
+                .Select(UserDto.Projection)
                 .FirstOrDefaultAsync();
 
             if (user == null)
@@ -137,7 +92,7 @@ namespace StrDss.Data.Repositories
 
         public async Task<(UserDto? user, List<string> permissions)> GetUserAndPermissionsByCurrentUserAsync()
         {
-            var query = _dbSet.AsNoTracking();
+            var query = _dbSet.AsQueryable();
 
             if (_currentUser.IsBcServicesCard)
             {
@@ -148,7 +103,7 @@ namespace StrDss.Data.Repositories
                 query = query.Where(x => x.UserGuid == _currentUser.UserGuid);
             }
 
-            var user = await query.Select(UserProjection).FirstOrDefaultAsync();
+            var user = await query.Select(UserDto.Projection).FirstOrDefaultAsync();
 
             if (user == null)
                 return (null, new List<string>());
@@ -165,9 +120,9 @@ namespace StrDss.Data.Repositories
 
         public async Task<(UserDto? user, List<string> permissions)> GetUserAndPermissionsByDisplayNameAsync(string displayName)
         {
-            var user = await _dbSet.AsNoTracking()
+            var user = await _dbSet
                 .Where(x => x.DisplayNm == displayName)
-                .Select(UserProjection)
+                .Select(UserDto.Projection)
                 .FirstOrDefaultAsync();
 
             if (user == null)
@@ -184,17 +139,12 @@ namespace StrDss.Data.Repositories
         }
         public async Task<UserDto?> GetUserById(long id)
         {
-            var entity = await _dbSet.AsNoTracking()
-                .Include(x => x.RepresentedByOrganization)
-                .Include(x => x.DssUserRoleAssignments)
-                .Include(x => x.DssUserRoleAssignments)
-                .FirstOrDefaultAsync(x => x.UserIdentityId == id);
-
-            var user = _mapper.Map<UserDto>(entity);
+            var user = await _dbSet
+                .Where(x => x.UserIdentityId == id)
+                .Select(UserDto.Projection)
+                .FirstOrDefaultAsync();
 
             if (user == null) return null;
-
-            user.RoleCds = entity!.DssUserRoleAssignments.Select(x => x.UserRoleCd).ToList();
 
             var grantedMessage = await _dbContext.DssEmailMessages
                 .FirstOrDefaultAsync(x => x.EmailMessageType == EmailMessageTypes.AccessGranted && x.AffectedByUserIdentityId == user.UserIdentityId);
@@ -209,30 +159,47 @@ namespace StrDss.Data.Repositories
 
         public async Task<UserDto?> GetUserByGuid(Guid guid)
         {
-            var entity = await _dbSet.AsNoTracking().FirstOrDefaultAsync(x => x.UserGuid == guid);
-            return _mapper.Map<UserDto>(entity);
+            return await _dbSet
+                .Where(x => x.UserGuid == guid)
+                .Select(UserDto.Projection)
+                .FirstOrDefaultAsync();
         }
 
         public async Task<UserDto?> GetUserByCurrentUser()
         {
-            DssUserIdentity? entity;
+            var query = _dbSet.AsQueryable();
 
             if (_currentUser.IsBcServicesCard)
             {
-                entity = await _dbSet.AsNoTracking().FirstOrDefaultAsync(x => x.ExternalIdentityCd == _currentUser.ExternalIdentityCd);
+                query = query.Where(x => x.ExternalIdentityCd == _currentUser.ExternalIdentityCd);
             }
             else
             {
-                entity = await _dbSet.AsNoTracking().FirstOrDefaultAsync(x => x.UserGuid == _currentUser.UserGuid);
+                query = query.Where(x => x.UserGuid == _currentUser.UserGuid);
             }
 
-            return _mapper.Map<UserDto>(entity);
+            return await query.Select(UserDto.Projection).FirstOrDefaultAsync();
         }
 
         public async Task UpdateUserAsync(UserDto dto)
         {
             var entity = await _dbSet.FirstAsync(x => x.UserIdentityId == dto.UserIdentityId);
-            _mapper.Map(dto, entity);
+
+            entity.UserGuid = dto.UserGuid;
+            entity.ExternalIdentityCd = dto.ExternalIdentityCd;
+            entity.DisplayNm = dto.DisplayNm;
+            entity.IdentityProviderNm = dto.IdentityProviderNm;
+            entity.IsEnabled = dto.IsEnabled;
+            entity.AccessRequestStatusCd = dto.AccessRequestStatusCd;
+            entity.AccessRequestDtm = dto.AccessRequestDtm;
+            entity.AccessRequestJustificationTxt = dto.AccessRequestJustificationTxt;
+            entity.GivenNm = dto.GivenNm;
+            entity.FamilyNm = dto.FamilyNm;
+            entity.EmailAddressDsc = dto.EmailAddressDsc;
+            entity.BusinessNm = dto.BusinessNm;
+            entity.TermsAcceptanceDtm = dto.TermsAcceptanceDtm;
+            entity.RepresentedByOrganizationId = dto.RepresentedByOrganizationId;
+            entity.UpdDtm = dto.UpdDtm;
         }
 
         public async Task UpdateUserAsync(UserUpdateDto dto)
@@ -241,7 +208,9 @@ namespace StrDss.Data.Repositories
                 .Include(x => x.DssUserRoleAssignments)
                 .FirstAsync(x => x.UserIdentityId == dto.UserIdentityId);
 
-            _mapper.Map(dto, userEntity);
+            userEntity.RepresentedByOrganizationId = dto.RepresentedByOrganizationId;
+            userEntity.IsEnabled = dto.IsEnabled;
+            userEntity.UpdDtm = dto.UpdDtm ?? default;
 
             userEntity.DssUserRoleAssignments.Clear();
 
@@ -262,13 +231,17 @@ namespace StrDss.Data.Repositories
         public async Task DenyAccessRequest(AccessRequestDenyDto dto)
         {
             var entity = await _dbSet.FirstAsync(x => x.UserIdentityId == dto.UserIdentityId);
-            _mapper.Map(dto, entity);
+            entity.AccessRequestStatusCd = dto.AccessRequestStatusCd;
+            entity.UpdDtm = dto.UpdDtm;
         }
 
         public async Task ApproveAccessRequest(AccessRequestApproveDto dto, string role)
         {
             var entity = await _dbSet.FirstAsync(x => x.UserIdentityId == dto.UserIdentityId);
-            _mapper.Map(dto, entity);
+            entity.RepresentedByOrganizationId = dto.RepresentedByOrganizationId;
+            entity.AccessRequestStatusCd = dto.AccessRequestStatusCd;
+            entity.IsEnabled = dto.IsEnabled;
+            entity.UpdDtm = dto.UpdDtm;
 
             var roleEntity = await _dbContext.DssUserRoles.FirstAsync(x => x.UserRoleCd == role);
             var userRole = new DssUserRoleAssignment { UserIdentityId = dto.UserIdentityId, UserRoleCd = role };
@@ -282,21 +255,22 @@ namespace StrDss.Data.Repositories
                 .SelectMany(x => x.DssUserRoleAssignments)
                 .Select(x => x.UserIdentity)
                 .Where(x => x.IsEnabled == true)
+                .Select(UserDto.Projection)
                 .ToListAsync();
 
-            return _mapper.Map<List<UserDto>>(adminUsers);
+            return adminUsers;
         }
 
         public async Task UpdateIsEnabled(UpdateIsEnabledDto dto)
         {
             var entity = await _dbSet.FirstAsync(x => x.UserIdentityId == dto.UserIdentityId);
-            _mapper.Map(dto, entity);
+            entity.IsEnabled = dto.IsEnabled;
+            entity.UpdDtm = dto.UpdDtm;
         }
 
         public async Task<List<DropdownStrDto>> GetAccessRequestStatuses()
         {
             var statuses = await _dbContext.DssAccessRequestStatuses
-                .AsNoTracking()
                 .Select(x => new DropdownStrDto { Id = x.AccessRequestStatusCd, Description = x.AccessRequestStatusNm })
                 .ToListAsync();
 
@@ -321,9 +295,22 @@ namespace StrDss.Data.Repositories
         {
             dto.FamilyNm = dto.DisplayNm;
 
-            var userEntity = _mapper.Map<DssUserIdentity>(dto);
-
-            userEntity.UserGuid = Guid.NewGuid();
+            var userEntity = new DssUserIdentity
+            {
+                UserGuid = Guid.NewGuid(),
+                DisplayNm = dto.DisplayNm,
+                IdentityProviderNm = dto.IdentityProviderNm,
+                IsEnabled = dto.IsEnabled,
+                AccessRequestStatusCd = dto.AccessRequestStatusCd,
+                AccessRequestDtm = dto.AccessRequestDtm,
+                AccessRequestJustificationTxt = dto.AccessRequestJustificationTxt,
+                GivenNm = dto.GivenNm,
+                FamilyNm = dto.FamilyNm,
+                EmailAddressDsc = dto.EmailAddressDsc,
+                BusinessNm = dto.BusinessNm,
+                TermsAcceptanceDtm = dto.TermsAcceptanceDtm,
+                RepresentedByOrganizationId = dto.RepresentedByOrganizationId
+            };
             
             var roleCds = dto.RoleCds.Distinct();
 

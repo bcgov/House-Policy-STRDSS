@@ -7,6 +7,8 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<PackageReference Include="CsvHelper" />
+		<PackageReference Include="Facet" />
+		<PackageReference Include="Facet.Mapping" />
 		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite" />
 		<PackageReference Include="NSwag.MSBuild">
 		  <PrivateAssets>all</PrivateAssets>
@@ -15,6 +17,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\StrDss.Common\StrDss.Common.csproj" />
+		<ProjectReference Include="..\StrDss.Entities\StrDss.Entities.csproj" />
 	</ItemGroup>
 
 </Project>

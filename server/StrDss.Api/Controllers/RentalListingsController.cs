@@ -1,5 +1,4 @@
 using Asp.Versioning;
-using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using StrDss.Api.Authorization;
 using StrDss.Api.Models;
@@ -19,9 +18,9 @@ namespace StrDss.Api.Controllers
         private IRentalListingService _listingService;
         private IUploadDeliveryService _uploadService;
 
-        public RentalListingsController(ICurrentUser currentUser, IMapper mapper, IConfiguration config, ILogger<StrDssLogger> logger,
+        public RentalListingsController(ICurrentUser currentUser, IConfiguration config, ILogger<StrDssLogger> logger,
             IRentalListingService listingService, IUploadDeliveryService uploadService) 
-            : base(currentUser, mapper, config, logger)
+            : base(currentUser, config, logger)
         {
             _listingService = listingService;
             _uploadService = uploadService;

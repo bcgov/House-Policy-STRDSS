@@ -1,5 +1,4 @@
 using System.Data.Common;
-using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -260,5 +259,5 @@ public class GroupedRentalListingSqlShould
             .Options);
 
     private static RentalListingRepository CreateRepository(DssDbContext context) =>
-        new(context, Mock.Of<IMapper>(), Mock.Of<ICurrentUser>(), Mock.Of<ILogger<StrDssLogger>>(), Mock.Of<IUserRepository>());
+        new(context, Mock.Of<ICurrentUser>(), Mock.Of<ILogger<StrDssLogger>>(), Mock.Of<IUserRepository>());
 }

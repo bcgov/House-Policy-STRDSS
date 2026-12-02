@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -40,9 +39,9 @@ namespace StrDss.Service
         private IBceidApi _bceid;
         private IRoleRepository _roleRepo;
 
-        public UserService(ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IMapper mapper, IHttpContextAccessor httpContextAccessor, ILogger<StrDssLogger> logger,
+        public UserService(ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor, ILogger<StrDssLogger> logger,
             IUserRepository userRepo, IOrganizationRepository orgRepo, IEmailMessageService emailService, IEmailMessageRepository emailRepo, IBceidApi bceid, IRoleRepository roleRepo)
-            : base(currentUser, validator, unitOfWork, mapper, httpContextAccessor, logger)
+            : base(currentUser, validator, unitOfWork, httpContextAccessor, logger)
         {
             _userRepo = userRepo;
             _orgRepo = orgRepo;

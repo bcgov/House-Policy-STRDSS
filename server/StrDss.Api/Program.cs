@@ -1,12 +1,10 @@
 using Asp.Versioning;
-using AutoMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using NetCore.AutoRegisterDi;
 using StrDss.Api.Authentication;
 using StrDss.Data;
-using StrDss.Data.Mappings;
 using StrDss.Model;
 using StrDss.Service;
 using StrDss.Service.HttpClients;
@@ -118,17 +116,6 @@ builder.Services.AddHttpClients(builder.Configuration);
 builder.Services.AddBceidSoapClient(builder.Configuration);
 
 builder.Services.AddMemoryCache();
-
-var mappingConfig = new MapperConfiguration(cfg =>
-{
-    cfg.AddProfile(new EntityToModelProfile());
-    cfg.AddProfile(new EntityToEntityProfile());
-    cfg.AddProfile(new ModelToEntityProfile());
-    cfg.AddProfile(new ModelToModelProfile());
-});
-
-var mapper = mappingConfig.CreateMapper();
-builder.Services.AddSingleton(mapper);
 
 builder.Services.AddScoped<KcJwtBearerEvents>();
 builder.Services.AddScoped<ApsJwtBearerEvents>();

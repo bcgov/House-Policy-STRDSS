@@ -1,5 +1,4 @@
 using AutoFixture.Xunit2;
-using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -21,7 +20,6 @@ namespace StrDss.Test
                 Mock.Of<ICurrentUser>(),
                 Mock.Of<IFieldValidatorService>(),
                 Mock.Of<IUnitOfWork>(),
-                Mock.Of<IMapper>(),
                 Mock.Of<IHttpContextAccessor>(),
                 Mock.Of<ILogger<StrDssLogger>>(),
                 Mock.Of<IListingActionRepository>());

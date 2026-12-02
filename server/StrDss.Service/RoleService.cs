@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using StrDss.Common;
@@ -23,9 +22,9 @@ namespace StrDss.Service
     {
         private IRoleRepository _roleRepo;
 
-        public RoleService(ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IMapper mapper, IHttpContextAccessor httpContextAccessor, ILogger<StrDssLogger> logger,
+        public RoleService(ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor, ILogger<StrDssLogger> logger,
             IRoleRepository roleRepo) 
-            : base(currentUser, validator, unitOfWork, mapper, httpContextAccessor, logger)
+            : base(currentUser, validator, unitOfWork, httpContextAccessor, logger)
         {
             _roleRepo = roleRepo;
         }

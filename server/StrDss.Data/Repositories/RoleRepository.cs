@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using StrDss.Common;
@@ -24,55 +23,31 @@ namespace StrDss.Data.Repositories
     }
     public class RoleRepository : RepositoryBase<DssUserRole>, IRoleRepository
     {
-        public RoleRepository(DssDbContext dbContext, IMapper mapper, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
-            : base(dbContext, mapper, currentUser, logger)
+        public RoleRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
+            : base(dbContext, currentUser, logger)
         {
         }
 
         public async Task<List<RoleDto>> GetRolesAync()
         {
-            var roleEntities = await _dbSet.AsNoTracking().Include(x => x.DssUserRolePrivileges).ToListAsync();
-
-            var roles = _mapper.Map<List<RoleDto>>(roleEntities);
-
-            foreach (var role in roles)
-            {
-                var permissionEntities = await _dbContext
-                    .DssUserRolePrivileges
-                    .Where(x => x.UserRoleCd == role.UserRoleCd)
-                    .Select(x => x.UserPrivilegeCdNavigation)
-                    .ToListAsync();
-
-                role.Permissions = _mapper.Map<List<PermissionDto>>(permissionEntities);
-                role.IsReferenced = await _dbSet.AsNoTracking().Where(x => x.UserRoleCd == role.UserRoleCd).Select(x => x.DssUserRoleAssignments.Any()).FirstAsync();
-            }
-
-            return roles;
+            return await _dbSet
+                .Select(RoleDto.Projection)
+                .ToListAsync();
         }
 
         public async Task<RoleDto?> GetRoleAync(string roleCd)
         {
-            var roleEntity = await _dbSet.AsNoTracking().Include(x => x.DssUserRolePrivileges).FirstOrDefaultAsync(x => x.UserRoleCd == roleCd);
-
-            if (roleEntity == null) return null;
-
-            var role = _mapper.Map<RoleDto>(roleEntity);
-
-            var permissionEntities = await _dbContext
-                .DssUserRolePrivileges
-                .Where(x => x.UserRoleCd == role.UserRoleCd)
-                .Select(x => x.UserPrivilegeCdNavigation)
-                .ToListAsync();
-
-            role.Permissions = _mapper.Map<List<PermissionDto>>(permissionEntities);
-            role.IsReferenced = await _dbSet.AsNoTracking().Where(x => x.UserRoleCd == roleCd).Select(x => x.DssUserRoleAssignments.Any()).FirstAsync();
-
-            return role;
+            return await _dbSet
+                .Where(x => x.UserRoleCd == roleCd)
+                .Select(RoleDto.Projection)
+                .FirstOrDefaultAsync();
         }
 
         public async Task<List<PermissionDto>> GetPermissionsAync()
         {
-            return _mapper.Map<List<PermissionDto>>(await _dbContext.DssUserPrivileges.AsNoTracking().ToListAsync());
+            return await _dbContext.DssUserPrivileges
+                .Select(PermissionDto.Projection)
+                .ToListAsync();
         }
 
         public async Task<int> CountActivePermissionIdsAsnyc(IEnumerable<string> permissions)
@@ -82,7 +57,7 @@ namespace StrDss.Data.Repositories
 
         public async Task CreateRoleAsync(RoleUpdateDto role)
         {
-            var roleEntity = _mapper.Map<DssUserRole>(role);
+            var roleEntity = role.ToSource();
 
             await _dbSet.AddAsync(roleEntity);
 
@@ -128,7 +103,7 @@ namespace StrDss.Data.Repositories
         {
             var roleEntity = await _dbSet.Include(x => x.DssUserRolePrivileges).FirstAsync(x => x.UserRoleCd == role.UserRoleCd);
 
-            _mapper.Map(role, roleEntity);
+            role.ApplyToSource(roleEntity);
 
             roleEntity.DssUserRolePrivileges.Clear();
 

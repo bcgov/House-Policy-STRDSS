@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using StrDss.Common;
@@ -14,11 +13,12 @@ namespace StrDss.Data.Repositories
         Task<List<DssPhysicalAddress>> GetPhysicalAddressesToCleanUpAsync();
         Task ReloadAddressAsync(DssPhysicalAddress address);
         void ReplaceAddress(DssRentalListing listing, DssPhysicalAddress newAddress);
+        DssPhysicalAddress CopyAddress(DssPhysicalAddress address);
     }
     public class PhysicalAddressRepository : RepositoryBase<DssPhysicalAddress>, IPhysicalAddressRepository
     {
-        public PhysicalAddressRepository(DssDbContext dbContext, IMapper mapper, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
-            : base(dbContext, mapper, currentUser, logger)
+        public PhysicalAddressRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
+            : base(dbContext, currentUser, logger)
         {
         }
 
@@ -64,6 +64,11 @@ namespace StrDss.Data.Repositories
 
             _dbContext.Entry(listing.LocatingPhysicalAddress).State = EntityState.Detached;
             _dbContext.Entry(newAddress).State = EntityState.Added;
+        }
+
+        public DssPhysicalAddress CopyAddress(DssPhysicalAddress address)
+        {
+            return CopyEntityValues(address);
         }
     }
 }

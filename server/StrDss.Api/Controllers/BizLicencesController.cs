@@ -1,5 +1,4 @@
-﻿using Asp.Versioning;
-using AutoMapper;
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using StrDss.Api.Authorization;
 using StrDss.Api.Models;
@@ -17,9 +16,9 @@ namespace StrDss.Api.Controllers
         private IUploadDeliveryService _uploadService;
         private IBizLicenceService _bizLicenceService;
 
-        public BizLicencesController(ICurrentUser currentUser, IMapper mapper, IConfiguration config, ILogger<StrDssLogger> logger,
+        public BizLicencesController(ICurrentUser currentUser, IConfiguration config, ILogger<StrDssLogger> logger,
             IUploadDeliveryService uploadService, IBizLicenceService bizLicenceService) 
-            : base(currentUser, mapper, config, logger)
+            : base(currentUser, config, logger)
         {
             _uploadService = uploadService;
             _bizLicenceService = bizLicenceService;

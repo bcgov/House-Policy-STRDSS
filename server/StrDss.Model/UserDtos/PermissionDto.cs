@@ -1,9 +1,10 @@
-﻿namespace StrDss.Model.UserDtos
-{
-    public class PermissionDto
-    {
-        public string UserPrivilegeCd { get; set; } = null!;
-        public string UserPrivilegeNm { get; set; } = null!;
+﻿using Facet;
+using StrDss.Data.Entities;
 
+namespace StrDss.Model.UserDtos
+{
+    [Facet(typeof(DssUserPrivilege), Include = [nameof(DssUserPrivilege.UserPrivilegeCd), nameof(DssUserPrivilege.UserPrivilegeNm)])]
+    public partial class PermissionDto
+    {
     }
 }

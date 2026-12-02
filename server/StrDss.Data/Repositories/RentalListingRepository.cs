@@ -1,4 +1,3 @@
-using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Npgsql;
@@ -49,9 +48,9 @@ namespace StrDss.Data.Repositories
     {
         private IUserRepository _userRepo;
 
-        public RentalListingRepository(DssDbContext dbContext, IMapper mapper, ICurrentUser currentUser, ILogger<StrDssLogger> logger,
+        public RentalListingRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger,
             IUserRepository userRepo) 
-            : base(dbContext, mapper, currentUser, logger)
+            : base(dbContext, currentUser, logger)
         {
             _userRepo = userRepo;
         }
@@ -77,7 +76,6 @@ namespace StrDss.Data.Repositories
         internal IQueryable<RentalListingTableRowDto> GetRentalListingsTableBaseQuery()
         {
             var currentListings = _dbContext.DssRentalListings
-                .AsNoTracking()
                 .Where(drl => drl.IncludingRentalListingReportId == null);
 
             return from drl in currentListings
@@ -92,7 +90,7 @@ namespace StrDss.Data.Repositories
                    from lg in lgJ.DefaultIfEmpty()
                    join dbl in _dbContext.DssBusinessLicences on drl.GoverningBusinessLicenceId equals (long?)dbl.BusinessLicenceId into dblJ
                    from dbl in dblJ.DefaultIfEmpty()
-                   join sm in _dbContext.DssRentalListingSummaries.AsNoTracking()
+                   join sm in _dbContext.DssRentalListingSummaries
                        on drl.RentalListingId equals sm.RentalListingId into smJ
                    from sm in smJ.DefaultIfEmpty()
                    select new RentalListingTableRowDto
@@ -145,7 +143,6 @@ namespace StrDss.Data.Repositories
 
             // Subquery: organizations that reported for the target month (translated to SQL IN (subquery), no extra round trip)
             var platformsReportedTargetMonth = _dbContext.DssRentalListingReports
-                .AsNoTracking()
                 .Where(r => r.ReportPeriodYm == targetReportMonth)
                 .Select(r => r.ProvidingOrganizationId)
                 .Distinct();
@@ -656,7 +653,10 @@ namespace StrDss.Data.Repositories
 
         public async Task<RentalListingViewDto?> GetRentalListing(long rentalListingId, bool loadHistory = true)
         {
-            var listing = _mapper.Map<RentalListingViewDto>(await _dbSet.AsNoTracking().FirstOrDefaultAsync(x => x.RentalListingId == rentalListingId));
+            var listing = await _dbSet
+                .Where(x => x.RentalListingId == rentalListingId)
+                .Select(RentalListingViewDto.Projection)
+                .FirstOrDefaultAsync();
 
             if (listing == null) return listing;
 
@@ -673,17 +673,16 @@ namespace StrDss.Data.Repositories
                 listing.LastActionNm = "Reg Check Failed";
             }
 
-            listing.Hosts =
-                _mapper.Map<List<RentalListingContactDto>>(await
-                    _dbContext.DssRentalListingContacts
-                        .Where(x => x.ContactedThroughRentalListingId == listing.RentalListingId)
-                        .ToListAsync());
+            listing.Hosts = await _dbContext.DssRentalListingContacts
+                .Where(x => x.ContactedThroughRentalListingId == listing.RentalListingId)
+                .Select(RentalListingContactDto.Projection)
+                .ToListAsync();
 
             if (!loadHistory) return listing;
 
             // Get the existing listing history from the database
             var existingHistory = await
-                _dbContext.DssRentalListings.AsNoTracking()
+                _dbContext.DssRentalListings
                 .Include(x => x.IncludingRentalListingReport)
                 .Where(x => x.PlatformListingNo == listing.PlatformListingNo && x.OfferingOrganizationId == listing.OfferingOrganizationId && x.DerivedFromRentalListingId == null)
                 .Select(x => new ListingHistoryDto {
@@ -737,7 +736,7 @@ namespace StrDss.Data.Repositories
             }
 
             listing.ActionHistory = (await
-                _dbContext.DssRentalListingActions.AsNoTracking()
+                _dbContext.DssRentalListingActions
                     .Include(x => x.InitiatingUserIdentity)
                     .Where(x => x.RentalListingId == listing.RentalListingId)
                     .OrderByDescending(x => x.ActionDtm)
@@ -762,10 +761,10 @@ namespace StrDss.Data.Repositories
 
             listing.AddressChangeHistory = await GetAddressChangeHistoryAsync(rentalListingId);
 
-            listing.BizLicenceInfo = _mapper.Map<BizLicenceDto>(
-                await _dbContext.DssBusinessLicences.AsNoTracking().Include(x => x.LicenceStatusTypeNavigation)
-                    .FirstOrDefaultAsync(x => x.BusinessLicenceId == listing.BusinessLicenceId)
-            );
+            listing.BizLicenceInfo = await _dbContext.DssBusinessLicences
+                .Where(x => x.BusinessLicenceId == listing.BusinessLicenceId)
+                .Select(BizLicenceDto.Projection)
+                .FirstOrDefaultAsync();
 
             return listing;
         }
@@ -854,7 +853,10 @@ namespace StrDss.Data.Repositories
 
         public async Task<RentalListingExportDto?> GetRentalListingToExport(long rentalListingId)
         {
-            var listing = _mapper.Map<RentalListingExportDto>(await _dbSet.AsNoTracking().FirstAsync(x => x.RentalListingId == rentalListingId));
+            var listing = await _dbSet
+                .Where(x => x.RentalListingId == rentalListingId)
+                .Select(RentalListingExportDto.Projection)
+                .FirstAsync();
 
             // Override LastActionNm if takedown reason is "Invalid Registration"
             if (listing.TakeDownReason == TakeDownReasonStatus.InvalidRegistration)
@@ -874,7 +876,6 @@ namespace StrDss.Data.Repositories
         private async Task LoadActionsFields(RentalListingExportDto listing)
         {
             var actions = await _dbContext.DssRentalListingActions
-                .AsNoTracking()
                 .Where(x => x.RentalListingId == listing.RentalListingId)
                 .OrderByDescending(x => x.ActionDtm)
                 .ThenByDescending(x => x.RentalListingActionId)
@@ -906,7 +907,6 @@ namespace StrDss.Data.Repositories
         {
             var reportMonths = GetLast12ReportMonths();
             var listingHistory = await _dbContext.DssRentalListings
-                .AsNoTracking()
                 .Where(x => x.OfferingOrganizationId == listing.OfferingOrganizationId
                     && x.PlatformListingNo == listing.PlatformListingNo
                     && x.IncludingRentalListingReportId != null
@@ -936,7 +936,6 @@ namespace StrDss.Data.Repositories
         private async Task LoadPropertyHostsFields(RentalListingExportDto listing)
         {
             var listingContacts = await _dbContext.DssRentalListingContacts
-                .AsNoTracking()
                 .Where(x => x.ContactedThroughRentalListingId == listing.RentalListingId)
                 .Select(x => new
                 {
@@ -1026,35 +1025,37 @@ namespace StrDss.Data.Repositories
         }
         public async Task<RentalListingExtractDto?> GetRetalListingExportAsync(long extractId)
         {
-            var extract = await _dbContext
-                .DssRentalListingExtracts
-                .AsNoTracking()
-                .FirstOrDefaultAsync(x => x.RentalListingExtractId == extractId);
-
-            if (extract == null) return null;
-
-            return _mapper.Map<RentalListingExtractDto>(extract);
+            return await _dbContext.DssRentalListingExtracts
+                .Where(x => x.RentalListingExtractId == extractId)
+                .Select(RentalListingExtractDto.Projection)
+                .FirstOrDefaultAsync();
         }
 
         public async Task<RentalListingExtractDto?> GetRetalListingExportByNameAsync(string extractName)
         {
-            var extract = await _dbContext
-                .DssRentalListingExtracts
-                .AsNoTracking()
-                .FirstOrDefaultAsync(x => x.RentalListingExtractNm == extractName);
-
-            if (extract == null) return null;
-
-            return _mapper.Map<RentalListingExtractDto>(extract);
+            return await _dbContext.DssRentalListingExtracts
+                .Where(x => x.RentalListingExtractNm == extractName)
+                .Select(RentalListingExtractDto.Projection)
+                .FirstOrDefaultAsync();
         }
 
         public async Task<List<RentalListingExtractDto>> GetRetalListingExportsAsync()
         {
-            var datasets = _mapper.Map<List<RentalListingExtractDto>>(await _dbContext.DssRentalListingExtracts.AsNoTracking().ToListAsync());
+            var query = _dbContext.DssRentalListingExtracts.AsQueryable();
 
-            return datasets.Where(x => _currentUser.OrganizationType == OrganizationTypes.LG
-                                       ? x.FilteringOrganizationId == _currentUser.OrganizationId
-                                       : x.FilteringOrganizationId == null).ToList();
+            if (_currentUser.OrganizationType == OrganizationTypes.LG)
+            {
+                var organizationId = _currentUser.OrganizationId;
+                query = query.Where(x => x.FilteringOrganizationId == organizationId);
+            }
+            else
+            {
+                query = query.Where(x => x.FilteringOrganizationId == null);
+            }
+
+            return await query
+                .Select(RentalListingExtractDto.Projection)
+                .ToListAsync();
         }
 
         public async Task ConfirmAddressAsync(long rentalListingId)
@@ -1064,7 +1065,7 @@ namespace StrDss.Data.Repositories
                 .Include(x => x.LocatingPhysicalAddress)
                 .FirstAsync(x => x.RentalListingId == rentalListingId);
 
-            var newAddress = _mapper.Map<DssPhysicalAddress>(listing.LocatingPhysicalAddress);
+            var newAddress = CopyEntityValues(listing.LocatingPhysicalAddress);
 
             newAddress.PhysicalAddressId = 0;
             newAddress.IsMatchVerified = true;
@@ -1152,7 +1153,7 @@ namespace StrDss.Data.Repositories
                 .Include(x => x.LocatingPhysicalAddress)
                 .FirstAsync(x => x.RentalListingId == dto.RentalListingId);
 
-            var newAddress = _mapper.Map<DssPhysicalAddress>(listing.LocatingPhysicalAddress);
+            var newAddress = CopyEntityValues(listing.LocatingPhysicalAddress);
 
             newAddress.PhysicalAddressId = 0;
             newAddress.IsMatchVerified = null;

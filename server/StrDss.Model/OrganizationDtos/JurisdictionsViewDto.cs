@@ -1,20 +1,26 @@
-﻿using System.Text.Json.Serialization;
+﻿using Facet;
+using StrDss.Data.Entities;
+using System.Text.Json.Serialization;
 
 namespace StrDss.Model.OrganizationDtos
 {
-    public class JurisdictionsViewDto
+    [Facet(typeof(DssOrganization),
+        Include = [
+            nameof(DssOrganization.OrganizationId),
+            nameof(DssOrganization.OrganizationNm),
+            nameof(DssOrganization.ManagingOrganizationId),
+            nameof(DssOrganization.IsPrincipalResidenceRequired),
+            nameof(DssOrganization.IsStrProhibited),
+            nameof(DssOrganization.IsBusinessLicenceRequired),
+            nameof(DssOrganization.IsStraaExempt),
+            nameof(DssOrganization.EconomicRegionDsc),
+            nameof(DssOrganization.IsActive),
+            nameof(DssOrganization.UpdDtm)
+        ])]
+    public partial class JurisdictionsViewDto
     {
-        public long OrganizationId { get; set; }
-        public string OrganizationNm { get; set; } = null!;
         [JsonPropertyName("shapeFileId")]
+        [MapFrom(nameof(DssOrganization.OrganizationCd))]
         public string OrganizationCd { get; set; } = null!;
-        public long? ManagingOrganizationId { get; set; }
-        public bool? IsPrincipalResidenceRequired { get; set; }
-        public bool? IsStrProhibited { get; set; }
-        public bool? IsBusinessLicenceRequired { get; set; }
-        public bool? IsStraaExempt { get; set; }
-        public string? EconomicRegionDsc { get; set; }
-        public bool? IsActive { get; set; }
-        public DateTime UpdDtm { get; set; }
     }
 }

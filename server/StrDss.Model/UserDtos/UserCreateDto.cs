@@ -1,31 +1,28 @@
-﻿namespace StrDss.Model.UserDtos
+﻿using Facet;
+using StrDss.Data.Entities;
+
+namespace StrDss.Model.UserDtos
 {
-    public class UserCreateDto
+    [Facet(typeof(DssUserIdentity),
+        Include = [
+            nameof(DssUserIdentity.UserGuid),
+            nameof(DssUserIdentity.ExternalIdentityCd),
+            nameof(DssUserIdentity.DisplayNm),
+            nameof(DssUserIdentity.IdentityProviderNm),
+            nameof(DssUserIdentity.IsEnabled),
+            nameof(DssUserIdentity.AccessRequestStatusCd),
+            nameof(DssUserIdentity.AccessRequestDtm),
+            nameof(DssUserIdentity.AccessRequestJustificationTxt),
+            nameof(DssUserIdentity.GivenNm),
+            nameof(DssUserIdentity.FamilyNm),
+            nameof(DssUserIdentity.EmailAddressDsc),
+            nameof(DssUserIdentity.BusinessNm),
+            nameof(DssUserIdentity.TermsAcceptanceDtm),
+            nameof(DssUserIdentity.RepresentedByOrganizationId)
+        ],
+        GenerateToSource = true,
+        GenerateProjection = false)]
+    public partial class UserCreateDto
     {
-        public Guid UserGuid { get; set; }
-        public string? ExternalIdentityCd { get; set; }
-        public string DisplayNm { get; set; } = null!;
-
-        public string IdentityProviderNm { get; set; } = null!;
-
-        public bool IsEnabled { get; set; }
-
-        public string AccessRequestStatusCd { get; set; } = null!;
-
-        public DateTime? AccessRequestDtm { get; set; }
-
-        public string? AccessRequestJustificationTxt { get; set; }
-
-        public string? GivenNm { get; set; }
-
-        public string? FamilyNm { get; set; }
-
-        public string? EmailAddressDsc { get; set; }
-
-        public string? BusinessNm { get; set; }
-
-        public DateTime? TermsAcceptanceDtm { get; set; }
-
-        public long? RepresentedByOrganizationId { get; set; }
     }
 }

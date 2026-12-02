@@ -29,7 +29,7 @@ public class CodeSetRepositoryShould : DatabaseTestBase
             .Options;
         
         await using var context = new DssDbContext(options, CurrentUser, NullLogger<StrDssLogger>.Instance);
-        var repository = new CodeSetRepository(context, Mapper, CurrentUser, NullLogger<StrDssLogger>.Instance);
+        var repository = new CodeSetRepository(context, CurrentUser, NullLogger<StrDssLogger>.Instance);
 
         var result = await repository.LoadCodeSetAsync();
 

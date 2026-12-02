@@ -200,7 +200,6 @@ namespace StrDss.Test
         {
             return new RentalListingRepository(
                 context,
-                Mock.Of<AutoMapper.IMapper>(),
                 Mock.Of<ICurrentUser>(),
                 Mock.Of<Microsoft.Extensions.Logging.ILogger<StrDssLogger>>(),
                 Mock.Of<IUserRepository>());

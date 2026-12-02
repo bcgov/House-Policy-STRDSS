@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using NetTopologySuite.Geometries;
@@ -43,201 +42,107 @@ namespace StrDss.Data.Repositories
     {
         private readonly ConnectionStringProvider _connectionStringProvider;
 
-        private static readonly Expression<Func<DssOrganization, OrganizationDto>> OrganizationDtoProjection = x => new OrganizationDto
-        {
-            OrganizationId = x.OrganizationId,
-            OrganizationType = x.OrganizationType,
-            OrganizationCd = x.OrganizationCd,
-            OrganizationNm = x.OrganizationNm,
-            EconomicRegionDsc = x.EconomicRegionDsc,
-            LocalGovernmentType = x.LocalGovernmentType,
-            ManagingOrganizationId = x.ManagingOrganizationId,
-            UpdDtm = x.UpdDtm,
-            UpdUserGuid = x.UpdUserGuid,
-            IsLgParticipating = x.IsLgParticipating,
-            IsPrincipalResidenceRequired = x.IsPrincipalResidenceRequired,
-            IsBusinessLicenceRequired = x.IsBusinessLicenceRequired,
-            IsStrProhibited = x.IsStrProhibited,
-            IsStraaExempt = x.IsStraaExempt,
-            IsActive = x.IsActive,
-            PlatformType = x.PlatformType,
-            BusinessLicenceFormatTxt = x.BusinessLicenceFormatTxt,
-            ContactPeople = x.DssOrganizationContactPeople.Select(contact => new ContactPersonDto
-            {
-                OrganizationContactPersonId = contact.OrganizationContactPersonId,
-                IsPrimary = contact.IsPrimary ?? false,
-                GivenNm = contact.GivenNm,
-                FamilyNm = contact.FamilyNm,
-                PhoneNo = contact.PhoneNo,
-                EmailAddressDsc = contact.EmailAddressDsc,
-                ContactedThroughOrganizationId = contact.ContactedThroughOrganizationId,
-                EmailMessageType = contact.EmailMessageType,
-                UpdDtm = contact.UpdDtm,
-                UpdUserGuid = contact.UpdUserGuid
-            }).ToList()
-        };
-
-        private static readonly Expression<Func<DssOrganization, OrganizationDto>> OrganizationDtoWithoutContactsProjection = x => new OrganizationDto
-        {
-            OrganizationId = x.OrganizationId,
-            OrganizationType = x.OrganizationType,
-            OrganizationCd = x.OrganizationCd,
-            OrganizationNm = x.OrganizationNm,
-            EconomicRegionDsc = x.EconomicRegionDsc,
-            LocalGovernmentType = x.LocalGovernmentType,
-            ManagingOrganizationId = x.ManagingOrganizationId,
-            UpdDtm = x.UpdDtm,
-            UpdUserGuid = x.UpdUserGuid,
-            IsLgParticipating = x.IsLgParticipating,
-            IsPrincipalResidenceRequired = x.IsPrincipalResidenceRequired,
-            IsBusinessLicenceRequired = x.IsBusinessLicenceRequired,
-            IsStrProhibited = x.IsStrProhibited,
-            IsStraaExempt = x.IsStraaExempt,
-            IsActive = x.IsActive,
-            PlatformType = x.PlatformType,
-            BusinessLicenceFormatTxt = x.BusinessLicenceFormatTxt
-        };
-
-        private static readonly Expression<Func<DssPlatformVw, PlatformViewDto>> PlatformViewProjection = x => new PlatformViewDto
-        {
-            OrganizationId = x.OrganizationId ?? 0,
-            OrganizationType = x.OrganizationType,
-            OrganizationCd = x.OrganizationCd,
-            OrganizationNm = x.OrganizationNm,
-            UpdDtm = x.UpdDtm ?? default,
-            UpdUserGuid = x.UpdUserGuid,
-            UpdUserDisplayNm = x.UpdUserDisplayNm,
-            UpdUserGivenNm = x.UpdUserGivenNm,
-            UpdUserFamilyNm = x.UpdUserFamilyNm,
-            ManagingOrganizationId = x.ManagingOrganizationId,
-            PrimaryNoticeOfTakedownContactId = x.PrimaryNoticeOfTakedownContactId,
-            PrimaryNoticeOfTakedownContactEmail = x.PrimaryNoticeOfTakedownContactEmail,
-            PrimaryTakedownRequestContactId = x.PrimaryTakedownRequestContactId,
-            PrimaryTakedownRequestContactEmail = x.PrimaryTakedownRequestContactEmail,
-            SecondaryNoticeOfTakedownContactId = x.SecondaryNoticeOfTakedownContactId,
-            SecondaryNoticeOfTakedownContactEmail = x.SecondaryNoticeOfTakedownContactEmail,
-            SecondaryTakedownRequestContactId = x.SecondaryTakedownRequestContactId,
-            SecondaryTakedownRequestContactEmail = x.SecondaryTakedownRequestContactEmail,
-            IsActive = x.IsActive,
-            PlatformType = x.PlatformType
-        };
-
-        private static readonly Expression<Func<DssLocalGovVw, LocalGovViewDto>> LocalGovViewProjection = x => new LocalGovViewDto
-        {
-            OrganizationId = x.OrganizationId ?? 0,
-            OrganizationNm = x.OrganizationNm,
-            OrganizationType = x.OrganizationType,
-            LocalGovernmentType = x.LocalGovernmentType,
-            LocalGovernmentTypeNm = x.LocalGovernmentTypeNm,
-            OrganizationCd = x.OrganizationCd,
-            BusinessLicenceFormatTxt = x.BusinessLicenceFormatTxt,
-            UpdDtm = x.UpdDtm ?? default
-        };
-
-        private static readonly Expression<Func<DssOrganization, JurisdictionsViewDto>> JurisdictionViewProjection = x => new JurisdictionsViewDto
-        {
-            OrganizationId = x.OrganizationId,
-            OrganizationNm = x.OrganizationNm,
-            OrganizationCd = x.OrganizationCd,
-            ManagingOrganizationId = x.ManagingOrganizationId,
-            IsPrincipalResidenceRequired = x.IsPrincipalResidenceRequired,
-            IsStrProhibited = x.IsStrProhibited,
-            IsBusinessLicenceRequired = x.IsBusinessLicenceRequired,
-            IsStraaExempt = x.IsStraaExempt,
-            EconomicRegionDsc = x.EconomicRegionDsc,
-            IsActive = x.IsActive,
-            UpdDtm = x.UpdDtm
-        };
-
-        public OrganizationRepository(DssDbContext dbContext, IMapper mapper, ICurrentUser currentUser, ILogger<StrDssLogger> logger,
+        public OrganizationRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger,
             ConnectionStringProvider connectionStringProvider)
-            : base(dbContext, mapper, currentUser, logger)
+            : base(dbContext, currentUser, logger)
         {
             _connectionStringProvider = connectionStringProvider;
         }
         public async Task<List<LocalGovTypeDto>> GetLocalGovTypesAsync()
         {
-            return await _dbContext.DssLocalGovernmentTypes.AsNoTracking()
+            return await _dbContext.DssLocalGovernmentTypes
                 .OrderBy(x => x.LocalGovernmentTypeSortNo)
-                .Select(x => new LocalGovTypeDto
-                {
-                    LocalGovernmentType = x.LocalGovernmentType,
-                    LocalGovernmentTypeNm = x.LocalGovernmentTypeNm,
-                    LocalGovernmentTypeSortNo = x.LocalGovernmentTypeSortNo
-                })
+                .Select(LocalGovTypeDto.Projection)
                 .ToListAsync();
         }
 
         public async Task<List<EconomicRegionDto>> GetEconomicRegionsAsync()
         {
-            return await _dbContext.DssEconomicRegions.AsNoTracking()
+            return await _dbContext.DssEconomicRegions
                 .OrderBy(x => x.EconomicRegionSortNo)
-                .Select(x => new EconomicRegionDto
-                {
-                    EconomicRegionDsc = x.EconomicRegionDsc,
-                    EconomicRegionNm = x.EconomicRegionNm,
-                    EconomicRegionSortNo = x.EconomicRegionSortNo
-                })
+                .Select(EconomicRegionDto.Projection)
                 .ToListAsync();
         }
 
         public async Task<List<OrganizationTypeDto>> GetOrganizationTypesAsync()
         {
-            return await _dbContext.DssOrganizationTypes.AsNoTracking()
+            return await _dbContext.DssOrganizationTypes
                 .Where(x => x.OrganizationType != OrganizationTypes.LGSub)
-                .Select(x => new OrganizationTypeDto
-                {
-                    OrganizationType = x.OrganizationType,
-                    OrganizationTypeNm = x.OrganizationTypeNm
-                })
+                .Select(OrganizationTypeDto.Projection)
                 .ToListAsync();
         }
 
         public async Task<List<PlatformTypeDto>> GetPlatformTypesAsync()
         {
-            return await _dbContext.DssPlatformTypes.AsNoTracking()
-                .Select(x => new PlatformTypeDto
-                {
-                    PlatformTypeNm = x.PlatformTypeNm,
-                    PlatformType = x.PlatformType
-                })
+            return await _dbContext.DssPlatformTypes
+                .Select(PlatformTypeDto.Projection)
                 .ToListAsync();
         }
 
-        public Task<List<OrganizationDto>> GetOrganizationsAsync(string? type)
+        public async Task<List<OrganizationDto>> GetOrganizationsAsync(string? type)
         {
-            return GetOrganizationsAsync(type, OrganizationDtoProjection);
+            var query = FilterByOrganizationType(_dbSet, type);
+
+            var organizations = await query.OrderBy(x => x.OrganizationNm)
+                .ThenBy(x => x.OrganizationId)
+                .Select(OrganizationDto.Projection)
+                .ToListAsync();
+
+            await LoadContactPeopleAsync(organizations, query.Select(x => x.OrganizationId));
+
+            return organizations;
         }
 
         public async Task<List<TDto>> GetOrganizationsAsync<TDto>(string? type, Expression<Func<DssOrganization, TDto>> projection)
         {
-            var query = _dbSet.AsNoTracking();
-
-            if (type != null && type != "All")
-            {
-                query = query.Where(x => x.OrganizationType == type);
-            }
-            else
-            {
-                query = query.Where(x => x.OrganizationType != OrganizationTypes.LGSub);
-            }
-
-            return await query.OrderBy(x => x.OrganizationNm)
+            return await FilterByOrganizationType(_dbSet, type)
+                .OrderBy(x => x.OrganizationNm)
                 .Select(projection)
                 .ToListAsync();
         }
 
+        private static IQueryable<DssOrganization> FilterByOrganizationType(IQueryable<DssOrganization> query, string? type)
+        {
+            return type != null && type != "All"
+                ? query.Where(x => x.OrganizationType == type)
+                : query.Where(x => x.OrganizationType != OrganizationTypes.LGSub);
+        }
+
+        private async Task LoadContactPeopleAsync(List<OrganizationDto> organizations, IQueryable<long> organizationIds)
+        {
+            if (organizations.Count == 0) return;
+
+            var contacts = (await _dbContext.DssOrganizationContactPeople
+                .Where(x => organizationIds.Contains(x.ContactedThroughOrganizationId))
+                .Select(ContactPersonDto.Projection)
+                .ToListAsync())
+                .ToLookup(x => x.ContactedThroughOrganizationId);
+
+            foreach (var organization in organizations)
+            {
+                organization.ContactPeople = contacts[organization.OrganizationId].ToList();
+            }
+        }
+
         public async Task<OrganizationDto?> GetOrganizationByIdAsync(long orgId)
         {
-            return await _dbSet.AsNoTracking()
-                .Where(x => x.OrganizationId == orgId)
-                .Select(OrganizationDtoProjection)
+            var query = _dbSet.Where(x => x.OrganizationId == orgId);
+
+            var organization = await query
+                .Select(OrganizationDto.Projection)
                 .FirstOrDefaultAsync();
+
+            if (organization != null)
+            {
+                await LoadContactPeopleAsync([organization], query.Select(x => x.OrganizationId));
+            }
+
+            return organization;
         }
 
         public async Task<List<string>> GetManagingOrgCdsAsync(long orgId)
         {
-            var org = await _dbSet.AsNoTracking()
+            var org = await _dbSet
                 .Where(x => x.OrganizationId == orgId)
                 .Select(x => new { x.OrganizationType, x.OrganizationCd })
                 .FirstOrDefaultAsync();
@@ -247,7 +152,7 @@ namespace StrDss.Data.Repositories
             if (org.OrganizationType != OrganizationTypes.Platform)
                 return new List<string> { org.OrganizationCd };
 
-            var orgCds = await _dbSet.AsNoTracking()
+            var orgCds = await _dbSet
                 .Where(x => x.OrganizationId == orgId || x.ManagingOrganizationId == orgId)
                 .Select(x => x.OrganizationCd)
                 .ToListAsync();
@@ -257,9 +162,9 @@ namespace StrDss.Data.Repositories
 
         public async Task<OrganizationDto> GetOrganizationByOrgCdAsync(string orgCd)
         {
-            var org = await _dbSet.AsNoTracking()
+            var org = await _dbSet
                 .Where(x => x.OrganizationCd == orgCd.ToUpper())
-                .Select(OrganizationDtoWithoutContactsProjection)
+                .Select(OrganizationDto.Projection)
                 .FirstOrDefaultAsync();
 
             return org!;
@@ -267,11 +172,13 @@ namespace StrDss.Data.Repositories
 
         public async Task<long?> GetContainingOrganizationId(Point point)
         {
-            using var connection = new NpgsqlConnection(_connectionStringProvider.GetConnectionString());
+            await using var dataSource = new NpgsqlDataSourceBuilder(_connectionStringProvider.GetConnectionString())
+                .UseNetTopologySuite()
+                .Build();
 
-            await connection.OpenAsync();
+            await using var connection = await dataSource.OpenConnectionAsync();
 
-            using var command = new NpgsqlCommand("SELECT dss_containing_organization_id(@p_point)", connection);
+            await using var command = new NpgsqlCommand("SELECT dss_containing_organization_id(@p_point)", connection);
 
             command.Parameters.AddWithValue("@p_point", point);
 
@@ -282,7 +189,7 @@ namespace StrDss.Data.Repositories
 
         public async Task<long?> GetManagingOrgId(long orgId)
         {
-            return await _dbSet.AsNoTracking()
+            return await _dbSet
                 .Where(x => x.OrganizationId == orgId)
                 .Select(x => x.ManagingOrganizationId)
                 .FirstOrDefaultAsync();
@@ -314,16 +221,24 @@ namespace StrDss.Data.Repositories
 
         public async Task<PagedDto<PlatformViewDto>> GetPlatforms(int pageSize, int pageNumber, string orderBy, string direction)
         {
-            var query = _dbContext.DssPlatformVws.AsNoTracking().Where(x => x.ManagingOrganizationId == null);
+            var query = _dbContext.DssPlatformVws.Where(x => x.ManagingOrganizationId == null);
 
-            var platforms = await Page<DssPlatformVw, PlatformViewDto>(query, pageSize, pageNumber, orderBy, direction, PlatformViewProjection);
+            var platforms = await Page(query, pageSize, pageNumber, orderBy, direction, PlatformViewDto.Projection);
 
-            foreach (var platform in platforms.SourceList)
+            var platformIds = platforms.SourceList.Select(x => x.OrganizationId).ToList();
+
+            if (platformIds.Count > 0)
             {
-                platform.Subsidiaries = await _dbContext.DssPlatformVws.AsNoTracking()
-                    .Where(x => x.ManagingOrganizationId == platform.OrganizationId)
-                    .Select(PlatformViewProjection)
-                    .ToListAsync();
+                var subsidiaries = (await _dbContext.DssPlatformVws
+                    .Where(x => x.ManagingOrganizationId != null && platformIds.Contains(x.ManagingOrganizationId.Value))
+                    .Select(PlatformViewDto.Projection)
+                    .ToListAsync())
+                    .ToLookup(x => x.ManagingOrganizationId);
+
+                foreach (var platform in platforms.SourceList)
+                {
+                    platform.Subsidiaries = subsidiaries[platform.OrganizationId].ToList();
+                }
             }
 
             return platforms;
@@ -331,17 +246,17 @@ namespace StrDss.Data.Repositories
 
         public async Task<PlatformViewDto?> GetPlatform(long id)
         {
-            var platform = await _dbContext.DssPlatformVws.AsNoTracking()
+            var platform = await _dbContext.DssPlatformVws
                 .Where(x => x.OrganizationId == id)
-                .Select(PlatformViewProjection)
+                .Select(PlatformViewDto.Projection)
                 .FirstOrDefaultAsync();
 
             if (platform == null)
                 return null;
 
-            platform.Subsidiaries = await _dbContext.DssPlatformVws.AsNoTracking()
+            platform.Subsidiaries = await _dbContext.DssPlatformVws
                 .Where(x => x.ManagingOrganizationId == id)
-                .Select(PlatformViewProjection)
+                .Select(PlatformViewDto.Projection)
                 .ToListAsync();
 
             return platform;
@@ -349,7 +264,7 @@ namespace StrDss.Data.Repositories
 
         public async Task<DssOrganization> CreatePlatformAsync(PlatformCreateDto dto)
         {
-            var entity = _mapper.Map<DssOrganization>(dto);
+            var entity = dto.ToSource();
 
             entity.OrganizationCd = dto.OrganizationCd.ToUpperInvariant();
             entity.OrganizationType = OrganizationTypes.Platform;
@@ -390,7 +305,7 @@ namespace StrDss.Data.Repositories
                 .Include(x => x.DssOrganizationContactPeople)
                 .FirstAsync(x => x.OrganizationId == dto.OrganizationId);
 
-            _mapper.Map(dto, entity);
+            dto.ApplyToSource(entity);
 
             UpdateContact(entity, EmailMessageTypes.NoticeOfTakedown, dto.PrimaryNoticeOfTakedownContactEmail, true);
             UpdateContact(entity, EmailMessageTypes.NoticeOfTakedown, dto.SecondaryNoticeOfTakedownContactEmail, false);
@@ -425,10 +340,15 @@ namespace StrDss.Data.Repositories
 
         public async Task<DssOrganization> CreatePlatformSubAsync(PlatformSubCreateDto dto)
         {
-            var entity = _mapper.Map<DssOrganization>(dto);
-
-            entity.OrganizationCd = dto.OrganizationCd.ToUpperInvariant();
-            entity.OrganizationType = OrganizationTypes.Platform;
+            var entity = new DssOrganization
+            {
+                OrganizationCd = dto.OrganizationCd.ToUpperInvariant(),
+                OrganizationNm = dto.OrganizationNm,
+                OrganizationType = OrganizationTypes.Platform,
+                ManagingOrganizationId = dto.ManagingOrganizationId,
+                IsActive = dto.IsActive,
+                UpdDtm = dto.UpdDtm,
+            };
 
             await _dbSet.AddAsync(entity);
 
@@ -448,7 +368,10 @@ namespace StrDss.Data.Repositories
                 .Include(x => x.DssOrganizationContactPeople)
                 .FirstAsync(x => x.OrganizationId == dto.OrganizationId);
 
-            _mapper.Map(dto, entity);
+            entity.OrganizationNm = dto.OrganizationNm;
+            entity.ManagingOrganizationId = dto.ManagingOrganizationId;
+            entity.IsActive = dto.IsActive;
+            entity.UpdDtm = dto.UpdDtm;
 
             UpdateContact(entity, EmailMessageTypes.NoticeOfTakedown, dto.PrimaryNoticeOfTakedownContactEmail, true);
             UpdateContact(entity, EmailMessageTypes.NoticeOfTakedown, dto.SecondaryNoticeOfTakedownContactEmail, false);
@@ -460,16 +383,24 @@ namespace StrDss.Data.Repositories
 
         public async Task<PagedDto<LocalGovViewDto>> GetLocalGovs(int pageSize, int pageNumber, string orderBy, string direction)
         {
-            var query = _dbContext.DssLocalGovVws.AsNoTracking().AsQueryable();
+            var query = _dbContext.DssLocalGovVws.AsQueryable();
 
-            var lgs = await Page<DssLocalGovVw, LocalGovViewDto>(query, pageSize, pageNumber, orderBy, direction, LocalGovViewProjection);
+            var lgs = await Page(query, pageSize, pageNumber, orderBy, direction, LocalGovViewDto.Projection);
 
-            foreach (var lg in lgs.SourceList)
+            var lgIds = lgs.SourceList.Select(x => x.OrganizationId).ToList();
+
+            if (lgIds.Count > 0)
             {
-                lg.Jurisdictions = await _dbSet.AsNoTracking()
-                    .Where(x => x.ManagingOrganizationId == lg.OrganizationId)
-                    .Select(JurisdictionViewProjection)
-                    .ToListAsync();
+                var jurisdictions = (await _dbSet
+                    .Where(x => x.ManagingOrganizationId != null && lgIds.Contains(x.ManagingOrganizationId.Value))
+                    .Select(JurisdictionsViewDto.Projection)
+                    .ToListAsync())
+                    .ToLookup(x => x.ManagingOrganizationId);
+
+                foreach (var lg in lgs.SourceList)
+                {
+                    lg.Jurisdictions = jurisdictions[lg.OrganizationId].ToList();
+                }
             }
 
             return lgs;
@@ -480,22 +411,25 @@ namespace StrDss.Data.Repositories
             var entity = await _dbSet
                 .FirstAsync(x => x.OrganizationId == dto.OrganizationId);
 
-            _mapper.Map(dto, entity);
+            entity.OrganizationNm = dto.OrganizationNm;
+            entity.LocalGovernmentType = dto.LocalGovernmentType;
+            entity.BusinessLicenceFormatTxt = dto.BusinessLicenceFormatTxt;
+            entity.UpdDtm = dto.UpdDtm;
         }
 
         public async Task<LocalGovViewDto?> GetLocalGov(long id)
         {
-            return await _dbContext.DssLocalGovVws.AsNoTracking()
+            return await _dbContext.DssLocalGovVws
                 .Where(x => x.OrganizationId == id)
-                .Select(LocalGovViewProjection)
+                .Select(LocalGovViewDto.Projection)
                 .FirstOrDefaultAsync();
         }
 
         public async Task<JurisdictionsViewDto?> GetJurisdiction(long id)
         {
-            return await _dbSet.AsNoTracking()
+            return await _dbSet
                 .Where(x => x.OrganizationType == OrganizationTypes.LGSub && x.OrganizationId == id)
-                .Select(JurisdictionViewProjection)
+                .Select(JurisdictionsViewDto.Projection)
                 .FirstOrDefaultAsync();
         }
 
@@ -504,7 +438,7 @@ namespace StrDss.Data.Repositories
             var entity = await _dbSet
                 .FirstAsync(x => x.OrganizationId == dto.OrganizationId);
 
-            _mapper.Map(dto, entity);
+            dto.ApplyToSource(entity);
         }
     }
 }

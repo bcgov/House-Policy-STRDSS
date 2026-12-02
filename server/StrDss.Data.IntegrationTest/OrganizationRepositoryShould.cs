@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
+using NetTopologySuite.Geometries;
+using Npgsql;
 using StrDss.Common;
 using StrDss.Data.Entities;
 using StrDss.Data.Repositories;
@@ -34,7 +36,7 @@ public class OrganizationRepositoryShould : DatabaseTestBase
             : query.Where(x => x.OrganizationType != OrganizationTypes.LGSub);
         var entities = await query.Include(x => x.DssOrganizationContactPeople)
             .OrderBy(x => x.OrganizationNm).ToListAsync();
-        var expected = Mapper.Map<List<OrganizationDto>>(entities);
+        var expected = entities.Select(x => new OrganizationDto(x)).ToList();
 
         var interceptor = new QueryCaptureInterceptor();
         await using var context = CreateDbContext(interceptor);
@@ -93,7 +95,7 @@ public class OrganizationRepositoryShould : DatabaseTestBase
         var entity = lookup == "Id"
             ? await query.Include(x => x.DssOrganizationContactPeople).OrderBy(x => x.OrganizationId).FirstAsync()
             : await query.OrderBy(x => x.OrganizationId).FirstAsync();
-        var expected = Mapper.Map<OrganizationDto>(entity);
+        var expected = new OrganizationDto(entity);
         if (lookup == "Id" && hasContacts)
             Assert.NotEmpty(expected.ContactPeople);
 
@@ -139,7 +141,7 @@ public class OrganizationRepositoryShould : DatabaseTestBase
             query = query.Where(x => x.InverseManagingOrganization.Any());
         var entity = await query.OrderBy(x => x.OrganizationId).FirstAsync();
         var expectedCodes = type == OrganizationTypes.Platform
-            ? await DbContext.DssOrganizations.AsNoTracking()
+            ? await DbContext.DssOrganizations
                 .Where(x => x.OrganizationId == entity.OrganizationId || x.ManagingOrganizationId == entity.OrganizationId)
                 .Select(x => x.OrganizationCd).ToListAsync()
             : new List<string> { entity.OrganizationCd };
@@ -167,8 +169,8 @@ public class OrganizationRepositoryShould : DatabaseTestBase
         var entity = await DbContext.DssOrganizations.AsNoTracking()
             .Where(x => x.OrganizationType == OrganizationTypes.LGSub && x.AreaGeometry != null)
             .OrderBy(x => x.OrganizationId).FirstAsync();
-        var expected = Mapper.Map<JurisdictionsViewDto>(entity);
-        Assert.NotNull(Mapper.Map<OrganizationDto>(entity).AreaGeometry);
+        var expected = new JurisdictionsViewDto(entity);
+        Assert.NotNull(new OrganizationDto(entity).AreaGeometry);
         var nonJurisdictionId = await DbContext.DssOrganizations
             .Where(x => x.OrganizationType != OrganizationTypes.LGSub)
             .Select(x => x.OrganizationId).FirstAsync();
@@ -187,9 +189,10 @@ public class OrganizationRepositoryShould : DatabaseTestBase
         Assert.NotEmpty(localGovs.SourceList);
         foreach (var localGov in localGovs.SourceList)
         {
-            var expectedChildren = Mapper.Map<List<JurisdictionsViewDto>>(await DbContext.DssOrganizations.AsNoTracking()
+            var expectedChildren = (await DbContext.DssOrganizations.AsNoTracking()
                 .Where(x => x.ManagingOrganizationId == localGov.OrganizationId)
-                .OrderBy(x => x.OrganizationId).ToListAsync());
+                .OrderBy(x => x.OrganizationId).ToListAsync())
+                .Select(x => new JurisdictionsViewDto(x)).ToList();
             var actualChildren = localGov.Jurisdictions.OrderBy(x => x.OrganizationId).ToList();
             Assert.Equal(expectedChildren.Count, actualChildren.Count);
             for (var i = 0; i < expectedChildren.Count; i++)
@@ -200,9 +203,243 @@ public class OrganizationRepositoryShould : DatabaseTestBase
         Assert.Empty(context.ChangeTracker.Entries());
     }
 
+    [Fact]
+    public async Task LookupLists_ReadReferenceRowsWithRepositoryOrderingAndFilters()
+    {
+        var repository = CreateRepository(DbContext);
+
+        var localGovTypes = await repository.GetLocalGovTypesAsync();
+        var economicRegions = await repository.GetEconomicRegionsAsync();
+        var organizationTypes = await repository.GetOrganizationTypesAsync();
+        var platformTypes = await repository.GetPlatformTypesAsync();
+
+        Assert.Equal(await DbContext.DssLocalGovernmentTypes.OrderBy(x => x.LocalGovernmentTypeSortNo)
+            .Select(LocalGovTypeDto.Projection).ToListAsync(), localGovTypes, DtoComparer<LocalGovTypeDto>());
+        Assert.Equal(await DbContext.DssEconomicRegions.OrderBy(x => x.EconomicRegionSortNo)
+            .Select(EconomicRegionDto.Projection).ToListAsync(), economicRegions, DtoComparer<EconomicRegionDto>());
+        Assert.Equal(await DbContext.DssOrganizationTypes.Where(x => x.OrganizationType != OrganizationTypes.LGSub)
+            .Select(OrganizationTypeDto.Projection).ToListAsync(), organizationTypes, DtoComparer<OrganizationTypeDto>());
+        Assert.Equal(await DbContext.DssPlatformTypes.Select(PlatformTypeDto.Projection).ToListAsync(),
+            platformTypes, DtoComparer<PlatformTypeDto>());
+    }
+
+    [Fact]
+    public async Task PlatformReads_ReturnRootPlatformsAndTheirSubsidiaries()
+    {
+        var repository = CreateRepository(DbContext);
+        var expectedRoots = await DbContext.DssPlatformVws.Where(x => x.ManagingOrganizationId == null)
+            .OrderBy(x => x.OrganizationNm).Select(PlatformViewDto.Projection).ToListAsync();
+
+        var platforms = await repository.GetPlatforms(0, 1, "OrganizationNm", "asc");
+
+        Assert.Equal(expectedRoots.Select(x => x.OrganizationId), platforms.SourceList.Select(x => x.OrganizationId));
+        Assert.Equal(expectedRoots.Count, platforms.PageInfo.TotalCount);
+        foreach (var platform in platforms.SourceList)
+        {
+            var expectedChildren = await DbContext.DssPlatformVws
+                .Where(x => x.ManagingOrganizationId == platform.OrganizationId)
+                .Select(PlatformViewDto.Projection).ToListAsync();
+            Assert.Equal(expectedChildren.Select(x => x.OrganizationId).OrderBy(x => x),
+                platform.Subsidiaries.Select(x => x.OrganizationId).OrderBy(x => x));
+        }
+
+        var rootWithChildren = platforms.SourceList.First(x => x.Subsidiaries.Any());
+        var platformDetail = await repository.GetPlatform(rootWithChildren.OrganizationId);
+        Assert.NotNull(platformDetail);
+        Assert.Equal(rootWithChildren.OrganizationId, platformDetail.OrganizationId);
+        Assert.Equal(rootWithChildren.Subsidiaries.Select(x => x.OrganizationId).OrderBy(x => x),
+            platformDetail.Subsidiaries.Select(x => x.OrganizationId).OrderBy(x => x));
+        Assert.Null(await repository.GetPlatform(long.MaxValue));
+    }
+
+    [Fact]
+    public async Task SpatialMethods_ExecuteDatabaseFunctionAndRawSql()
+    {
+        var jurisdiction = await DbContext.DssOrganizations.AsNoTracking()
+            .Where(x => x.OrganizationType == OrganizationTypes.LGSub && x.AreaGeometry != null && x.ManagingOrganizationId != null)
+            .OrderBy(x => x.OrganizationId).FirstAsync();
+        var point = (Point)jurisdiction.AreaGeometry!.PointOnSurface;
+        point.SRID = 4326;
+        var parent = await DbContext.DssOrganizations.AsNoTracking()
+            .SingleAsync(x => x.OrganizationId == jurisdiction.ManagingOrganizationId);
+        var repository = CreateRepository(DbContext);
+
+        Assert.Equal(jurisdiction.OrganizationId, await repository.GetContainingOrganizationId(point));
+        var requirements = await repository.GetStrRequirements(point.X, point.Y);
+        Assert.NotNull(requirements);
+        Assert.Equal(parent.OrganizationNm, requirements.OrganizationNm);
+        Assert.Equal(jurisdiction.IsPrincipalResidenceRequired, requirements.IsPrincipalResidenceRequired);
+        Assert.Equal(jurisdiction.IsBusinessLicenceRequired, requirements.IsBusinessLicenceRequired);
+        Assert.Equal(jurisdiction.IsStrProhibited, requirements.IsStrProhibited);
+        Assert.Equal(jurisdiction.IsStraaExempt, requirements.IsStraaExempt);
+        Assert.Null(await repository.GetContainingOrganizationId(new Point(0, 0) { SRID = 4326 }));
+        Assert.Null(await repository.GetStrRequirements(0, 0));
+    }
+
+    [Fact]
+    public async Task DoesOrgCdExist_UsesCaseInsensitiveDatabaseLookup()
+    {
+        var orgCd = await DbContext.DssOrganizations.Select(x => x.OrganizationCd).FirstAsync();
+        var repository = CreateRepository(DbContext);
+
+        Assert.True(await repository.DoesOrgCdExist(orgCd.ToLowerInvariant()));
+        Assert.False(await repository.DoesOrgCdExist($"missing_{Guid.NewGuid():N}"));
+    }
+
+    [Fact]
+    public async Task PlatformCreatesAndUpdates_PersistOrganizationsAndContacts()
+    {
+        var code = $"p{Guid.NewGuid():N}"[..25];
+        var createdAt = DateTime.UtcNow;
+        var create = new PlatformCreateDto
+        {
+            OrganizationCd = code,
+            OrganizationNm = "Created platform",
+            PlatformType = (await DbContext.DssPlatformTypes.Select(x => x.PlatformType).FirstAsync()),
+            UpdDtm = createdAt,
+            IsActive = true,
+            PrimaryNoticeOfTakedownContactEmail = "notice@example.test",
+            SecondaryNoticeOfTakedownContactEmail = "notice-secondary@example.test",
+            PrimaryTakedownRequestContactEmail = "request@example.test"
+        };
+        var repository = CreateRepository(DbContext);
+        var entity = await repository.CreatePlatformAsync(create);
+        await DbContext.SaveChangesAsync();
+        DbContext.ChangeTracker.Clear();
+
+        var persisted = await DbContext.DssOrganizations.Include(x => x.DssOrganizationContactPeople)
+            .SingleAsync(x => x.OrganizationId == entity.OrganizationId);
+        Assert.Equal(code.ToUpperInvariant(), persisted.OrganizationCd);
+        Assert.Equal(OrganizationTypes.Platform, persisted.OrganizationType);
+        Assert.Equal(4, persisted.DssOrganizationContactPeople.Count);
+
+        var update = new PlatformUpdateDto
+        {
+            OrganizationId = entity.OrganizationId,
+            OrganizationNm = "Updated platform",
+            PlatformType = create.PlatformType,
+            UpdDtm = createdAt.AddMinutes(1),
+            IsActive = false,
+            PrimaryNoticeOfTakedownContactEmail = "updated-notice@example.test",
+            PrimaryTakedownRequestContactEmail = "updated-request@example.test"
+        };
+        await repository.UpdatePlatformAsync(update);
+        await DbContext.SaveChangesAsync();
+        DbContext.ChangeTracker.Clear();
+
+        persisted = await DbContext.DssOrganizations.Include(x => x.DssOrganizationContactPeople)
+            .SingleAsync(x => x.OrganizationId == entity.OrganizationId);
+        Assert.Equal(update.OrganizationNm, persisted.OrganizationNm);
+        Assert.False(persisted.IsActive);
+        Assert.Equal(3, persisted.DssOrganizationContactPeople.Count);
+        Assert.Contains(persisted.DssOrganizationContactPeople, x => x.EmailAddressDsc == update.PrimaryNoticeOfTakedownContactEmail);
+        Assert.DoesNotContain(persisted.DssOrganizationContactPeople, x => x.IsPrimary == false);
+    }
+
+    [Fact]
+    public async Task PlatformSubs_CreateAndUpdatePersistently()
+    {
+        var parentId = await DbContext.DssOrganizations.Where(x => x.OrganizationType == OrganizationTypes.Platform && x.ManagingOrganizationId == null)
+            .Select(x => x.OrganizationId).FirstAsync();
+        var createdAt = DateTime.UtcNow;
+        var create = new PlatformSubCreateDto
+        {
+            OrganizationCd = $"s{Guid.NewGuid():N}"[..25], OrganizationNm = "Created subsidiary", ManagingOrganizationId = parentId,
+            IsActive = true, UpdDtm = createdAt, PrimaryNoticeOfTakedownContactEmail = "notice@example.test",
+            PrimaryTakedownRequestContactEmail = "request@example.test"
+        };
+        var repository = CreateRepository(DbContext);
+        var entity = await repository.CreatePlatformSubAsync(create);
+        await DbContext.SaveChangesAsync();
+        DbContext.ChangeTracker.Clear();
+
+        var update = new PlatformSubUpdateDto
+        {
+            OrganizationId = entity.OrganizationId, OrganizationNm = "Updated subsidiary", ManagingOrganizationId = parentId,
+            IsActive = false, UpdDtm = createdAt.AddMinutes(1), PrimaryNoticeOfTakedownContactEmail = "updated@example.test",
+            PrimaryTakedownRequestContactEmail = "updated-request@example.test"
+        };
+        await repository.UpdatePlatformSubAsync(update);
+        await DbContext.SaveChangesAsync();
+        DbContext.ChangeTracker.Clear();
+
+        var persisted = await DbContext.DssOrganizations.Include(x => x.DssOrganizationContactPeople)
+            .SingleAsync(x => x.OrganizationId == entity.OrganizationId);
+        Assert.Equal(create.OrganizationCd.ToUpperInvariant(), persisted.OrganizationCd);
+        Assert.Equal(OrganizationTypes.Platform, persisted.OrganizationType);
+        Assert.Equal(update.OrganizationNm, persisted.OrganizationNm);
+        Assert.Equal(parentId, persisted.ManagingOrganizationId);
+        Assert.False(persisted.IsActive);
+        Assert.Equal(3, persisted.DssOrganizationContactPeople.Count);
+    }
+
+    [Fact]
+    public async Task LocalGovernmentAndJurisdictionUpdates_PersistChanges()
+    {
+        var localGov = await DbContext.DssOrganizations.Where(x => x.OrganizationType == OrganizationTypes.LG && x.LocalGovernmentType != null)
+            .OrderBy(x => x.OrganizationId).FirstAsync();
+        var jurisdiction = await DbContext.DssOrganizations.Where(x => x.OrganizationType == OrganizationTypes.LGSub)
+            .OrderBy(x => x.OrganizationId).FirstAsync();
+        var timestamp = DateTime.UtcNow;
+        var localGovUpdate = new LocalGovUpdateDto
+        {
+            OrganizationId = localGov.OrganizationId, OrganizationNm = "Updated local government",
+            LocalGovernmentType = localGov.LocalGovernmentType!, BusinessLicenceFormatTxt = "TEST-{0}", UpdDtm = timestamp
+        };
+        var jurisdictionUpdate = new JurisdictionUpdateDto
+        {
+            OrganizationId = jurisdiction.OrganizationId, ManagingOrganizationId = jurisdiction.ManagingOrganizationId,
+            IsPrincipalResidenceRequired = !(jurisdiction.IsPrincipalResidenceRequired ?? false),
+            IsBusinessLicenceRequired = !(jurisdiction.IsBusinessLicenceRequired ?? false),
+            IsStrProhibited = !(jurisdiction.IsStrProhibited ?? false), IsStraaExempt = !(jurisdiction.IsStraaExempt ?? false),
+            IsActive = !(jurisdiction.IsActive ?? false), EconomicRegionDsc = jurisdiction.EconomicRegionDsc, UpdDtm = timestamp
+        };
+        var repository = CreateRepository(DbContext);
+        await repository.UpdateLocalGovAsync(localGovUpdate);
+        await repository.UpdateJurisdictionAsync(jurisdictionUpdate);
+        await DbContext.SaveChangesAsync();
+        DbContext.ChangeTracker.Clear();
+
+        var persistedLg = await DbContext.DssOrganizations.SingleAsync(x => x.OrganizationId == localGov.OrganizationId);
+        var persistedJurisdiction = await DbContext.DssOrganizations.SingleAsync(x => x.OrganizationId == jurisdiction.OrganizationId);
+        Assert.Equal(localGovUpdate.OrganizationNm, persistedLg.OrganizationNm);
+        Assert.Equal(localGovUpdate.BusinessLicenceFormatTxt, persistedLg.BusinessLicenceFormatTxt);
+        Assert.Equal(jurisdictionUpdate.IsPrincipalResidenceRequired, persistedJurisdiction.IsPrincipalResidenceRequired);
+        Assert.Equal(jurisdictionUpdate.IsBusinessLicenceRequired, persistedJurisdiction.IsBusinessLicenceRequired);
+        Assert.Equal(jurisdictionUpdate.IsStrProhibited, persistedJurisdiction.IsStrProhibited);
+        Assert.Equal(jurisdictionUpdate.IsStraaExempt, persistedJurisdiction.IsStraaExempt);
+        Assert.Equal(jurisdictionUpdate.IsActive, persistedJurisdiction.IsActive);
+
+        var localGovView = await repository.GetLocalGov(localGov.OrganizationId);
+        Assert.NotNull(localGovView);
+        Assert.Equal(localGovUpdate.OrganizationNm, localGovView.OrganizationNm);
+        Assert.Null(await repository.GetLocalGov(long.MaxValue));
+    }
+
     private OrganizationRepository CreateRepository(DssDbContext context) =>
-        new(context, Mapper, CurrentUser, NullLogger<StrDssLogger>.Instance,
-            new ConnectionStringProvider(new ConfigurationBuilder().Build()));
+        new(context, CurrentUser, NullLogger<StrDssLogger>.Instance,
+            new ConnectionStringProvider(CreateDatabaseConfiguration(context)));
+
+    private static IConfiguration CreateDatabaseConfiguration(DssDbContext context)
+    {
+        var connectionString = new NpgsqlConnectionStringBuilder(context.Database.GetDbConnection().ConnectionString);
+        return new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["DB_HOST"] = connectionString.Host, ["DB_NAME"] = connectionString.Database,
+            ["DB_USER"] = connectionString.Username, ["DB_PASS"] = string.IsNullOrEmpty(connectionString.Password) ? "integration_test" : connectionString.Password,
+            ["DB_PORT"] = connectionString.Port.ToString()
+        }).Build();
+    }
+
+    private static IEqualityComparer<T> DtoComparer<T>() => new ScalarDtoComparer<T>();
+
+    private sealed class ScalarDtoComparer<T> : IEqualityComparer<T>
+    {
+        public bool Equals(T? x, T? y) => x != null && y != null && typeof(T).GetProperties()
+            .Where(p => p.PropertyType.IsValueType || p.PropertyType == typeof(string))
+            .All(p => Equals(p.GetValue(x), p.GetValue(y)));
+        public int GetHashCode(T obj) => 0;
+    }
 
     private static void AssertOrganizationEqual(OrganizationDto expected, OrganizationDto actual)
     {

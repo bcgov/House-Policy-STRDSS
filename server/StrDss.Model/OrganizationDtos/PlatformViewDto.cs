@@ -1,32 +1,34 @@
-﻿namespace StrDss.Model.OrganizationDtos
-{
-    public class PlatformViewDto
-    {
-        public PlatformViewDto()
-        {
-            Subsidiaries = new List<PlatformViewDto>();
-        }
+﻿using Facet;
+using StrDss.Data.Entities;
 
+namespace StrDss.Model.OrganizationDtos
+{
+    [Facet(typeof(DssPlatformVw),
+        exclude: [
+            nameof(DssPlatformVw.OrganizationId),
+            nameof(DssPlatformVw.OrganizationType),
+            nameof(DssPlatformVw.OrganizationCd),
+            nameof(DssPlatformVw.OrganizationNm),
+            nameof(DssPlatformVw.UpdDtm),
+            nameof(DssPlatformVw.PlatformTypeNm)
+        ])]
+    public partial class PlatformViewDto
+    {
+        [MapFrom("OrganizationId ?? 0")]
         public long OrganizationId { get; set; }
+
+        [MapFrom("OrganizationType ?? null!")]
         public string OrganizationType { get; set; } = null!;
+
+        [MapFrom("OrganizationCd ?? null!")]
         public string OrganizationCd { get; set; } = null!;
+
+        [MapFrom("OrganizationNm ?? null!")]
         public string OrganizationNm { get; set; } = null!;
+
+        [MapFrom("UpdDtm ?? default")]
         public DateTime UpdDtm { get; set; }
-        public Guid? UpdUserGuid { get; set; }
-        public string? UpdUserDisplayNm { get; set; }
-        public string? UpdUserGivenNm { get; set; }
-        public string? UpdUserFamilyNm { get; set; }
-        public long? ManagingOrganizationId { get; set; }
-        public long? PrimaryNoticeOfTakedownContactId { get; set; }
-        public string? PrimaryNoticeOfTakedownContactEmail { get; set; }
-        public long? PrimaryTakedownRequestContactId { get; set; }
-        public string? PrimaryTakedownRequestContactEmail { get; set; }
-        public long? SecondaryNoticeOfTakedownContactId { get; set; }
-        public string? SecondaryNoticeOfTakedownContactEmail { get; set; }
-        public long? SecondaryTakedownRequestContactId { get; set; }
-        public string? SecondaryTakedownRequestContactEmail { get; set; }
-        public bool? IsActive { get; set; }
-        public string? PlatformType { get; set; }
-        public virtual ICollection<PlatformViewDto> Subsidiaries { get; set; }
+
+        public virtual ICollection<PlatformViewDto> Subsidiaries { get; set; } = new List<PlatformViewDto>();
     }
 }

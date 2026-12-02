@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using StrDss.Common;
@@ -30,8 +29,8 @@ namespace StrDss.Data.Repositories
 
     public class UploadDeliveryRepository : RepositoryBase<DssUploadDelivery>, IUploadDeliveryRepository
     {
-        public UploadDeliveryRepository(DssDbContext dbContext, IMapper mapper, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
-            : base(dbContext, mapper, currentUser, logger)
+        public UploadDeliveryRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
+            : base(dbContext, currentUser, logger)
         {
         }
 
@@ -42,7 +41,7 @@ namespace StrDss.Data.Repositories
 
         public async Task<bool> IsDuplicateRentalReportUploadAsnyc(DateOnly? periodYm, long orgId, string hashValue)
         {
-            return await _dbSet.AsNoTracking()
+            return await _dbSet
                 .AnyAsync(x => x.ReportPeriodYm == periodYm && x.ProvidingOrganizationId == orgId && x.SourceHashDsc == hashValue);
         }
 
@@ -98,7 +97,7 @@ namespace StrDss.Data.Repositories
 
         public async Task<List<UploadLineToProcess>> GetUploadLinesToProcessAsync(long uploadId)
         {
-            return await _dbContext.DssUploadLines.AsNoTracking()
+            return await _dbContext.DssUploadLines
                 .Where(x => x.IncludingUploadDeliveryId == uploadId && x.IsProcessed == false)
                 .Select(x => new UploadLineToProcess { SourceRecordNo = x.SourceRecordNo, OrgCd = x.SourceOrganizationCd })
                 .ToListAsync();
@@ -126,7 +125,7 @@ namespace StrDss.Data.Repositories
 
         public async Task<long[]> GetUploadLineIdsWithErrors(long uploadId, bool fullData)
         {
-            return await _dbContext.DssUploadLines.AsNoTracking()
+            return await _dbContext.DssUploadLines
                 .Where(x => x.IncludingUploadDeliveryId == uploadId && (fullData || x.IsValidationFailure || x.IsSystemFailure))
                 .Select(x => x.UploadLineId)
                 .ToArrayAsync();
@@ -134,7 +133,7 @@ namespace StrDss.Data.Repositories
 
         public async Task<UploadLineError> GetUploadLineWithError(long lineId)
         {
-            return await _dbContext.DssUploadLines.AsNoTracking()
+            return await _dbContext.DssUploadLines
                 .Where(x => x.UploadLineId == lineId)
                 .Select(x => new UploadLineError { LineText = x.SourceLineTxt, ErrorText = x.ErrorTxt, RegistrationTxt = x.RegistrationTxt })
                 .FirstAsync();
@@ -142,7 +141,7 @@ namespace StrDss.Data.Repositories
 
         public async Task<bool> UploadHasErrors(long uploadId)
         {
-            return await _dbContext.DssUploadLines.AsNoTracking()
+            return await _dbContext.DssUploadLines
                 .AnyAsync(x => x.IncludingUploadDeliveryId == uploadId && (x.IsValidationFailure || x.IsSystemFailure));
         }
         public async Task<int> GetTotalNumberOfUploadLines(long uploadId)
@@ -152,7 +151,7 @@ namespace StrDss.Data.Repositories
 
         public async Task<PagedDto<UploadHistoryViewDto>> GetUploadHistory(long? orgId, int pageSize, int pageNumber, string orderBy, string direction, string[] reportTypes)
         {
-            var query = _dbContext.DssRentalUploadHistoryViews.AsNoTracking();
+            var query = _dbContext.DssRentalUploadHistoryViews.AsQueryable();
 
             if (reportTypes.Contains(UploadDeliveryTypes.LicenceData) && _currentUser.OrganizationType != OrganizationTypes.BCGov)
             {
@@ -177,7 +176,7 @@ namespace StrDss.Data.Repositories
                 }
             }
 
-            var history = await Page<DssRentalUploadHistoryView, UploadHistoryViewDto>(query, pageSize, pageNumber, orderBy, direction);
+            var history = await Page(query, pageSize, pageNumber, orderBy, direction, UploadHistoryViewDto.Projection);
 
             return history;
         }

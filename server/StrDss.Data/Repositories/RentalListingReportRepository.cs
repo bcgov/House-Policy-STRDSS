@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using StrDss.Common;
@@ -24,8 +23,8 @@ namespace StrDss.Data.Repositories
     }
     public class RentalListingReportRepository : RepositoryBase<DssRentalListingReport>, IRentalListingReportRepository
     {
-        public RentalListingReportRepository(DssDbContext dbContext, IMapper mapper, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
-            : base(dbContext, mapper, currentUser, logger)
+        public RentalListingReportRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
+            : base(dbContext, currentUser, logger)
         {
         }
 
@@ -87,7 +86,7 @@ namespace StrDss.Data.Repositories
         {
             var startPeriodYm = reportPeriodYm.AddMonths(-11);
 
-            var ytdValues = await _dbContext.DssRentalListings.AsNoTracking()
+            var ytdValues = await _dbContext.DssRentalListings
                 .Where(x => x.OfferingOrganizationId == offeringOrgId
                     && x.PlatformListingNo == listingId
                     && x.IncludingRentalListingReport.ReportPeriodYm >= startPeriodYm

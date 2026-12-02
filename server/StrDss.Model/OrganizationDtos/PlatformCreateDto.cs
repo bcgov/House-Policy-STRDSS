@@ -1,14 +1,22 @@
-﻿namespace StrDss.Model.OrganizationDtos
+﻿using Facet;
+using StrDss.Data.Entities;
+
+namespace StrDss.Model.OrganizationDtos
 {
-    public class PlatformCreateDto : IPlatformCreateDto
+    [Facet(typeof(DssOrganization),
+        Include = [
+            nameof(DssOrganization.OrganizationCd),
+            nameof(DssOrganization.OrganizationNm),
+            nameof(DssOrganization.PlatformType),
+            nameof(DssOrganization.UpdDtm)
+        ],
+        GenerateToSource = true,
+        GenerateProjection = false)]
+    public partial class PlatformCreateDto : IPlatformCreateDto
     {
-        public string OrganizationCd { get; set; } = null!;
-        public string OrganizationNm { get; set; } = null!;
+        [MapFrom(nameof(DssOrganization.IsActive), Reversible = true)]
         public bool? IsActive { get; set; } = true;
 
-        public string? PlatformType { get; set; }
-
-        public DateTime UpdDtm { get; set; }
         public string? PrimaryNoticeOfTakedownContactEmail { get; set; }
         public string? PrimaryTakedownRequestContactEmail { get; set; }
         public string? SecondaryNoticeOfTakedownContactEmail { get; set; }

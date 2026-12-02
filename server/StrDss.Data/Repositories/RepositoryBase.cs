@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using StrDss.Common;
 using StrDss.Data.Entities;
@@ -12,7 +11,7 @@ namespace StrDss.Data.Repositories
     public interface IRepositoryBase<TEntity>
         where TEntity : class
     {
-        Task<PagedDto<TOutput>> Page<TInput, TOutput>(IQueryable<TInput> list, int pageSize, int pageNumber, string orderBy, string direction, string extraSort = "", bool count = true);
+        Task<PagedDto<TOutput>> Page<TInput, TOutput>(IQueryable<TInput> list, int pageSize, int pageNumber, string orderBy, string direction, Expression<Func<TInput, TOutput>> projection, string extraSort = "", bool count = true);
     }
     public class RepositoryBase<TEntity> : IRepositoryBase<TEntity>
         where TEntity : class
@@ -24,28 +23,23 @@ namespace StrDss.Data.Repositories
 
         protected DssDbContext _dbContext { get; private set; }
 
-        protected IMapper _mapper { get; private set; }
-
-        public RepositoryBase(DssDbContext dbContext, IMapper mapper, ICurrentUser currentUser, ILogger<StrDssLogger> logger)
+        public RepositoryBase(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger)
         {
-            _mapper = mapper;
             _dbContext = dbContext;
             _dbSet = _dbContext.Set<TEntity>();
             _currentUser = currentUser;
             _logger = logger;
         }
 
-        public Task<PagedDto<TOutput>> Page<TInput, TOutput>(IQueryable<TInput> list, int pageSize, int pageNumber, string orderBy, string direction = "", string extraSort = "", bool count = true)
+        /// <summary>
+        /// Creates a new, untracked instance holding a copy of the entity's mapped column values. Navigation properties are not copied.
+        /// </summary>
+        protected T CopyEntityValues<T>(T entity) where T : class
         {
-            return Page<TInput, TOutput>(list, pageSize, pageNumber, orderBy, direction, extraSort, count, null);
+            return (T)_dbContext.Entry(entity).CurrentValues.ToObject();
         }
 
-        public Task<PagedDto<TOutput>> Page<TInput, TOutput>(IQueryable<TInput> list, int pageSize, int pageNumber, string orderBy, string direction, Expression<Func<TInput, TOutput>> projection)
-        {
-            return Page(list, pageSize, pageNumber, orderBy, direction, "", true, projection);
-        }
-
-        private async Task<PagedDto<TOutput>> Page<TInput, TOutput>(IQueryable<TInput> list, int pageSize, int pageNumber, string orderBy, string direction, string extraSort, bool count, Expression<Func<TInput, TOutput>>? projection)
+        public async Task<PagedDto<TOutput>> Page<TInput, TOutput>(IQueryable<TInput> list, int pageSize, int pageNumber, string orderBy, string direction, Expression<Func<TInput, TOutput>> projection, string extraSort = "", bool count = true)
         {
             var stopwatch = Stopwatch.StartNew();
             int? totalRecords = null;
@@ -84,27 +78,11 @@ namespace StrDss.Data.Repositories
 
             stopwatch.Restart();
 
-            IEnumerable<TOutput> outputList;
-
-            if (projection != null)
-            {
-                outputList = await pagedList.Select(projection).ToListAsync();
-            }
-            else
-            {
-                var result = await pagedList.ToListAsync();
-
-                if (typeof(TOutput) != typeof(TInput))
-                    outputList = _mapper.Map<IEnumerable<TInput>, IEnumerable<TOutput>>(result);
-                else
-                    outputList = (IEnumerable<TOutput>)result;
-            }
+            var outputList = await pagedList.Select(projection).ToListAsync();
 
             stopwatch.Stop();
 
             _logger.LogDebug($"Get Data  Getting Data. Time: {stopwatch.Elapsed.TotalSeconds} seconds");
-
-            stopwatch.Restart();
 
             var pagedDTO = new PagedDto<TOutput>
             {
@@ -116,13 +94,9 @@ namespace StrDss.Data.Repositories
                     TotalCount = totalRecords,
                     OrderBy = orderBy,
                     Direction = direction,
-                    ItemCount = outputList.Count()
+                    ItemCount = outputList.Count
                 }
             };
-
-            stopwatch.Stop();
-
-            _logger.LogDebug($"Get Data - Mapping Data to DTO. Time: {stopwatch.Elapsed.TotalSeconds} seconds");
 
             return pagedDTO;
         }

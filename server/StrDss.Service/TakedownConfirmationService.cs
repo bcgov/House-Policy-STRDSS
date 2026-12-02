@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using CsvHelper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
@@ -28,8 +27,8 @@ namespace StrDss.Service
         public TakedownConfirmationService(
             IUploadDeliveryRepository uploadRepo, IRentalListingReportRepository listingRepo, IEmailMessageRepository emailRepo, IOrganizationRepository orgRepo,
             IListingActionService listingActionService,
-            ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IMapper mapper, IHttpContextAccessor httpContextAccessor, ILogger<StrDssLogger> logger) 
-            : base(currentUser, validator, unitOfWork, mapper, httpContextAccessor, logger)
+            ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor, ILogger<StrDssLogger> logger) 
+            : base(currentUser, validator, unitOfWork, httpContextAccessor, logger)
         {
             _uploadRepo = uploadRepo;
             _listingRepo = listingRepo;

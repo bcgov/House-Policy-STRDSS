@@ -17,8 +17,8 @@ public abstract class RentalListingQueryTestBase : DatabaseTestBase
     protected RentalListingRepository CreateRepository(DssDbContext context)
     {
         var logger = NullLogger<StrDssLogger>.Instance;
-        return new RentalListingRepository(context, Mapper, CurrentUser, logger,
-            new UserRepository(context, Mapper, CurrentUser, logger));
+        return new RentalListingRepository(context, CurrentUser, logger,
+            new UserRepository(context, CurrentUser, logger));
     }
 
     protected sealed record Filters(string? All = null, string? Address = null, string? Url = null,

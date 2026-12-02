@@ -1,4 +1,3 @@
-using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -29,10 +28,6 @@ namespace StrDss.Data.IntegrationTest
             UserGuid = Guid.NewGuid(),
             UserName = "integration_test"
         };
-
-        protected IMapper Mapper { get; } = new MapperConfiguration(configuration =>
-            configuration.AddMaps(typeof(DssDbContext).Assembly)).CreateMapper();
-
         public async Task InitializeAsync()
         {
             try

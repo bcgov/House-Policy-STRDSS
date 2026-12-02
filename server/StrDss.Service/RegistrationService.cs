@@ -1,5 +1,4 @@
 using CsvHelper;
-using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -11,13 +10,7 @@ using StrDss.Model;
 using StrDss.Model.RentalReportDtos;
 using StrDss.Service.CsvHelpers;
 using StrDss.Service.EmailTemplates;
-using StrDss.Service.HttpClients;
 using System.Diagnostics;
-using System.Text;
-using CsvHelper.Configuration;
-using NetTopologySuite.Geometries;
-using static System.Runtime.InteropServices.JavaScript.JSType;
-using System.Formats.Asn1;
 
 namespace StrDss.Service
 {
@@ -25,7 +18,7 @@ namespace StrDss.Service
     {
         Task ProcessRegistrationDataUploadAsync(DssUploadDelivery upload);
     }
-    public class RegistrationService : ServiceBase, IRegistrationService
+    internal class RegistrationService : ServiceBase, IRegistrationService
     {
         private IUploadDeliveryRepository _uploadRepo;
         private IRentalListingReportRepository _reportRepo;
@@ -68,12 +61,11 @@ namespace StrDss.Service
 
             foreach (var line in linesToProcess)
             {
-                Dictionary<string, List<string>> errors = new();
-                CsvConfiguration csvConfig = CsvHelperUtils.GetConfig(errors, false);
+                var csvOptions = CsvHelperUtils.GetOptions();
 
                 string? csv = header + Environment.NewLine + line.SourceLineTxt;
                 StringReader? textReader = new StringReader(csv);
-                CsvReader? csvReader = new CsvReader(textReader, csvConfig);
+                CsvReader? csvReader = CsvReader.Create(textReader, csvOptions);
 
                 hasError = !await ProcessLine(upload, line, csvReader);
                 processedCount++;
@@ -89,10 +81,10 @@ namespace StrDss.Service
             upload.UploadLinesError = errorCount;
             upload.RegistrationLinesSuccess = processedCount - errorCount;
             upload.RegistrationLinesError = errorCount;
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             if (upload.UploadUserGuid == null) return;
-            var user = await _userRepo.GetUserByGuid((Guid)upload.UploadUserGuid!);
+            var user = await _userRepo.GetUserByGuidAsync((Guid)upload.UploadUserGuid!, CancellationToken.None);
             if (user == null) return;
 
             var adminEmail = _config.GetValue<string>("ADMIN_EMAIL");
@@ -130,11 +122,11 @@ namespace StrDss.Service
                 InvolvedInOrganizationId = upload.ProvidingOrganizationId
             };
 
-            await _emailRepo.AddEmailMessage(emailEntity);
+            await _emailRepo.AddEmailMessageAsync(emailEntity, CancellationToken.None);
 
-            emailEntity.ExternalMessageNo = await template.SendEmail();
-            _unitOfWork.Commit();
-            _unitOfWork.CommitTransaction(transaction);
+            emailEntity.ExternalMessageNo = await template.SendEmailAsync(CancellationToken.None);
+            _unitOfWork.SaveChanges();
+            transaction.Commit();
 
 
             processStopwatch.Stop();
@@ -143,8 +135,6 @@ namespace StrDss.Service
 
         private async Task<bool> ProcessLine(DssUploadDelivery upload, DssUploadLine uploadLine, CsvReader csvReader)
         {
-            csvReader.Read();
-            csvReader.ReadHeader();
             csvReader.Read();
             RegistrationDataRowUntyped row = csvReader.GetRecord<RegistrationDataRowUntyped>(); //it has been parsed once, so no exception expected.
 
@@ -213,7 +203,7 @@ namespace StrDss.Service
             uploadLine.IsRegistrationFailure = isRegistrationFailure;
             uploadLine.RegistrationTxt = registrationTxt;
             uploadLine.IsProcessed = true;
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
         }
     }
 }

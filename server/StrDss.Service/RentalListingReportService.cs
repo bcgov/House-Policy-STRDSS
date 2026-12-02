@@ -14,7 +14,6 @@ using Hangfire;
 using StrDss.Service.CsvHelpers;
 using StrDss.Service.EmailTemplates;
 using StrDss.Service.Hangfire;
-using StrDss.Service.HttpClients;
 using System.Diagnostics;
 using System.Text;
 
@@ -25,39 +24,44 @@ namespace StrDss.Service
         Task ProcessRentalReportUploadAsync(DssUploadDelivery upload);
         Task CleaupAddressAsync();
     }
-    public class RentalListingReportService : ServiceBase, IRentalListingReportService
+    internal class RentalListingReportService : ServiceBase, IRentalListingReportService
     {
-        private IOrganizationRepository _orgRepo;
-        private IUploadDeliveryRepository _uploadRepo;
-        private IRentalListingReportRepository _reportRepo;
-        private IPhysicalAddressRepository _addressRepo;
-        private IGeocoderApi _geocoder;
-        private IUserRepository _userRepo;
-        private IEmailMessageService _emailService;
-        private IEmailMessageRepository _emailRepo;
-        private IBizLicenceRepository _bizLicRepo;
-        private IPermitValidationService _permitValidation;
-        private IConfiguration _config;
-        private IListingActionService _listingActionService;
+        private readonly IOrganizationRepository _orgRepo;
+        private readonly IUploadDeliveryRepository _uploadRepo;
+        private readonly IRentalListingReportRepository _reportRepo;
+        private readonly IPhysicalAddressRepository _addressRepo;
+        private readonly IGeocoderService _geocoder;
+        private readonly IUserRepository _userRepo;
+        private readonly IEmailMessageService _emailService;
+        private readonly IEmailMessageRepository _emailRepo;
+        private readonly IBizLicenceRepository _bizLicRepo;
+        private readonly IPermitValidationService _permitValidation;
+        private readonly IConfiguration _config;
+        private readonly IListingActionService _listingActionService;
 
         public RentalListingReportService(ICurrentUser currentUser, IFieldValidatorService validator, IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor,
             IOrganizationRepository orgRepo, IUploadDeliveryRepository uploadRepo, IRentalListingReportRepository reportRepo, IPhysicalAddressRepository addressRepo,
-            IGeocoderApi geocoder, IUserRepository userRepo, IEmailMessageService emailService, IEmailMessageRepository emailRepo, IBizLicenceRepository bizLicRepo,
+            IGeocoderService geocoder, IUserRepository userRepo, IEmailMessageService emailService, IEmailMessageRepository emailRepo, IBizLicenceRepository bizLicRepo,
             IPermitValidationService permitValidation, IConfiguration config, IListingActionService listingActionService, ILogger<StrDssLogger> logger)
             : base(currentUser, validator, unitOfWork, httpContextAccessor, logger)
         {
-            _orgRepo = orgRepo;
-            _uploadRepo = uploadRepo;
-            _reportRepo = reportRepo;
-            _addressRepo = addressRepo;
-            _geocoder = geocoder;
-            _userRepo = userRepo;
-            _emailService = emailService;
-            _emailRepo = emailRepo;
-            _bizLicRepo = bizLicRepo;
-            _permitValidation = permitValidation;
-            _config = config;
-            _listingActionService = listingActionService;
+            ArgumentNullException.ThrowIfNull(currentUser);
+            ArgumentNullException.ThrowIfNull(validator);
+            ArgumentNullException.ThrowIfNull(unitOfWork);
+            ArgumentNullException.ThrowIfNull(httpContextAccessor);
+            ArgumentNullException.ThrowIfNull(logger);
+            _orgRepo = orgRepo ?? throw new ArgumentNullException(nameof(orgRepo));
+            _uploadRepo = uploadRepo ?? throw new ArgumentNullException(nameof(uploadRepo));
+            _reportRepo = reportRepo ?? throw new ArgumentNullException(nameof(reportRepo));
+            _addressRepo = addressRepo ?? throw new ArgumentNullException(nameof(addressRepo));
+            _geocoder = geocoder ?? throw new ArgumentNullException(nameof(geocoder));
+            _userRepo = userRepo ?? throw new ArgumentNullException(nameof(userRepo));
+            _emailService = emailService ?? throw new ArgumentNullException(nameof(emailService));
+            _emailRepo = emailRepo ?? throw new ArgumentNullException(nameof(emailRepo));
+            _bizLicRepo = bizLicRepo ?? throw new ArgumentNullException(nameof(bizLicRepo));
+            _permitValidation = permitValidation ?? throw new ArgumentNullException(nameof(permitValidation));
+            _config = config ?? throw new ArgumentNullException(nameof(config));
+            _listingActionService = listingActionService ?? throw new ArgumentNullException(nameof(listingActionService));
         }
 
         public async Task ProcessRentalReportUploadAsync(DssUploadDelivery upload)
@@ -83,21 +87,19 @@ namespace StrDss.Service
 
                 await _reportRepo.AddRentalListingReportAsync(report);
 
-                _unitOfWork.Commit();
+                _unitOfWork.SaveChanges();
             }
 
             var linesToProcess = await _uploadRepo.GetUploadLinesToProcessAsync(upload.UploadDeliveryId);
 
-            var errors = new Dictionary<string, List<string>>();
-            var csvConfig = CsvHelperUtils.GetConfig(errors, false);
+            var csvOptions = CsvHelperUtils.GetOptions();
 
             var memoryStream = new MemoryStream(upload.SourceBin!);
             using TextReader textReader = new StreamReader(memoryStream, Encoding.UTF8);
 
-            using var csv = new CsvReader(textReader, csvConfig);
+            using var csv = CsvReader.Create(textReader, csvOptions);
 
-            csv.Read();
-            var headerExists = csv.ReadHeader();
+            var headerExists = csv.Headers.Count > 0;
             bool isSuccessful = false;
             bool isValid = false;
             bool isLastLine = false;
@@ -154,7 +156,7 @@ namespace StrDss.Service
             upload.UploadLinesError = totalErrors;
             upload.RegistrationLinesSuccess = doValidateRegistration ? 0 : totalProcessed - totalRegErrors;
             upload.RegistrationLinesError = totalRegErrors;
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             // A batch of 500 lines leaves the upload Pending and must not rebuild the listing summary.
             // Licence, registration, and takedown uploads do not call this method.
@@ -224,7 +226,7 @@ namespace StrDss.Service
             {
                 SaveUploadLine(uploadLine, errors, true, "", !isRegistrationValid, registrationTxt);
                 if (isLastLine)  await _reportRepo.UpdateInactiveListings(upload.ProvidingOrganizationId);
-                _unitOfWork.Commit();
+                _unitOfWork.SaveChanges();
                 return (false, isRegistrationValid);
             }
 
@@ -238,7 +240,7 @@ namespace StrDss.Service
 
             SaveUploadLine(uploadLine, errors, false, systemError, !isRegistrationValid, registrationTxt);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             if (systemError.IsNotEmpty())
             {
@@ -259,7 +261,7 @@ namespace StrDss.Service
                 {
                     RentalListingId = masterListing.RentalListingId,
                     ListingActionType = ListingActionTypes.LgTransfer
-                });
+                }, CancellationToken.None);
             }
 
             if (needUpdate)
@@ -267,11 +269,11 @@ namespace StrDss.Service
                 AddContacts(masterListing, row);
             }
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             await _reportRepo.UpdateListingStatus(upload.ProvidingOrganizationId, masterListing.RentalListingId);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             if (isLastLine)
             {
@@ -355,7 +357,7 @@ namespace StrDss.Service
 
                 if (error.IsEmpty() && newAddress.LocationGeometry is not null && newAddress.LocationGeometry is Point point)
                 {
-                    newAddress.ContainingOrganizationId = await _orgRepo.GetContainingOrganizationId(point);
+                    newAddress.ContainingOrganizationId = await _orgRepo.GetContainingOrganizationIdAsync(point);
                 }
 
                 await _addressRepo.AddPhysicalAddressAsync(newAddress);
@@ -413,7 +415,7 @@ namespace StrDss.Service
 
                 if (error.IsEmpty() && newAddress.LocationGeometry is not null && newAddress.LocationGeometry is Point point)
                 {
-                    newAddress.ContainingOrganizationId = await _orgRepo.GetContainingOrganizationId(point);
+                    newAddress.ContainingOrganizationId = await _orgRepo.GetContainingOrganizationIdAsync(point);
                 }
 
                 newAddress.IsSystemProcessing = true;
@@ -462,7 +464,7 @@ namespace StrDss.Service
             masterListing.EffectiveHostNm = CommonUtils.SanitizeAndUppercaseString(row.PropertyHostNm);
 
             var managingOrgId = physicalAddress.ContainingOrganizationId.HasValue ?
-                await _orgRepo.GetManagingOrgId(physicalAddress.ContainingOrganizationId.Value) : null;
+                await _orgRepo.GetManagingOrgIdAsync(physicalAddress.ContainingOrganizationId.Value, CancellationToken.None) : null;
 
             var needBusinessLicenceLink = await NeedBusinessLicenceLink(masterListing, managingOrgId);
 
@@ -472,9 +474,9 @@ namespace StrDss.Service
                 {
                     var sanitizedBizLicNo = CommonUtils.SanitizeAndUppercaseString(masterListing.BusinessLicenceNo);
 
-                    var (businessLicenceId, businessLicenceNo) = await _bizLicRepo.GetMatchingBusinessLicenceIdAndNo(
+                    var (businessLicenceId, businessLicenceNo) = await _bizLicRepo.GetMatchingBusinessLicenceIdAndNoAsync(
                         managingOrgId.Value,
-                        sanitizedBizLicNo
+                        sanitizedBizLicNo, CancellationToken.None
                     );
 
                     masterListing.GoverningBusinessLicenceId = businessLicenceId;
@@ -572,7 +574,7 @@ namespace StrDss.Service
 
                 if (error.IsEmpty() && address.LocationGeometry is not null && address.LocationGeometry is Point point)
                 {
-                    address.ContainingOrganizationId = await _orgRepo.GetContainingOrganizationId(point);
+                    address.ContainingOrganizationId = await _orgRepo.GetContainingOrganizationIdAsync(point);
                     address.IsSystemProcessing = true;
                 }
                 else
@@ -595,7 +597,7 @@ namespace StrDss.Service
 
                 _logger.LogInformation($"Address Cleanup (geocoder): {stopwatchForGeocoder.Elapsed.TotalMilliseconds} milliseconds - {processedCount}/{totalCount}");
 
-                _unitOfWork.Commit();
+                _unitOfWork.SaveChanges();
             }
 
             stopwatch.Stop();
@@ -650,7 +652,7 @@ namespace StrDss.Service
         private async Task SendEmails(DssUploadDelivery upload, bool doValidateRegistration, int errorCount)
         {
             if (upload.UploadUserGuid == null) return;
-            var user = await _userRepo.GetUserByGuid((Guid)upload.UploadUserGuid!);
+            var user = await _userRepo.GetUserByGuidAsync((Guid)upload.UploadUserGuid!, CancellationToken.None);
             if (user == null) return;
             var history = await _uploadRepo.GetRentalListingUpload(upload.UploadDeliveryId);
             if (history == null) return;
@@ -690,8 +692,8 @@ namespace StrDss.Service
                     InvolvedInOrganizationId = upload.ProvidingOrganizationId
                 };
 
-                await _emailRepo.AddEmailMessage(emailEntity);
-                emailEntity.ExternalMessageNo = await template.SendEmail();
+                await _emailRepo.AddEmailMessageAsync(emailEntity, CancellationToken.None);
+                emailEntity.ExternalMessageNo = await template.SendEmailAsync(CancellationToken.None);
             }
 
             if (errorCount > 0)
@@ -726,12 +728,12 @@ namespace StrDss.Service
                     InvolvedInOrganizationId = upload.ProvidingOrganizationId
                 };
 
-                await _emailRepo.AddEmailMessage(emailEntity);
-                emailEntity.ExternalMessageNo = await template.SendEmail();
+                await _emailRepo.AddEmailMessageAsync(emailEntity, CancellationToken.None);
+                emailEntity.ExternalMessageNo = await template.SendEmailAsync(CancellationToken.None);
             }
 
-            _unitOfWork.Commit();
-            _unitOfWork.CommitTransaction(transaction);
+            _unitOfWork.SaveChanges();
+            transaction.Commit();
         }
     }
 }

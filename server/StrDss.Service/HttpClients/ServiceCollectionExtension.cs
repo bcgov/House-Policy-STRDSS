@@ -1,7 +1,10 @@
 using System.Net.Http.Headers;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Refit;
 
 namespace StrDss.Service.HttpClients
 {
@@ -10,8 +13,6 @@ namespace StrDss.Service.HttpClients
         public static void AddHttpClients(this IServiceCollection services, IConfiguration config)
         {
             services.AddHttpClient();
-
-            services.AddScoped<IApi, Api>();
 
             services.AddHttpClient<IChesTokenApi, ChesTokenApi>(client =>
             {
@@ -28,9 +29,10 @@ namespace StrDss.Service.HttpClients
                 client.DefaultRequestHeaders.Add("Authorization", $"Basic {base64Credentials}");
             });
 
-            services.AddHttpClient<IGeocoderApi, GeocoderApi>(client =>
+            services.AddRefitGeneratedClient<IGeocoderApi>().ConfigureHttpClient(client =>
             {
-                var baseAddress = config.GetValue<string>("GEOCODER_URL") ?? "";
+                // Refit paths start with "/", so drop any trailing slash to avoid a double slash in the request path.
+                var baseAddress = (config.GetValue<string>("GEOCODER_URL") ?? "").TrimEnd('/');
                 var apiKey = config.GetValue<string>("GEOCODER_API_KEY") ?? "";
 
                 client.BaseAddress = new Uri(baseAddress);
@@ -40,7 +42,13 @@ namespace StrDss.Service.HttpClients
                 client.DefaultRequestHeaders.Add("apiKey", $"{apiKey}");
             });
 
-            services.AddHttpClient<IRegistrationApiClient, RegistrationApiClient>(client =>
+            services.AddRefitGeneratedClient<IRegistrationApiClient>(new RefitSettings
+            {
+                ContentSerializer = new SystemTextJsonContentSerializer(new JsonSerializerOptions(JsonSerializerDefaults.Web)
+                {
+                    TypeInfoResolver = new DefaultJsonTypeInfoResolver()
+                })
+            }).ConfigureHttpClient(client =>
             {
                 var baseAddress = config.GetValue<string>("REGISTRATION_API_URL") ?? "";
                 var apiKey = config.GetValue<string>("REGISTRATION_API_KEY") ?? "";

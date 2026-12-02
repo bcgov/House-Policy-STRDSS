@@ -1,6 +1,9 @@
-﻿namespace StrDss.Model
+using CsvHelper;
+
+namespace StrDss.Model
 {
-    public class TakedownRequestCsvRecord
+    [CsvRecord]
+    public partial class TakedownRequestCsvRecord
     {
         public string Url { get; set; } = "";
         public string ListingId { get; set; } = "";

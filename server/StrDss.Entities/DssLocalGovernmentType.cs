@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace StrDss.Data.Entities;
+﻿namespace StrDss.Data.Entities;
 
 /// <summary>
 /// A sub-type of local government organization used for sorting and grouping of members

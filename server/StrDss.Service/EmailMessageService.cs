@@ -13,10 +13,10 @@ namespace StrDss.Service
 {
     public interface IEmailMessageService
     {
-        Task<string> SendEmailAsync(EmailContent emailContent);
+        Task<string> SendEmailAsync(EmailContent emailContent, CancellationToken cancellationToken);
     }
 
-    public class EmailMessageService : ServiceBase, IEmailMessageService
+    internal class EmailMessageService : ServiceBase, IEmailMessageService
     {
         private readonly HttpClient _httpClient;
         private readonly IEmailMessageRepository _emailRepo;
@@ -34,7 +34,7 @@ namespace StrDss.Service
             _logger = logger;
         }
 
-        public async Task<string> SendEmailAsync(EmailContent emailContent)
+        public async Task<string> SendEmailAsync(EmailContent emailContent, CancellationToken cancellationToken)
         {
             var env = _config.GetValue<string>("ENV_NAME") ?? "dev";
 
@@ -47,7 +47,7 @@ namespace StrDss.Service
 
             try
             {
-                var token = await _chesTokenApi.GetTokenAsync();
+                var token = await _chesTokenApi.GetTokenAsync(cancellationToken);
                 var chesUrl = _config.GetValue<string>("CHES_URL") ?? "";
 
                 if (_httpClient.DefaultRequestHeaders.Contains("Authorization"))
@@ -64,11 +64,11 @@ namespace StrDss.Service
 
                 var httpContent = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
-                var response = await _httpClient.PostAsync($"{chesUrl}/api/v1/email", httpContent);
+                var response = await _httpClient.PostAsync($"{chesUrl}/api/v1/email", httpContent, cancellationToken);
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation($"Sent '{emailContent.Subject}' for {emailContent.Info} successfully");
-                    var jsonResponse = await response.Content.ReadAsStringAsync();
+                    var jsonResponse = await response.Content.ReadAsStringAsync(cancellationToken);
                     return ParseMsgIdFromJson(jsonResponse);
                 }
                 else
@@ -77,6 +77,10 @@ namespace StrDss.Service
                     _logger.LogError(error);
                     throw new Exception(error);
                 }
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
             }
             catch (Exception ex)
             {

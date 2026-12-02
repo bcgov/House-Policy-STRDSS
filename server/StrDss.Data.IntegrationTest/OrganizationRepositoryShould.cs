@@ -42,7 +42,7 @@ public class OrganizationRepositoryShould : DatabaseTestBase
         await using var context = CreateDbContext(interceptor);
         var repository = CreateRepository(context);
 
-        var actual = await repository.GetOrganizationsAsync(type);
+        var actual = await repository.GetOrganizationsAsync(type, CancellationToken.None);
 
         Assert.Equal(expected.Select(x => x.OrganizationId), actual.Select(x => x.OrganizationId));
         for (var i = 0; i < expected.Count; i++)
@@ -59,7 +59,7 @@ public class OrganizationRepositoryShould : DatabaseTestBase
     [InlineData("missing_type")]
     public async Task GetOrganizations_CustomProjection_SelectsOnlyDropdownFields(string? type)
     {
-        var organizations = await CreateRepository(DbContext).GetOrganizationsAsync(type);
+        var organizations = await CreateRepository(DbContext).GetOrganizationsAsync(type, CancellationToken.None);
 
         var interceptor = new QueryCaptureInterceptor();
         await using var context = CreateDbContext(interceptor);
@@ -70,7 +70,7 @@ public class OrganizationRepositoryShould : DatabaseTestBase
             Id = x.OrganizationId,
             Description = x.OrganizationNm,
             LocalGovernmentType = x.LocalGovernmentType
-        });
+        }, CancellationToken.None);
 
         Assert.Equal(organizations.OrderBy(x => x.OrganizationId)
                 .Select(x => (x.OrganizationId, x.OrganizationNm, x.LocalGovernmentType)),
@@ -104,7 +104,7 @@ public class OrganizationRepositoryShould : DatabaseTestBase
         var repository = CreateRepository(context);
 
         var actual = lookup == "Id"
-            ? await repository.GetOrganizationByIdAsync(entity.OrganizationId)
+            ? await repository.GetOrganizationByIdAsync(entity.OrganizationId, CancellationToken.None)
             : await repository.GetOrganizationByOrgCdAsync(entity.OrganizationCd.ToLowerInvariant());
 
         Assert.NotNull(actual);
@@ -122,7 +122,7 @@ public class OrganizationRepositoryShould : DatabaseTestBase
         await using var context = CreateDbContext(interceptor);
         var repository = CreateRepository(context);
 
-        Assert.Null(await repository.GetOrganizationByIdAsync(long.MaxValue));
+        Assert.Null(await repository.GetOrganizationByIdAsync(long.MaxValue, CancellationToken.None));
         Assert.Null(await repository.GetOrganizationByOrgCdAsync($"missing_{Guid.NewGuid():N}"));
 
         Assert.Equal(2, interceptor.Commands.Count);
@@ -153,10 +153,10 @@ public class OrganizationRepositoryShould : DatabaseTestBase
         var repository = CreateRepository(context);
 
         Assert.Equal(expectedCodes.OrderBy(x => x),
-            (await repository.GetManagingOrgCdsAsync(entity.OrganizationId)).OrderBy(x => x));
-        Assert.Equal(entity.ManagingOrganizationId, await repository.GetManagingOrgId(entity.OrganizationId));
-        Assert.Null(await repository.GetManagingOrgId(long.MaxValue));
-        Assert.Empty(await repository.GetManagingOrgCdsAsync(long.MaxValue));
+            (await repository.GetManagingOrgCdsAsync(entity.OrganizationId, CancellationToken.None)).OrderBy(x => x));
+        Assert.Equal(entity.ManagingOrganizationId, await repository.GetManagingOrgIdAsync(entity.OrganizationId, CancellationToken.None));
+        Assert.Null(await repository.GetManagingOrgIdAsync(long.MaxValue, CancellationToken.None));
+        Assert.Empty(await repository.GetManagingOrgCdsAsync(long.MaxValue, CancellationToken.None));
 
         AssertProjectedQueries(interceptor);
         Assert.All(interceptor.Commands, sql => Assert.DoesNotContain("organization_nm", sql.ToLowerInvariant()));
@@ -179,13 +179,13 @@ public class OrganizationRepositoryShould : DatabaseTestBase
         await using var context = CreateDbContext(interceptor);
         var repository = CreateRepository(context);
 
-        var actual = await repository.GetJurisdiction(entity.OrganizationId);
+        var actual = await repository.GetJurisdictionAsync(entity.OrganizationId, CancellationToken.None);
         Assert.NotNull(actual);
         AssertScalarPropertiesEqual(expected, actual);
-        Assert.Null(await repository.GetJurisdiction(nonJurisdictionId));
-        Assert.Null(await repository.GetJurisdiction(long.MaxValue));
+        Assert.Null(await repository.GetJurisdictionAsync(nonJurisdictionId, CancellationToken.None));
+        Assert.Null(await repository.GetJurisdictionAsync(long.MaxValue, CancellationToken.None));
 
-        var localGovs = await repository.GetLocalGovs(0, 1, "OrganizationNm", "asc");
+        var localGovs = await repository.GetLocalGovsAsync(0, 1, "OrganizationNm", "asc", CancellationToken.None);
         Assert.NotEmpty(localGovs.SourceList);
         foreach (var localGov in localGovs.SourceList)
         {
@@ -208,10 +208,10 @@ public class OrganizationRepositoryShould : DatabaseTestBase
     {
         var repository = CreateRepository(DbContext);
 
-        var localGovTypes = await repository.GetLocalGovTypesAsync();
-        var economicRegions = await repository.GetEconomicRegionsAsync();
-        var organizationTypes = await repository.GetOrganizationTypesAsync();
-        var platformTypes = await repository.GetPlatformTypesAsync();
+        var localGovTypes = await repository.GetLocalGovTypesAsync(CancellationToken.None);
+        var economicRegions = await repository.GetEconomicRegionsAsync(CancellationToken.None);
+        var organizationTypes = await repository.GetOrganizationTypesAsync(CancellationToken.None);
+        var platformTypes = await repository.GetPlatformTypesAsync(CancellationToken.None);
 
         Assert.Equal(await DbContext.DssLocalGovernmentTypes.OrderBy(x => x.LocalGovernmentTypeSortNo)
             .Select(LocalGovTypeDto.Projection).ToListAsync(), localGovTypes, DtoComparer<LocalGovTypeDto>());
@@ -230,7 +230,7 @@ public class OrganizationRepositoryShould : DatabaseTestBase
         var expectedRoots = await DbContext.DssPlatformVws.Where(x => x.ManagingOrganizationId == null)
             .OrderBy(x => x.OrganizationNm).Select(PlatformViewDto.Projection).ToListAsync();
 
-        var platforms = await repository.GetPlatforms(0, 1, "OrganizationNm", "asc");
+        var platforms = await repository.GetPlatformsAsync(0, 1, "OrganizationNm", "asc", CancellationToken.None);
 
         Assert.Equal(expectedRoots.Select(x => x.OrganizationId), platforms.SourceList.Select(x => x.OrganizationId));
         Assert.Equal(expectedRoots.Count, platforms.PageInfo.TotalCount);
@@ -244,12 +244,12 @@ public class OrganizationRepositoryShould : DatabaseTestBase
         }
 
         var rootWithChildren = platforms.SourceList.First(x => x.Subsidiaries.Any());
-        var platformDetail = await repository.GetPlatform(rootWithChildren.OrganizationId);
+        var platformDetail = await repository.GetPlatformAsync(rootWithChildren.OrganizationId, CancellationToken.None);
         Assert.NotNull(platformDetail);
         Assert.Equal(rootWithChildren.OrganizationId, platformDetail.OrganizationId);
         Assert.Equal(rootWithChildren.Subsidiaries.Select(x => x.OrganizationId).OrderBy(x => x),
             platformDetail.Subsidiaries.Select(x => x.OrganizationId).OrderBy(x => x));
-        Assert.Null(await repository.GetPlatform(long.MaxValue));
+        Assert.Null(await repository.GetPlatformAsync(long.MaxValue, CancellationToken.None));
     }
 
     [Fact]
@@ -264,16 +264,16 @@ public class OrganizationRepositoryShould : DatabaseTestBase
             .SingleAsync(x => x.OrganizationId == jurisdiction.ManagingOrganizationId);
         var repository = CreateRepository(DbContext);
 
-        Assert.Equal(jurisdiction.OrganizationId, await repository.GetContainingOrganizationId(point));
-        var requirements = await repository.GetStrRequirements(point.X, point.Y);
+        Assert.Equal(jurisdiction.OrganizationId, await repository.GetContainingOrganizationIdAsync(point));
+        var requirements = await repository.GetStrRequirementsAsync(point.X, point.Y, CancellationToken.None);
         Assert.NotNull(requirements);
         Assert.Equal(parent.OrganizationNm, requirements.OrganizationNm);
         Assert.Equal(jurisdiction.IsPrincipalResidenceRequired, requirements.IsPrincipalResidenceRequired);
         Assert.Equal(jurisdiction.IsBusinessLicenceRequired, requirements.IsBusinessLicenceRequired);
         Assert.Equal(jurisdiction.IsStrProhibited, requirements.IsStrProhibited);
         Assert.Equal(jurisdiction.IsStraaExempt, requirements.IsStraaExempt);
-        Assert.Null(await repository.GetContainingOrganizationId(new Point(0, 0) { SRID = 4326 }));
-        Assert.Null(await repository.GetStrRequirements(0, 0));
+        Assert.Null(await repository.GetContainingOrganizationIdAsync(new Point(0, 0) { SRID = 4326 }));
+        Assert.Null(await repository.GetStrRequirementsAsync(0, 0, CancellationToken.None));
     }
 
     [Fact]
@@ -282,8 +282,8 @@ public class OrganizationRepositoryShould : DatabaseTestBase
         var orgCd = await DbContext.DssOrganizations.Select(x => x.OrganizationCd).FirstAsync();
         var repository = CreateRepository(DbContext);
 
-        Assert.True(await repository.DoesOrgCdExist(orgCd.ToLowerInvariant()));
-        Assert.False(await repository.DoesOrgCdExist($"missing_{Guid.NewGuid():N}"));
+        Assert.True(await repository.DoesOrgCdExistAsync(orgCd.ToLowerInvariant(), CancellationToken.None));
+        Assert.False(await repository.DoesOrgCdExistAsync($"missing_{Guid.NewGuid():N}", CancellationToken.None));
     }
 
     [Fact]
@@ -303,7 +303,7 @@ public class OrganizationRepositoryShould : DatabaseTestBase
             PrimaryTakedownRequestContactEmail = "request@example.test"
         };
         var repository = CreateRepository(DbContext);
-        var entity = await repository.CreatePlatformAsync(create);
+        var entity = await repository.CreatePlatformAsync(create, CancellationToken.None);
         await DbContext.SaveChangesAsync();
         DbContext.ChangeTracker.Clear();
 
@@ -323,7 +323,7 @@ public class OrganizationRepositoryShould : DatabaseTestBase
             PrimaryNoticeOfTakedownContactEmail = "updated-notice@example.test",
             PrimaryTakedownRequestContactEmail = "updated-request@example.test"
         };
-        await repository.UpdatePlatformAsync(update);
+        await repository.UpdatePlatformAsync(update, CancellationToken.None);
         await DbContext.SaveChangesAsync();
         DbContext.ChangeTracker.Clear();
 
@@ -349,7 +349,7 @@ public class OrganizationRepositoryShould : DatabaseTestBase
             PrimaryTakedownRequestContactEmail = "request@example.test"
         };
         var repository = CreateRepository(DbContext);
-        var entity = await repository.CreatePlatformSubAsync(create);
+        var entity = await repository.CreatePlatformSubAsync(create, CancellationToken.None);
         await DbContext.SaveChangesAsync();
         DbContext.ChangeTracker.Clear();
 
@@ -359,7 +359,7 @@ public class OrganizationRepositoryShould : DatabaseTestBase
             IsActive = false, UpdDtm = createdAt.AddMinutes(1), PrimaryNoticeOfTakedownContactEmail = "updated@example.test",
             PrimaryTakedownRequestContactEmail = "updated-request@example.test"
         };
-        await repository.UpdatePlatformSubAsync(update);
+        await repository.UpdatePlatformSubAsync(update, CancellationToken.None);
         await DbContext.SaveChangesAsync();
         DbContext.ChangeTracker.Clear();
 
@@ -395,8 +395,8 @@ public class OrganizationRepositoryShould : DatabaseTestBase
             IsActive = !(jurisdiction.IsActive ?? false), EconomicRegionDsc = jurisdiction.EconomicRegionDsc, UpdDtm = timestamp
         };
         var repository = CreateRepository(DbContext);
-        await repository.UpdateLocalGovAsync(localGovUpdate);
-        await repository.UpdateJurisdictionAsync(jurisdictionUpdate);
+        await repository.UpdateLocalGovAsync(localGovUpdate, CancellationToken.None);
+        await repository.UpdateJurisdictionAsync(jurisdictionUpdate, CancellationToken.None);
         await DbContext.SaveChangesAsync();
         DbContext.ChangeTracker.Clear();
 
@@ -410,10 +410,10 @@ public class OrganizationRepositoryShould : DatabaseTestBase
         Assert.Equal(jurisdictionUpdate.IsStraaExempt, persistedJurisdiction.IsStraaExempt);
         Assert.Equal(jurisdictionUpdate.IsActive, persistedJurisdiction.IsActive);
 
-        var localGovView = await repository.GetLocalGov(localGov.OrganizationId);
+        var localGovView = await repository.GetLocalGovAsync(localGov.OrganizationId, CancellationToken.None);
         Assert.NotNull(localGovView);
         Assert.Equal(localGovUpdate.OrganizationNm, localGovView.OrganizationNm);
-        Assert.Null(await repository.GetLocalGov(long.MaxValue));
+        Assert.Null(await repository.GetLocalGovAsync(long.MaxValue, CancellationToken.None));
     }
 
     private OrganizationRepository CreateRepository(DssDbContext context) =>

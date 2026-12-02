@@ -11,7 +11,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public void Validate_ValidDto_ReturnsNoErrors(
             RentalListingRowUntyped dto,
-            FieldValidatorService sut)
+            [Sut] IFieldValidatorService sut)
         {
             // Arrange
             var errors = new Dictionary<string, List<string>>();
@@ -27,7 +27,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public void Validate_RptPeriod_InvalidFormat_ReturnsError(
             RentalListingRowUntyped dto,
-            FieldValidatorService sut)
+            [Sut] IFieldValidatorService sut)
         {
             // Arrange
             dto.RptPeriod = "2024/05"; 
@@ -46,7 +46,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public void Validate_RptPeriod_Empty_ReturnsError(
             RentalListingRowUntyped dto,
-            FieldValidatorService sut)
+            [Sut] IFieldValidatorService sut)
         {
             // Arrange
             dto.RptPeriod = ""; 
@@ -65,7 +65,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public void Validate_OrgCd_ExceedsMaxLength_ReturnsError(
             RentalListingRowUntyped dto,
-            FieldValidatorService sut)
+            [Sut] IFieldValidatorService sut)
         {
             // Arrange
             dto.OrgCd = new string('A', 26); // Exceeds max length
@@ -84,7 +84,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public void Validate_ListingUrl_Null_ReturnsNoErrors(
             RentalListingRowUntyped dto,
-            FieldValidatorService sut)
+            [Sut] IFieldValidatorService sut)
         {
             // Arrange
             dto.ListingUrl = null; // Null value
@@ -102,7 +102,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public void Validate_IsEntireUnit_InvalidValue_ReturnsError(
             RentalListingRowUntyped dto,
-            FieldValidatorService sut)
+            [Sut] IFieldValidatorService sut)
         {
             // Arrange
             dto.IsEntireUnit = "X"; // Invalid value
@@ -121,7 +121,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public void Validate_BedroomsQty_InvalidValue_ReturnsError(
             RentalListingRowUntyped dto,
-            FieldValidatorService sut)
+            [Sut] IFieldValidatorService sut)
         {
             // Arrange
             dto.BedroomsQty = "256x"; // invalid value
@@ -140,7 +140,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public void Validate_NightsBookedQty_InvalidValue_ReturnsError(
             RentalListingRowUntyped dto,
-            FieldValidatorService sut)
+            [Sut] IFieldValidatorService sut)
         {
             // Arrange
             dto.NightsBookedQty = "256x"; // invalid value
@@ -159,7 +159,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public void Validate_ReservationsQty_InvalidValue_ReturnsError(
             RentalListingRowUntyped dto,
-            FieldValidatorService sut)
+            [Sut] IFieldValidatorService sut)
         {
             // Arrange
             dto.ReservationsQty = "256x"; // Exceeds max value
@@ -178,7 +178,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public void Validate_SupplierHost2Nm_Null_ReturnsNoErrors(
             RentalListingRowUntyped dto,
-            FieldValidatorService sut)
+            [Sut] IFieldValidatorService sut)
         {
             // Arrange
             dto.SupplierHost2Nm = null; // Null value
@@ -196,7 +196,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public void Validate_ListingId_ExceedsMaxLength_ReturnsError(
             RentalListingRowUntyped dto,
-            FieldValidatorService sut)
+            [Sut] IFieldValidatorService sut)
         {
             // Arrange
             dto.ListingId = new string('A', 51);
@@ -215,7 +215,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public void Validate_RentalUnit_ExceedsMaxLength_ReturnsError(
             RentalListingRowUntyped dto,
-            FieldValidatorService sut)
+            [Sut] IFieldValidatorService sut)
         {
             // Arrange
             dto.RentalUnit = new string('A', 101);
@@ -234,7 +234,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public void Validate_SupplierHost2Id_ExceedsMaxLength_ReturnsError(
             RentalListingRowUntyped dto,
-            FieldValidatorService sut)
+            [Sut] IFieldValidatorService sut)
         {
             // Arrange
             dto.SupplierHost2Id = new string('A', 26); // Exceeds max length

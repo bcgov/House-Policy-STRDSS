@@ -23,7 +23,7 @@ namespace StrDss.Api.Controllers
 
         [ApiAuthorize(Permissions.ListingFileUpload)]
         [HttpPost]
-        public async Task<ActionResult> CreateRentalLisingReport([FromForm] PlatformDataUploadDto dto)
+        public async Task<ActionResult> CreateRentalLisingReportAsync([FromForm] PlatformDataUploadDto dto, CancellationToken cancellationToken)
         {
             Dictionary<string, List<string>> errors = new Dictionary<string, List<string>>();
 
@@ -50,7 +50,7 @@ namespace StrDss.Api.Controllers
 
             using var stream = dto.File.OpenReadStream();
 
-            errors = await _uploadService.UploadData(UploadDeliveryTypes.ListingData, dto.ReportPeriod, dto.OrganizationId, stream);
+            errors = await _uploadService.UploadDataAsync(UploadDeliveryTypes.ListingData, dto.ReportPeriod, dto.OrganizationId, stream, cancellationToken);
 
             if (errors.Count > 0)
             {
@@ -62,19 +62,19 @@ namespace StrDss.Api.Controllers
 
         [ApiAuthorize(Permissions.UploadHistoryRead)]
         [HttpGet("rentallistinghistory")]
-        public async Task<ActionResult> GetRentalListingHistory(long? platformId, int pageSize, int pageNumber, string orderBy = "UpdDtm", string direction = "desc")
+        public async Task<ActionResult> GetRentalListingHistoryAsync(long? platformId, int pageSize, int pageNumber, string orderBy = "UpdDtm", string direction = "desc", CancellationToken cancellationToken = default)
         {
-            var history = await _uploadService.GetUploadHistory(platformId, pageSize, pageNumber, orderBy, direction, 
-                new string[] { UploadDeliveryTypes.ListingData, UploadDeliveryTypes.TakedownData });
+            var history = await _uploadService.GetUploadHistoryAsync(platformId, pageSize, pageNumber, orderBy, direction, 
+                new string[] { UploadDeliveryTypes.ListingData, UploadDeliveryTypes.TakedownData }, cancellationToken);
 
             return Ok(history);
         }
 
         [ApiAuthorize(Permissions.LicenceFileUpload, Permissions.ListingFileUpload)]
         [HttpGet("uploads/{uploadId}/errorfile")]
-        public async Task<ActionResult> GetRentalListingErrorFile(long uploadId)
+        public async Task<ActionResult> GetRentalListingErrorFileAsync(long uploadId, CancellationToken cancellationToken)
         {
-            var (bytes, hasPermission) = await _uploadService.GetErrorFile(uploadId);
+            var (bytes, hasPermission) = await _uploadService.GetErrorFileAsync(uploadId, cancellationToken);
 
             if (!hasPermission)
                 return Unauthorized();

@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace StrDss.Data.Entities;
+﻿namespace StrDss.Data.Entities;
 
 /// <summary>
 /// A potential status for a user access request (e.g. Requested, Approved, or Denied)

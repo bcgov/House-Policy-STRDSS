@@ -8,9 +8,9 @@ namespace StrDss.Service.HttpClients
 {
     public interface IChesTokenApi
     {
-        Task<TokenResponse?> GetTokenAsync();
+        Task<TokenResponse?> GetTokenAsync(CancellationToken cancellationToken);
     }
-    public class ChesTokenApi : IChesTokenApi
+    internal class ChesTokenApi : IChesTokenApi
     {
         public HttpClient _client { get; }
         public IConfiguration _config { get; }
@@ -24,7 +24,7 @@ namespace StrDss.Service.HttpClients
             _logger = logger;
         }
 
-        public async Task<TokenResponse?> GetTokenAsync()
+        public async Task<TokenResponse?> GetTokenAsync(CancellationToken cancellationToken)
         {
             var request = new HttpRequestMessage(HttpMethod.Post, "");
             request.Content = new FormUrlEncodedContent(new Dictionary<string, string>
@@ -34,11 +34,11 @@ namespace StrDss.Service.HttpClients
 
             _logger.LogInformation($"[Egress] Calling CHES API to send email: {_client.BaseAddress}");
 
-            var response = await _client.SendAsync(request);
+            var response = await _client.SendAsync(request, cancellationToken);
 
             response.EnsureSuccessStatusCode();
 
-            var responseContent = await response.Content.ReadAsStringAsync();
+            var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
 
             return JsonSerializer.Deserialize<TokenResponse>(responseContent);
         }

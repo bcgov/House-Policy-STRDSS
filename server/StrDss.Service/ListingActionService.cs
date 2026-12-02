@@ -10,11 +10,11 @@ namespace StrDss.Service
 {
     public interface IListingActionService
     {
-        Task RecordActionAsync(RecordListingActionDto dto);
+        Task RecordActionAsync(RecordListingActionDto dto, CancellationToken cancellationToken);
         (string ShortNm, string LongNm) ResolveDisplayLabels(string actionType, string? takedownReason);
     }
 
-    public class ListingActionService : ServiceBase, IListingActionService
+    internal class ListingActionService : ServiceBase, IListingActionService
     {
         private readonly IListingActionRepository _listingActionRepo;
 
@@ -30,10 +30,10 @@ namespace StrDss.Service
             _listingActionRepo = listingActionRepo;
         }
 
-        public async Task RecordActionAsync(RecordListingActionDto dto)
+        public async Task RecordActionAsync(RecordListingActionDto dto, CancellationToken cancellationToken)
         {
             if (dto.SourceEmailMessageId != null
-                && await _listingActionRepo.ActionExistsForEmailAsync(dto.SourceEmailMessageId.Value))
+                && await _listingActionRepo.ActionExistsForEmailAsync(dto.SourceEmailMessageId.Value, cancellationToken))
             {
                 return;
             }
@@ -52,7 +52,7 @@ namespace StrDss.Service
                 SourceEmailMessageId = dto.SourceEmailMessageId
             };
 
-            await _listingActionRepo.AddActionAsync(action);
+            await _listingActionRepo.AddActionAsync(action, cancellationToken);
         }
 
         public (string ShortNm, string LongNm) ResolveDisplayLabels(string actionType, string? takedownReason)

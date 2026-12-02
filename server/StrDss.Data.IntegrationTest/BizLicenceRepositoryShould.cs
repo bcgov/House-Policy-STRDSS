@@ -62,7 +62,7 @@ public class BizLicenceRepositoryShould : DatabaseTestBase
         await using var context = CreateDbContext();
         var repository = CreateRepository(context);
 
-        var actual = await repository.GetBizLicence(licence.BusinessLicenceId);
+        var actual = await repository.GetBizLicenceAsync(licence.BusinessLicenceId, CancellationToken.None);
 
         Assert.NotNull(actual);
         Assert.Equal(licence.BusinessLicenceId, actual.BusinessLicenceId);
@@ -75,7 +75,7 @@ public class BizLicenceRepositoryShould : DatabaseTestBase
         Assert.Equal("SUSPENDED", actual.LicenceStatusType);
         Assert.NotNull(actual.LicenceStatus);
         Assert.Equal("Suspended", actual.LicenceStatus.LicenceStatusTypeNm);
-        Assert.Null(await repository.GetBizLicence(long.MaxValue));
+        Assert.Null(await repository.GetBizLicenceAsync(long.MaxValue, CancellationToken.None));
         Assert.Empty(context.ChangeTracker.Entries());
     }
 
@@ -108,7 +108,7 @@ public class BizLicenceRepositoryShould : DatabaseTestBase
         await using var context = CreateDbContext();
         var repository = CreateRepository(context);
 
-        var actual = await repository.SearchBizLicence(lg.OrganizationId, "srch-abc");
+        var actual = await repository.SearchBizLicenceAsync(lg.OrganizationId, "srch-abc", CancellationToken.None);
 
         Assert.Equal(new[] { first.BusinessLicenceId, second.BusinessLicenceId }.OrderBy(x => x),
             actual.Select(x => x.BusinessLicenceId).OrderBy(x => x));
@@ -116,8 +116,8 @@ public class BizLicenceRepositoryShould : DatabaseTestBase
         Assert.Equal("SRCH-ABC-001", firstDto.BusinessLicenceNo);
         Assert.Equal("1 Search St", firstDto.PhysicalRentalAddressTxt);
         Assert.Equal(lg.OrganizationId, firstDto.ProvidingOrganizationId);
-        Assert.Empty(await repository.SearchBizLicence(lg.OrganizationId, "no-such-licence"));
-        Assert.Single(await repository.SearchBizLicence(otherLg.OrganizationId, "SRCH"));
+        Assert.Empty(await repository.SearchBizLicenceAsync(lg.OrganizationId, "no-such-licence", CancellationToken.None));
+        Assert.Single(await repository.SearchBizLicenceAsync(otherLg.OrganizationId, "SRCH", CancellationToken.None));
         Assert.Empty(context.ChangeTracker.Entries());
     }
 
@@ -133,13 +133,13 @@ public class BizLicenceRepositoryShould : DatabaseTestBase
         await using var context = CreateDbContext();
         var repository = CreateRepository(context);
 
-        var (id, number) = await repository.GetMatchingBusinessLicenceIdAndNo(lg.OrganizationId, "bl123a");
+        var (id, number) = await repository.GetMatchingBusinessLicenceIdAndNoAsync(lg.OrganizationId, "bl123a", CancellationToken.None);
 
         Assert.Equal(licence.BusinessLicenceId, id);
         Assert.Equal(CommonUtils.SanitizeAndUppercaseString("bl-12/3 a"), number);
-        Assert.Equal(((long?)null, (string?)null), await repository.GetMatchingBusinessLicenceIdAndNo(lg.OrganizationId, "BL123"));
-        Assert.Equal(((long?)null, (string?)null), await repository.GetMatchingBusinessLicenceIdAndNo(lg.OrganizationId, "BLOTHER"));
-        Assert.Equal(((long?)null, (string?)null), await repository.GetMatchingBusinessLicenceIdAndNo(long.MaxValue, "bl123a"));
+        Assert.Equal(((long?)null, (string?)null), await repository.GetMatchingBusinessLicenceIdAndNoAsync(lg.OrganizationId, "BL123", CancellationToken.None));
+        Assert.Equal(((long?)null, (string?)null), await repository.GetMatchingBusinessLicenceIdAndNoAsync(lg.OrganizationId, "BLOTHER", CancellationToken.None));
+        Assert.Equal(((long?)null, (string?)null), await repository.GetMatchingBusinessLicenceIdAndNoAsync(long.MaxValue, "bl123a", CancellationToken.None));
     }
 
     [Fact]
@@ -152,7 +152,7 @@ public class BizLicenceRepositoryShould : DatabaseTestBase
         await using var context = CreateDbContext();
 
         var result = await CreateRepository(context)
-            .GetMatchingBusinessLicenceIdAndNo(lg.OrganizationId, "x' OR '1'='1");
+            .GetMatchingBusinessLicenceIdAndNoAsync(lg.OrganizationId, "x' OR '1'='1", CancellationToken.None);
 
         Assert.Equal(((long?)null, (string?)null), result);
     }

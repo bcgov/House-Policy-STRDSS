@@ -24,30 +24,30 @@ namespace StrDss.Api.Controllers
 
         [ApiAuthorize(Permissions.RoleRead)]
         [HttpGet("", Name = "GetRoles")]
-        public async Task<ActionResult<List<RoleDto>>> GetRoles()
+        public async Task<ActionResult<List<RoleDto>>> GetRolesAsync(CancellationToken cancellationToken)
         {
-            return Ok(await _roleService.GetRolesAync());
+            return Ok(await _roleService.GetRolesAsync(cancellationToken));
         }
 
         [ApiAuthorize(Permissions.RoleRead)]
         [HttpGet("{roleCd}", Name = "GetRole")]
-        public async Task<ActionResult<RoleDto>> GetRole(string roleCd)
+        public async Task<ActionResult<RoleDto>> GetRoleAsync(string roleCd, CancellationToken cancellationToken)
         {
-            return Ok(await _roleService.GetRoleAync(roleCd));
+            return Ok(await _roleService.GetRoleAsync(roleCd, cancellationToken));
         }
 
         [ApiAuthorize(Permissions.RoleRead)]
         [HttpGet("permissions", Name = "GetPermissions")]
-        public async Task<ActionResult<List<PermissionDto>>> GetPermissions()
+        public async Task<ActionResult<List<PermissionDto>>> GetPermissionsAsync(CancellationToken cancellationToken)
         {
-            return Ok(await _roleService.GetPermissionsAync());
+            return Ok(await _roleService.GetPermissionsAsync(cancellationToken));
         }
 
         [ApiAuthorize(Permissions.RoleWrite)]
         [HttpPost("", Name = "CreateRole")]
-        public async Task<ActionResult> CreateRole(RoleUpdateDto dto)
+        public async Task<ActionResult> CreateRoleAsync(RoleUpdateDto dto, CancellationToken cancellationToken)
         {
-            var errors = await _roleService.CreateRoleAsync(dto);
+            var errors = await _roleService.CreateRoleAsync(dto, cancellationToken);
 
             if (errors.Count > 0)
             {
@@ -59,11 +59,11 @@ namespace StrDss.Api.Controllers
 
         [ApiAuthorize(Permissions.RoleWrite)]
         [HttpPut("{roleCd}", Name = "UpdateRole")]
-        public async Task<ActionResult> UpdateRole(string roleCd, RoleUpdateDto dto)
+        public async Task<ActionResult> UpdateRoleAsync(string roleCd, RoleUpdateDto dto, CancellationToken cancellationToken)
         {
             dto.UserRoleCd = roleCd;
 
-            var errors = await _roleService.UpdateRoleAsync(dto);
+            var errors = await _roleService.UpdateRoleAsync(dto, cancellationToken);
 
             if (errors.Count > 0)
             {
@@ -75,9 +75,9 @@ namespace StrDss.Api.Controllers
 
         [ApiAuthorize(Permissions.RoleWrite)]
         [HttpDelete("{roleCd}", Name = "DeleteRole")]
-        public async Task<ActionResult> DeleteRole(string roleCd)
+        public async Task<ActionResult> DeleteRoleAsync(string roleCd, CancellationToken cancellationToken)
         {
-            var errors = await _roleService.DeleteRoleAsync(roleCd);
+            var errors = await _roleService.DeleteRoleAsync(roleCd, cancellationToken);
 
             if (errors.Count > 0)
             {

@@ -16,7 +16,7 @@ namespace StrDss.Service
         Task ProcessTakedownConfirmationUploadAsync(DssUploadDelivery upload);
         Task ProcessTakedownConfirmationUploadsAsync();
     }
-    public class TakedownConfirmationService : ServiceBase, ITakedownConfirmationService
+    internal class TakedownConfirmationService : ServiceBase, ITakedownConfirmationService
     {
         private IUploadDeliveryRepository _uploadRepo;
         private IRentalListingReportRepository _listingRepo;
@@ -62,12 +62,11 @@ namespace StrDss.Service
 
             foreach (var line in linesToProcess)
             {
-                var errors = new Dictionary<string, List<string>>();
-                var csvConfig = CsvHelperUtils.GetConfig(errors, false);
+                var csvOptions = CsvHelperUtils.GetOptions();
 
                 var csv = header + Environment.NewLine + line.SourceLineTxt;
                 var textReader = new StringReader(csv);
-                var csvReader = new CsvReader(textReader, csvConfig);
+                var csvReader = CsvReader.Create(textReader, csvOptions);
 
                 var (orgCd, listingId) = await ProcessLine(upload, header, line, csvReader);
                 if(line.IsProcessed) processedCount++;
@@ -80,7 +79,7 @@ namespace StrDss.Service
             upload.UploadLinesError = 0;
             upload.RegistrationLinesSuccess = 0;
             upload.RegistrationLinesError = 0;
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             processStopwatch.Stop();
 
@@ -89,10 +88,6 @@ namespace StrDss.Service
 
         private async Task<(string orgCd, string listingId)> ProcessLine(DssUploadDelivery upload, string header, DssUploadLine line, CsvReader csvReader)
         {
-            csvReader.Read();
-
-            csvReader.ReadHeader();
-
             csvReader.Read();
 
             var row = csvReader.GetRecord<UploadLine>(); //it has been parsed once, so no exception expected.
@@ -139,13 +134,13 @@ namespace StrDss.Service
                     ConcernedWithRentalListingId = listing.RentalListingId
                 };
 
-                await _emailRepo.AddEmailMessage(emailEntity);
+                await _emailRepo.AddEmailMessageAsync(emailEntity, CancellationToken.None);
             }
 
             line.IsProcessed = true;
             line.IsRegistrationFailure = false;
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             await _listingActionService.RecordActionAsync(new RecordListingActionDto
             {
@@ -153,8 +148,8 @@ namespace StrDss.Service
                 ListingActionType = ListingActionTypes.PlatformTakedown,
                 TakedownReason = normalizedReason,
                 SourceEmailMessageId = emailEntity?.EmailMessageId
-            });
-            _unitOfWork.Commit();
+            }, CancellationToken.None);
+            _unitOfWork.SaveChanges();
 
             _logger.LogInformation($"Takedown Confirmation - listing taken down successfully - ({row.OrgCd} - {row.ListingId})");
 

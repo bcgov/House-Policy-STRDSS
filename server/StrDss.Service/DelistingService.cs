@@ -1,4 +1,3 @@
-using Ganss.Xss;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -18,19 +17,19 @@ namespace StrDss.Service
 {
     public interface IDelistingService
     {
-        Task<Dictionary<string, List<string>>> CreateTakedownNoticeAsync(TakedownNoticeCreateDto dto);
-        Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownNoticePreviewAsync(TakedownNoticeCreateDto dto);
-        Task<Dictionary<string, List<string>>> CreateTakedownRequestAsync(TakedownRequestCreateDto dto);
-        Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownRequestPreviewAsync(TakedownRequestCreateDto dto);
+        Task<Dictionary<string, List<string>>> CreateTakedownNoticeAsync(TakedownNoticeCreateDto dto, CancellationToken cancellationToken);
+        Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownNoticePreviewAsync(TakedownNoticeCreateDto dto, CancellationToken cancellationToken);
+        Task<Dictionary<string, List<string>>> CreateTakedownRequestAsync(TakedownRequestCreateDto dto, CancellationToken cancellationToken);
+        Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownRequestPreviewAsync(TakedownRequestCreateDto dto, CancellationToken cancellationToken);
         Task ProcessTakedownRequestBatchEmailsAsync();
-        Task<Dictionary<string, List<string>>> CreateTakedownNoticesFromListingAsync(TakedownNoticesFromListingDto[] listings);
-        Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownNoticesFromListingPreviewAsync(TakedownNoticesFromListingDto[] listings);
-        Task<Dictionary<string, List<string>>> CreateTakedownRequestsFromListingAsync(TakedownRequestsFromListingDto[] listings);
-        Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownRequestsFromListingPreviewAsync(TakedownRequestsFromListingDto[] listings);
-        Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetComplianceOrdersFromListingPreviewAsync(ComplianceOrderDto[] listings);
-        Task<Dictionary<string, List<string>>> CreateComplianceOrdersFromListingAsync(ComplianceOrderDto[] listings);
+        Task<Dictionary<string, List<string>>> CreateTakedownNoticesFromListingAsync(TakedownNoticesFromListingDto[] listings, CancellationToken cancellationToken);
+        Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownNoticesFromListingPreviewAsync(TakedownNoticesFromListingDto[] listings, CancellationToken cancellationToken);
+        Task<Dictionary<string, List<string>>> CreateTakedownRequestsFromListingAsync(TakedownRequestsFromListingDto[] listings, CancellationToken cancellationToken);
+        Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownRequestsFromListingPreviewAsync(TakedownRequestsFromListingDto[] listings, CancellationToken cancellationToken);
+        Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetComplianceOrdersFromListingPreviewAsync(ComplianceOrderDto[] listings, CancellationToken cancellationToken);
+        Task<Dictionary<string, List<string>>> CreateComplianceOrdersFromListingAsync(ComplianceOrderDto[] listings, CancellationToken cancellationToken);
     }
-    public class DelistingService : ServiceBase, IDelistingService
+    internal class DelistingService : ServiceBase, IDelistingService
     {
         private IRentalListingRepository _listingRepo;
         private IConfiguration _config;
@@ -54,12 +53,12 @@ namespace StrDss.Service
             _logger = logger;
         }
 
-        public async Task<Dictionary<string, List<string>>> CreateTakedownNoticeAsync(TakedownNoticeCreateDto dto)
+        public async Task<Dictionary<string, List<string>>> CreateTakedownNoticeAsync(TakedownNoticeCreateDto dto, CancellationToken cancellationToken)
         {
             CommonUtils.SanitizeObject(dto);
 
-            var platform = await _orgService.GetOrganizationByIdAsync(dto.PlatformId);
-            var lg = await _orgService.GetOrganizationByIdAsync(_currentUser.OrganizationId);
+            var platform = await _orgService.GetOrganizationByIdAsync(dto.PlatformId, cancellationToken);
+            var lg = await _orgService.GetOrganizationByIdAsync(_currentUser.OrganizationId, cancellationToken);
 
             var errors = await ValidateTakedownNoticeAsync(dto, platform, lg);
             if (errors.Count > 0)
@@ -67,7 +66,7 @@ namespace StrDss.Service
                 return errors;
             }
 
-            await SendTakedownNoticeAsync(dto, platform, lg);
+            await SendTakedownNoticeAsync(dto, platform, lg, cancellationToken);
 
             return errors;
         }
@@ -175,7 +174,7 @@ namespace StrDss.Service
             return errors;
         }
 
-        private async Task SendTakedownNoticeAsync(TakedownNoticeCreateDto dto, OrganizationDto? platform, OrganizationDto? lg)
+        private async Task SendTakedownNoticeAsync(TakedownNoticeCreateDto dto, OrganizationDto? platform, OrganizationDto? lg, CancellationToken cancellationToken)
         {
             var template = GetTakedownNoticeTemplate(dto, platform, lg);
 
@@ -198,18 +197,18 @@ namespace StrDss.Service
                 InvolvedInOrganizationId = dto.PlatformId,
             };
 
-            await _emailRepo.AddEmailMessage(emailEntity);
+            await _emailRepo.AddEmailMessageAsync(emailEntity, cancellationToken);
 
-            emailEntity.ExternalMessageNo = await template.SendEmail();
+            emailEntity.ExternalMessageNo = await template.SendEmailAsync(cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
         }
-        public async Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownNoticePreviewAsync(TakedownNoticeCreateDto dto)
+        public async Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownNoticePreviewAsync(TakedownNoticeCreateDto dto, CancellationToken cancellationToken)
         {
             CommonUtils.SanitizeObject(dto);
 
-            var platform = await _orgService.GetOrganizationByIdAsync(dto.PlatformId);
-            var lg = await _orgService.GetOrganizationByIdAsync(_currentUser.OrganizationId);
+            var platform = await _orgService.GetOrganizationByIdAsync(dto.PlatformId, cancellationToken);
+            var lg = await _orgService.GetOrganizationByIdAsync(_currentUser.OrganizationId, cancellationToken);
 
             var errors = await ValidateTakedownNoticeAsync(dto, platform, lg);
             if (errors.Count > 0)
@@ -253,14 +252,14 @@ namespace StrDss.Service
             return template;
         }
 
-        public async Task<Dictionary<string, List<string>>> CreateTakedownNoticesFromListingAsync(TakedownNoticesFromListingDto[] listings)
+        public async Task<Dictionary<string, List<string>>> CreateTakedownNoticesFromListingAsync(TakedownNoticesFromListingDto[] listings, CancellationToken cancellationToken)
         {
             CommonUtils.SanitizeObject(listings);
 
             var errors = new Dictionary<string, List<string>>();
             var emailRegex = RegexDefs.GetRegexInfo(RegexDefs.Email);
             var templates = new List<TakedownNoticeFromListing>();
-            var organization = await GetOrganizationAsync(errors);
+            var organization = await GetOrganizationAsync(errors, cancellationToken);
 
             if (organization == null)
             {
@@ -269,7 +268,7 @@ namespace StrDss.Service
 
             foreach (var listing in listings)
             {
-                var rentalListing = await _listingRepo.GetRentalListingForTakedownAction(listing.RentalListingId, true);
+                var rentalListing = await _listingRepo.GetRentalListingForTakedownActionAsync(listing.RentalListingId, true, cancellationToken);
 
                 if (rentalListing == null) continue;
 
@@ -290,7 +289,7 @@ namespace StrDss.Service
                 return errors;
             }
 
-            await SendTakedownNoticeEmailsFromListingAsync(listings, templates, errors);
+            await SendTakedownNoticeEmailsFromListingAsync(listings, templates, errors, cancellationToken);
 
             return errors;
         }
@@ -350,13 +349,17 @@ namespace StrDss.Service
                 Info = $"{rentalListing.OrganizationCd}-{rentalListing.PlatformListingNo}"
             };
         }
-        private async Task SendTakedownNoticeEmailsFromListingAsync(TakedownNoticesFromListingDto[] listings, List<TakedownNoticeFromListing> templates, Dictionary<string, List<string>> errors)
+        private async Task SendTakedownNoticeEmailsFromListingAsync(TakedownNoticesFromListingDto[] listings, List<TakedownNoticeFromListing> templates, Dictionary<string, List<string>> errors, CancellationToken cancellationToken)
         {
             foreach (var template in templates)
             {
                 try
                 {
-                    await SendTakedownNoticeEmailFromListingAsync(listings, template);
+                    await SendTakedownNoticeEmailFromListingAsync(listings, template, cancellationToken);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
                 }
                 catch (Exception ex)
                 {
@@ -366,7 +369,7 @@ namespace StrDss.Service
             }
         }
 
-        private async Task SendTakedownNoticeEmailFromListingAsync(TakedownNoticesFromListingDto[] listings, TakedownNoticeFromListing template)
+        private async Task SendTakedownNoticeEmailFromListingAsync(TakedownNoticesFromListingDto[] listings, TakedownNoticeFromListing template, CancellationToken cancellationToken)
         {
             var listing = listings.First(x => x.RentalListingId == template.RentalListingId);
 
@@ -390,23 +393,23 @@ namespace StrDss.Service
                 ConcernedWithRentalListingId = listing.RentalListingId,
             };
 
-            await _emailRepo.AddEmailMessage(emailEntity);
+            await _emailRepo.AddEmailMessageAsync(emailEntity, cancellationToken);
 
-            emailEntity.ExternalMessageNo = await template.SendEmail();
+            emailEntity.ExternalMessageNo = await template.SendEmailAsync(cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
 
-            await RecordListingActionForEmailAsync(listing.RentalListingId, ListingActionTypes.NonComplianceNotice, emailEntity.EmailMessageId);
+            await RecordListingActionForEmailAsync(listing.RentalListingId, ListingActionTypes.NonComplianceNotice, emailEntity.EmailMessageId, CancellationToken.None);
         }
 
-        public async Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownNoticesFromListingPreviewAsync(TakedownNoticesFromListingDto[] listings)
+        public async Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownNoticesFromListingPreviewAsync(TakedownNoticesFromListingDto[] listings, CancellationToken cancellationToken)
         {
             CommonUtils.SanitizeObject(listings);
 
             var errors = new Dictionary<string, List<string>>();
             var emailRegex = RegexDefs.GetRegexInfo(RegexDefs.Email);
             var templates = new List<TakedownNoticeFromListing>();
-            var organization = await GetOrganizationAsync(errors);
+            var organization = await GetOrganizationAsync(errors, cancellationToken);
 
             if (organization == null)
             {
@@ -415,7 +418,7 @@ namespace StrDss.Service
 
             foreach (var listing in listings)
             {
-                var rentalListing = await _listingRepo.GetRentalListingForTakedownAction(listing.RentalListingId, true);
+                var rentalListing = await _listingRepo.GetRentalListingForTakedownActionAsync(listing.RentalListingId, true, cancellationToken);
 
                 if (rentalListing == null) continue;
 
@@ -452,32 +455,32 @@ namespace StrDss.Service
             });
         }
 
-        public async Task<Dictionary<string, List<string>>> CreateTakedownRequestsFromListingAsync(TakedownRequestsFromListingDto[] listings)
+        public async Task<Dictionary<string, List<string>>> CreateTakedownRequestsFromListingAsync(TakedownRequestsFromListingDto[] listings, CancellationToken cancellationToken)
         {
             CommonUtils.SanitizeObject(listings);
 
             var errors = new Dictionary<string, List<string>>();
             var templates = new List<TakedownRequestFromListing>();
 
-            var organization = await GetOrganizationAsync(errors);
+            var organization = await GetOrganizationAsync(errors, cancellationToken);
             if (organization == null)
             {
                 return errors;
             }
 
-            await ProcessListings(listings, errors, templates, organization);
+            await ProcessListingsAsync(listings, errors, templates, organization, cancellationToken);
 
             if (errors.Count == 0)
             {
-                await SendTakedownRequestEmailsFromListingAsync(listings, templates, errors);
+                await SendTakedownRequestEmailsFromListingAsync(listings, templates, errors, cancellationToken);
             }
 
             return errors;
         }
 
-        private async Task<OrganizationDto?> GetOrganizationAsync(Dictionary<string, List<string>> errors)
+        private async Task<OrganizationDto?> GetOrganizationAsync(Dictionary<string, List<string>> errors, CancellationToken cancellationToken)
         {
-            var organization = await _orgService.GetOrganizationByIdAsync(_currentUser.OrganizationId);
+            var organization = await _orgService.GetOrganizationByIdAsync(_currentUser.OrganizationId, cancellationToken);
 
             if (organization == null)
             {
@@ -487,8 +490,8 @@ namespace StrDss.Service
             return organization;
         }
 
-        private async Task ProcessListings(TakedownRequestsFromListingDto[] listings, Dictionary<string, List<string>> errors,
-            List<TakedownRequestFromListing> templates, OrganizationDto organization)
+        private async Task ProcessListingsAsync(TakedownRequestsFromListingDto[] listings, Dictionary<string, List<string>> errors,
+            List<TakedownRequestFromListing> templates, OrganizationDto organization, CancellationToken cancellationToken)
         {
             var emailRegex = RegexDefs.GetRegexInfo(RegexDefs.Email);
 
@@ -496,7 +499,7 @@ namespace StrDss.Service
             {
                 ValidateEmails(listing.CcList, emailRegex, "ccList", errors);
 
-                var rentalListing = await _listingRepo.GetRentalListingForTakedownAction(listing.RentalListingId, false);
+                var rentalListing = await _listingRepo.GetRentalListingForTakedownActionAsync(listing.RentalListingId, false, cancellationToken);
 
                 if (rentalListing == null) continue;
 
@@ -557,13 +560,17 @@ namespace StrDss.Service
             return template;
         }
 
-        private async Task SendTakedownRequestEmailsFromListingAsync(TakedownRequestsFromListingDto[] listings, List<TakedownRequestFromListing> templates, Dictionary<string, List<string>> errors)
+        private async Task SendTakedownRequestEmailsFromListingAsync(TakedownRequestsFromListingDto[] listings, List<TakedownRequestFromListing> templates, Dictionary<string, List<string>> errors, CancellationToken cancellationToken)
         {
             foreach (var template in templates)
             {
                 try
                 {
-                    await SendTakedownRequestEmailFromListingAsync(listings, template);
+                    await SendTakedownRequestEmailFromListingAsync(listings, template, cancellationToken);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
                 }
                 catch (Exception ex)
                 {
@@ -573,7 +580,7 @@ namespace StrDss.Service
             }
         }
 
-        private async Task SendTakedownRequestEmailFromListingAsync(TakedownRequestsFromListingDto[] listings, TakedownRequestFromListing template)
+        private async Task SendTakedownRequestEmailFromListingAsync(TakedownRequestsFromListingDto[] listings, TakedownRequestFromListing template, CancellationToken cancellationToken)
         {
             var listing = listings.First(x => x.RentalListingId == template.RentalListingId);
 
@@ -598,23 +605,23 @@ namespace StrDss.Service
                 ConcernedWithRentalListingId = listing.RentalListingId,
             };
 
-            await _emailRepo.AddEmailMessage(emailEntity);
+            await _emailRepo.AddEmailMessageAsync(emailEntity, cancellationToken);
 
-            emailEntity.ExternalMessageNo = await template.SendEmail();
+            emailEntity.ExternalMessageNo = await template.SendEmailAsync(cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
 
-            await RecordListingActionForEmailAsync(listing.RentalListingId, ListingActionTypes.TakedownRequest, emailEntity.EmailMessageId);
+            await RecordListingActionForEmailAsync(listing.RentalListingId, ListingActionTypes.TakedownRequest, emailEntity.EmailMessageId, CancellationToken.None);
         }
 
-        public async Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownRequestsFromListingPreviewAsync(TakedownRequestsFromListingDto[] listings)
+        public async Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownRequestsFromListingPreviewAsync(TakedownRequestsFromListingDto[] listings, CancellationToken cancellationToken)
         {
             CommonUtils.SanitizeObject(listings);
 
             var errors = new Dictionary<string, List<string>>();
             var templates = new List<TakedownRequestFromListing>();
 
-            var organization = await GetOrganizationAsync(errors);
+            var organization = await GetOrganizationAsync(errors, cancellationToken);
             if (organization == null)
             {
                 if (errors.Count > 0)
@@ -623,7 +630,7 @@ namespace StrDss.Service
                 }
             }
 
-            await ProcessListings(listings, errors, templates, organization!);
+            await ProcessListingsAsync(listings, errors, templates, organization!, cancellationToken);
 
             if (errors.Count > 0)
             {
@@ -646,12 +653,12 @@ namespace StrDss.Service
             });
         }
 
-        public async Task<Dictionary<string, List<string>>> CreateTakedownRequestAsync(TakedownRequestCreateDto dto)
+        public async Task<Dictionary<string, List<string>>> CreateTakedownRequestAsync(TakedownRequestCreateDto dto, CancellationToken cancellationToken)
         {
             CommonUtils.SanitizeObject(dto);
 
-            var platform = await _orgService.GetOrganizationByIdAsync(dto.PlatformId);
-            var lg = await _orgService.GetOrganizationByIdAsync(_currentUser.OrganizationId);
+            var platform = await _orgService.GetOrganizationByIdAsync(dto.PlatformId, cancellationToken);
+            var lg = await _orgService.GetOrganizationByIdAsync(_currentUser.OrganizationId, cancellationToken);
 
             var errors = await ValidateTakedownRequestAsync(dto, platform, lg);
             if (errors.Count > 0)
@@ -659,7 +666,7 @@ namespace StrDss.Service
                 return errors;
             }
 
-            await SendTakedownRequestAsync(dto, platform!, lg!);
+            await SendTakedownRequestAsync(dto, platform!, lg!, cancellationToken);
 
             return errors;
         }
@@ -733,7 +740,7 @@ namespace StrDss.Service
             return errors;
         }
 
-        private async Task SendTakedownRequestAsync(TakedownRequestCreateDto dto, OrganizationDto platform, OrganizationDto lg)
+        private async Task SendTakedownRequestAsync(TakedownRequestCreateDto dto, OrganizationDto platform, OrganizationDto lg, CancellationToken cancellationToken)
         {
             var template = GetTakedownRequestTemplate(dto);
 
@@ -758,11 +765,11 @@ namespace StrDss.Service
                 CustomDetailTxt = dto.CustomDetailTxt,
             };
 
-            await _emailRepo.AddEmailMessage(emailEntity);
+            await _emailRepo.AddEmailMessageAsync(emailEntity, cancellationToken);
 
-            emailEntity.ExternalMessageNo = await template.SendEmail();
+            emailEntity.ExternalMessageNo = await template.SendEmailAsync(cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
         }
         private TakedownRequest GetTakedownRequestTemplate(TakedownRequestCreateDto dto, bool preview = false)
         {
@@ -782,12 +789,12 @@ namespace StrDss.Service
             return template;
         }
 
-        public async Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownRequestPreviewAsync(TakedownRequestCreateDto dto)
+        public async Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetTakedownRequestPreviewAsync(TakedownRequestCreateDto dto, CancellationToken cancellationToken)
         {
             CommonUtils.SanitizeObject(dto);
 
-            var platform = await _orgService.GetOrganizationByIdAsync(dto.PlatformId);
-            var lg = await _orgService.GetOrganizationByIdAsync(_currentUser.OrganizationId);
+            var platform = await _orgService.GetOrganizationByIdAsync(dto.PlatformId, cancellationToken);
+            var lg = await _orgService.GetOrganizationByIdAsync(_currentUser.OrganizationId, cancellationToken);
 
             var errors = await ValidateTakedownRequestAsync(dto, platform, lg);
             if (errors.Count > 0)
@@ -809,7 +816,7 @@ namespace StrDss.Service
 
             foreach(var platformId in platformIds)
             {
-                var platform = await _orgService.GetOrganizationByIdAsync(platformId);
+                var platform = await _orgService.GetOrganizationByIdAsync(platformId, CancellationToken.None);
 
                 try
                 {
@@ -887,31 +894,31 @@ namespace StrDss.Service
                 RequestingOrganizationId = null
             };
 
-            await _emailRepo.AddEmailMessage(emailEntity);
+            await _emailRepo.AddEmailMessageAsync(emailEntity, CancellationToken.None);
 
-            emailEntity.ExternalMessageNo = await template.SendEmail();
+            emailEntity.ExternalMessageNo = await template.SendEmailAsync(CancellationToken.None);
 
             using var transaction = _unitOfWork.BeginTransaction();
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             foreach (var email in emails)
             {
                 email.BatchingEmailMessageId = emailEntity.EmailMessageId;
             }
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
-            _unitOfWork.CommitTransaction(transaction);
+            transaction.Commit();
         }
-        public async Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetComplianceOrdersFromListingPreviewAsync(ComplianceOrderDto[] listings)
+        public async Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetComplianceOrdersFromListingPreviewAsync(ComplianceOrderDto[] listings, CancellationToken cancellationToken)
         {
             CommonUtils.SanitizeObject(listings);
 
             var errors = new Dictionary<string, List<string>>();
             var templates = new List<ComplianceOrderFromListing>();
 
-            await ProcessComplianceOrderListings(listings, errors, templates);
+            await ProcessComplianceOrderListingsAsync(listings, errors, templates, cancellationToken);
 
             if (errors.Count > 0)
             {
@@ -934,8 +941,8 @@ namespace StrDss.Service
             });
         }
 
-        private async Task ProcessComplianceOrderListings(ComplianceOrderDto[] listings, Dictionary<string, List<string>> errors,
-            List<ComplianceOrderFromListing> templates)
+        private async Task ProcessComplianceOrderListingsAsync(ComplianceOrderDto[] listings, Dictionary<string, List<string>> errors,
+            List<ComplianceOrderFromListing> templates, CancellationToken cancellationToken)
         {
             var emailRegex = RegexDefs.GetRegexInfo(RegexDefs.Email);
             var commentError = false;
@@ -949,7 +956,7 @@ namespace StrDss.Service
 
             foreach (var listing in listings)
             {
-                var rentalListing = await _listingRepo.GetRentalListing(listing.RentalListingId, false);
+                var rentalListing = await _listingRepo.GetRentalListingAsync(listing.RentalListingId, false, cancellationToken);
 
                 if (rentalListing == null) continue;
 
@@ -978,7 +985,7 @@ namespace StrDss.Service
                 errors.AddItem("comment", "Your message to hosts exceeds the maximum allowed length of 3,900 characters. Please shorten your message and try again.");
             }
         }
-        public async Task<Dictionary<string, List<string>>> CreateComplianceOrdersFromListingAsync(ComplianceOrderDto[] listings)
+        public async Task<Dictionary<string, List<string>>> CreateComplianceOrdersFromListingAsync(ComplianceOrderDto[] listings, CancellationToken cancellationToken)
         {
             CommonUtils.SanitizeObject(listings);
 
@@ -986,14 +993,14 @@ namespace StrDss.Service
             var emailRegex = RegexDefs.GetRegexInfo(RegexDefs.Email);
             var templates = new List<ComplianceOrderFromListing>();
 
-            await ProcessComplianceOrderListings(listings, errors, templates);
+            await ProcessComplianceOrderListingsAsync(listings, errors, templates, cancellationToken);
 
             if (errors.Count > 0)
             {
                 return errors;
             }
 
-            await SendComplianceOrderEmailsFromListingAsync(listings, templates, errors);
+            await SendComplianceOrderEmailsFromListingAsync(listings, templates, errors, cancellationToken);
 
             return errors;
         }
@@ -1017,13 +1024,17 @@ namespace StrDss.Service
                 .ToList();
         }
 
-        private async Task SendComplianceOrderEmailsFromListingAsync(ComplianceOrderDto[] listings, List<ComplianceOrderFromListing> templates, Dictionary<string, List<string>> errors)
+        private async Task SendComplianceOrderEmailsFromListingAsync(ComplianceOrderDto[] listings, List<ComplianceOrderFromListing> templates, Dictionary<string, List<string>> errors, CancellationToken cancellationToken)
         {
             foreach (var template in templates)
             {
                 try
                 {
-                    await SendComplianceOrderEmailFromListingAsync(listings, template);
+                    await SendComplianceOrderEmailFromListingAsync(listings, template, cancellationToken);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
                 }
                 catch (Exception ex)
                 {
@@ -1033,7 +1044,7 @@ namespace StrDss.Service
             }
         }
 
-        private async Task SendComplianceOrderEmailFromListingAsync(ComplianceOrderDto[] listings, ComplianceOrderFromListing template)
+        private async Task SendComplianceOrderEmailFromListingAsync(ComplianceOrderDto[] listings, ComplianceOrderFromListing template, CancellationToken cancellationToken)
         {
             var listing = listings.First(x => x.RentalListingId == template.RentalListingId);
 
@@ -1053,16 +1064,16 @@ namespace StrDss.Service
                 ConcernedWithRentalListingId = listing.RentalListingId,
             };
 
-            await _emailRepo.AddEmailMessage(emailEntity);
+            await _emailRepo.AddEmailMessageAsync(emailEntity, cancellationToken);
 
-            emailEntity.ExternalMessageNo = await template.SendEmail();
+            emailEntity.ExternalMessageNo = await template.SendEmailAsync(cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
 
-            await RecordListingActionForEmailAsync(listing.RentalListingId, ListingActionTypes.ComplianceOrder, emailEntity.EmailMessageId);
+            await RecordListingActionForEmailAsync(listing.RentalListingId, ListingActionTypes.ComplianceOrder, emailEntity.EmailMessageId, CancellationToken.None);
         }
 
-        private async Task RecordListingActionForEmailAsync(long rentalListingId, string listingActionType, long emailMessageId)
+        private async Task RecordListingActionForEmailAsync(long rentalListingId, string listingActionType, long emailMessageId, CancellationToken cancellationToken)
         {
             await _listingActionService.RecordActionAsync(new RecordListingActionDto
             {
@@ -1070,8 +1081,8 @@ namespace StrDss.Service
                 ListingActionType = listingActionType,
                 InitiatingUserIdentityId = _currentUser.Id,
                 SourceEmailMessageId = emailMessageId
-            });
-            _unitOfWork.Commit();
+            }, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
     }
 }

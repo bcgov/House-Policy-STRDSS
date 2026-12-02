@@ -3,8 +3,6 @@ using Microsoft.Extensions.Logging;
 using StrDss.Common;
 using StrDss.Data.Entities;
 using StrDss.Model;
-using StrDss.Model.OrganizationDtos;
-using StrDss.Model.RentalReportDtos;
 using System.Diagnostics;
 
 namespace StrDss.Data.Repositories
@@ -21,7 +19,7 @@ namespace StrDss.Data.Repositories
         Task UpdateListingStatus(long providingPlatformId, long rentalListingId);
         Task<(short NightsBookedQty, short SeparateReservationsQty)> GetYtdValuesOfListingAsync(DateOnly reportPeriodYm, long offeringOrgId, string listingId);
     }
-    public class RentalListingReportRepository : RepositoryBase<DssRentalListingReport>, IRentalListingReportRepository
+    internal class RentalListingReportRepository : RepositoryBase<DssRentalListingReport>, IRentalListingReportRepository
     {
         public RentalListingReportRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
             : base(dbContext, currentUser, logger)

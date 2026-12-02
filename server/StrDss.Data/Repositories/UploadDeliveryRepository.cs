@@ -9,40 +9,40 @@ namespace StrDss.Data.Repositories
 {
     public interface IUploadDeliveryRepository
     {
-        Task<bool> IsDuplicateRentalReportUploadAsnyc(DateOnly? periodYm, long orgId, string hashValue);
-        Task AddUploadDeliveryAsync(DssUploadDelivery upload);
+        Task<bool> IsDuplicateRentalReportUploadAsync(DateOnly? periodYm, long orgId, string hashValue, CancellationToken cancellationToken);
+        Task AddUploadDeliveryAsync(DssUploadDelivery upload, CancellationToken cancellationToken);
         Task<DssUploadDelivery?> GetUploadToProcessAsync(string reportType);
         Task<DssUploadDelivery?> GetNonTakedownUploadToProcessAsync();
         Task<DssUploadDelivery[]> GetUploadsToProcessForOneYearAsync(string reportType);
-        Task<DssUploadDelivery?> GetRentalListingUploadWithErrors(long uploadId);
+        Task<DssUploadDelivery?> GetRentalListingUploadWithErrorsAsync(long uploadId, CancellationToken cancellationToken);
         Task<DssUploadLine?> GetUploadLineAsync(long uploadId, string orgCd, string listingId);
         Task<List<UploadLineToProcess>> GetUploadLinesToProcessAsync(long uploadId);
         Task<List<DssUploadLine>> GetUploadLineEntitiesToProcessAsync(long uploadId);
-        Task<long[]> GetUploadLineIdsWithErrors(long uploadId, bool fullData);
-        Task<UploadLineError> GetUploadLineWithError(long lineId);
+        Task<long[]> GetUploadLineIdsWithErrorsAsync(long uploadId, bool fullData, CancellationToken cancellationToken);
+        Task<UploadLineError> GetUploadLineWithErrorAsync(long lineId, CancellationToken cancellationToken);
         Task<bool> UploadHasErrors(long uploadId);
         Task<int> GetTotalNumberOfUploadLines(long uploadId);
-        Task<PagedDto<UploadHistoryViewDto>> GetUploadHistory(long? orgId, int pageSize, int pageNumber, string orderBy, string direction, string[] reportTypes);
+        Task<PagedDto<UploadHistoryViewDto>> GetUploadHistoryAsync(long? orgId, int pageSize, int pageNumber, string orderBy, string direction, string[] reportTypes, CancellationToken cancellationToken);
         Task<DssRentalUploadHistoryView?> GetRentalListingUpload(long deliveryId);
-        Task<DssUploadDelivery?> GetUploadDeliveryAsync(long uploadId);
+        Task<DssUploadDelivery?> GetUploadDeliveryAsync(long uploadId, CancellationToken cancellationToken);
     }
 
-    public class UploadDeliveryRepository : RepositoryBase<DssUploadDelivery>, IUploadDeliveryRepository
+    internal class UploadDeliveryRepository : RepositoryBase<DssUploadDelivery>, IUploadDeliveryRepository
     {
         public UploadDeliveryRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
             : base(dbContext, currentUser, logger)
         {
         }
 
-        public async Task AddUploadDeliveryAsync(DssUploadDelivery upload)
+        public async Task AddUploadDeliveryAsync(DssUploadDelivery upload, CancellationToken cancellationToken)
         {
-            await _dbSet.AddAsync(upload);
+            await _dbSet.AddAsync(upload, cancellationToken);
         }
 
-        public async Task<bool> IsDuplicateRentalReportUploadAsnyc(DateOnly? periodYm, long orgId, string hashValue)
+        public async Task<bool> IsDuplicateRentalReportUploadAsync(DateOnly? periodYm, long orgId, string hashValue, CancellationToken cancellationToken)
         {
             return await _dbSet
-                .AnyAsync(x => x.ReportPeriodYm == periodYm && x.ProvidingOrganizationId == orgId && x.SourceHashDsc == hashValue);
+                .AnyAsync(x => x.ReportPeriodYm == periodYm && x.ProvidingOrganizationId == orgId && x.SourceHashDsc == hashValue, cancellationToken);
         }
 
         public async Task<DssUploadDelivery?> GetUploadToProcessAsync(string reportType)
@@ -110,7 +110,7 @@ namespace StrDss.Data.Repositories
                 .ToListAsync();
         }
 
-        public async Task<DssUploadDelivery?> GetRentalListingUploadWithErrors(long uploadId)
+        public async Task<DssUploadDelivery?> GetRentalListingUploadWithErrorsAsync(long uploadId, CancellationToken cancellationToken)
         {
             var query = _dbSet.AsNoTracking()
                 .Where(x => x.UploadDeliveryId == uploadId && x.DssUploadLines.Any(x => x.IsSystemFailure || x.IsValidationFailure));
@@ -120,23 +120,23 @@ namespace StrDss.Data.Repositories
                 query = query.Where(x => x.ProvidingOrganizationId == _currentUser.OrganizationId);
             }
 
-            return await query.FirstOrDefaultAsync();
+            return await query.FirstOrDefaultAsync(cancellationToken);
         }
 
-        public async Task<long[]> GetUploadLineIdsWithErrors(long uploadId, bool fullData)
+        public async Task<long[]> GetUploadLineIdsWithErrorsAsync(long uploadId, bool fullData, CancellationToken cancellationToken)
         {
             return await _dbContext.DssUploadLines
                 .Where(x => x.IncludingUploadDeliveryId == uploadId && (fullData || x.IsValidationFailure || x.IsSystemFailure))
                 .Select(x => x.UploadLineId)
-                .ToArrayAsync();
+                .ToArrayAsync(cancellationToken);
         }
 
-        public async Task<UploadLineError> GetUploadLineWithError(long lineId)
+        public async Task<UploadLineError> GetUploadLineWithErrorAsync(long lineId, CancellationToken cancellationToken)
         {
             return await _dbContext.DssUploadLines
                 .Where(x => x.UploadLineId == lineId)
                 .Select(x => new UploadLineError { LineText = x.SourceLineTxt, ErrorText = x.ErrorTxt, RegistrationTxt = x.RegistrationTxt })
-                .FirstAsync();
+                .FirstAsync(cancellationToken);
         }
 
         public async Task<bool> UploadHasErrors(long uploadId)
@@ -149,7 +149,7 @@ namespace StrDss.Data.Repositories
             return await _dbContext.DssUploadLines.Where(x => x.IncludingUploadDeliveryId == uploadId).CountAsync();
         }
 
-        public async Task<PagedDto<UploadHistoryViewDto>> GetUploadHistory(long? orgId, int pageSize, int pageNumber, string orderBy, string direction, string[] reportTypes)
+        public async Task<PagedDto<UploadHistoryViewDto>> GetUploadHistoryAsync(long? orgId, int pageSize, int pageNumber, string orderBy, string direction, string[] reportTypes, CancellationToken cancellationToken)
         {
             var query = _dbContext.DssRentalUploadHistoryViews.AsQueryable();
 
@@ -176,7 +176,7 @@ namespace StrDss.Data.Repositories
                 }
             }
 
-            var history = await Page(query, pageSize, pageNumber, orderBy, direction, UploadHistoryViewDto.Projection);
+            var history = await PageAsync(query, pageSize, pageNumber, orderBy, direction, UploadHistoryViewDto.Projection, cancellationToken);
 
             return history;
         }
@@ -196,7 +196,7 @@ namespace StrDss.Data.Repositories
             return history;
         }
 
-        public async Task<DssUploadDelivery?> GetUploadDeliveryAsync(long uploadId)
+        public async Task<DssUploadDelivery?> GetUploadDeliveryAsync(long uploadId, CancellationToken cancellationToken)
         {
             var query = _dbSet.AsNoTracking()
                 .Where(x => x.UploadDeliveryId == uploadId);
@@ -206,7 +206,7 @@ namespace StrDss.Data.Repositories
                 query = query.Where(x => x.ProvidingOrganizationId == _currentUser.OrganizationId);
             }
 
-            return await query.FirstOrDefaultAsync();
+            return await query.FirstOrDefaultAsync(cancellationToken);
         }
     }
 }

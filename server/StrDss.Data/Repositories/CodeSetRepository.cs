@@ -9,16 +9,16 @@ namespace StrDss.Data.Repositories
 {
     public interface ICodeSetRepository
     {
-        Task<List<CommonCodeDto>> LoadCodeSetAsync();
+        Task<List<CommonCodeDto>> LoadCodeSetAsync(CancellationToken cancellationToken);
     }
-    public class CodeSetRepository : RepositoryBase<DssUserIdentity>, ICodeSetRepository
+    internal class CodeSetRepository : RepositoryBase<DssUserIdentity>, ICodeSetRepository
     {
         public CodeSetRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
             : base(dbContext, currentUser, logger)
         {
         }
 
-        public async Task<List<CommonCodeDto>> LoadCodeSetAsync()
+        public async Task<List<CommonCodeDto>> LoadCodeSetAsync(CancellationToken cancellationToken)
         {
             var commonCodes = new List<CommonCodeDto>();
 
@@ -29,7 +29,7 @@ namespace StrDss.Data.Repositories
                     CodeSet = CodeSet.LicenceStatus,
                     CodeName = x.LicenceStatusType,
                     CodeValue = x.LicenceStatusTypeNm
-                }).ToListAsync()
+                }).ToListAsync(cancellationToken)
             );
 
             commonCodes.AddRange(await
@@ -39,7 +39,7 @@ namespace StrDss.Data.Repositories
                     CodeSet = CodeSet.PlatformTypes,
                     CodeName = x.PlatformType,
                     CodeValue = x.PlatformTypeNm
-                }).ToListAsync()
+                }).ToListAsync(cancellationToken)
             );
 
 
@@ -50,7 +50,7 @@ namespace StrDss.Data.Repositories
                     CodeSet = CodeSet.LocalGovTypes,
                     CodeName = x.LocalGovernmentType,
                     CodeValue = x.LocalGovernmentTypeNm
-                }).ToListAsync()
+                }).ToListAsync(cancellationToken)
             );
 
             commonCodes.AddRange(await
@@ -60,7 +60,7 @@ namespace StrDss.Data.Repositories
                     CodeSet = CodeSet.EconomicRegions,
                     CodeName = x.EconomicRegionDsc,
                     CodeValue = x.EconomicRegionNm
-                }).ToListAsync()
+                }).ToListAsync(cancellationToken)
             );
 
             return commonCodes;

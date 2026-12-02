@@ -29,66 +29,27 @@ namespace StrDss.Common
             return date.ToString("yyyy-MM-dd");
         }
 
+        // Lazy so that a missing tzdata only fails the Pacific time conversions,
+        // not every other member of this class.
+        private static readonly Lazy<TimeZoneInfo> PacificTimeZone =
+            new(() => TimeZoneInfo.FindSystemTimeZoneById(Constants.VancouverTimeZone));
+
         /// <summary>
-        /// Returns Pacific time if VancouverTimeZone or PacificTimeZone is defined in the system
-        /// Otherwise return UTC time.
+        /// Converts a UTC date to Pacific time (America/Vancouver).
+        /// Throws <see cref="TimeZoneNotFoundException"/> if tzdata is not available on the system.
         /// </summary>
-        /// <param name="utcDate"></param>
-        /// <returns></returns>
         public static DateTime ConvertUtcToPacificTime(DateTime utcDate)
         {
-            var date = ConvertTimeFromUtc(utcDate, Constants.VancouverTimeZone);
-
-            if (date != null)
-                return (DateTime)date;
-
-            date = ConvertTimeFromUtc(utcDate, Constants.PacificTimeZone);
-
-            if (date != null)
-                return (DateTime)date;
-
-            return utcDate;
+            return TimeZoneInfo.ConvertTimeFromUtc(utcDate, PacificTimeZone.Value);
         }
 
-        private static DateTime? ConvertTimeFromUtc(DateTime date, string timeZoneId)
-        {
-            try
-            {
-                var timezone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
-                return TimeZoneInfo.ConvertTimeFromUtc(date, timezone);
-            }
-            catch (TimeZoneNotFoundException)
-            {
-                return null;
-            }
-        }
-
+        /// <summary>
+        /// Converts a Pacific (America/Vancouver) date to UTC.
+        /// Throws <see cref="TimeZoneNotFoundException"/> if tzdata is not available on the system.
+        /// </summary>
         public static DateTime ConvertPacificToUtcTime(DateTime pstDate)
         {
-            var date = ConvertTimeToUtc(pstDate, Constants.VancouverTimeZone);
-
-            if (date != null)
-                return (DateTime)date;
-
-            date = ConvertTimeToUtc(pstDate, Constants.PacificTimeZone);
-
-            if (date != null)
-                return (DateTime)date;
-
-            return pstDate;
-        }
-
-        private static DateTime? ConvertTimeToUtc(DateTime date, string timeZoneId)
-        {
-            try
-            {
-                var timezone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
-                return TimeZoneInfo.ConvertTimeToUtc(date, timezone);
-            }
-            catch (TimeZoneNotFoundException)
-            {
-                return null;
-            }
+            return TimeZoneInfo.ConvertTimeToUtc(pstDate, PacificTimeZone.Value);
         }
 
         public static (DateTime utcDateFrom, DateTime utcDateTo) GetUtcDateRange(DateTime pstDateFrom, DateTime pstDateTo)

@@ -202,7 +202,12 @@ paths:
       x-stoplight:
         id: 97n85oxv4riix
       parameters:
-        - $ref: '#/components/parameters/Account-Id'
+        - name: Account-Id
+          in: header
+          required: true
+          description: The account that the user is operating on behalf of.
+          schema:
+            type: string
     parameters: []
   '/address/:requirements':
     post:

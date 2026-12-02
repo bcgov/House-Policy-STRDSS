@@ -11,28 +11,28 @@ namespace StrDss.Service
 {
     public interface IOrganizationService
     {
-        Task<List<LocalGovTypeDto>> GetLocalGovTypesAsync();
-        Task<List<EconomicRegionDto>> GetEconomicRegionsAsync();
-        Task<List<OrganizationTypeDto>> GetOrganizationTypesAsnc();
-        Task<List<OrganizationDto>> GetOrganizationsAsync(string? type);
-        Task<List<DropdownNumDto>> GetOrganizationsDropdownAsync(string? type);
-        Task<OrganizationDto?> GetOrganizationByIdAsync(long id);
-        Task<long?> GetContainingOrganizationId(Point point);
-        Task<StrRequirementsDto?> GetStrRequirements(double longitude, double latitude);
-        Task<PagedDto<PlatformViewDto>> GetPlatforms(int pageSize, int pageNumber, string orderBy, string direction);
-        Task<PlatformViewDto?> GetPlatform(long id);
-        Task<List<PlatformTypeDto>> GetPlatformTypesAsync();
-        Task<(Dictionary<string, List<string>>, long)> CreatePlatformAsync(PlatformCreateDto dto);
-        Task<Dictionary<string, List<string>>> UpdatePlatformAsync(PlatformUpdateDto dto);
-        Task<(Dictionary<string, List<string>>, long)> CreatePlatformSubAsync(PlatformSubCreateDto dto);
-        Task<Dictionary<string, List<string>>> UpdatePlatformSubAsync(PlatformSubUpdateDto dto);
-        Task<PagedDto<LocalGovViewDto>> GetLocalGovs(int pageSize, int pageNumber, string orderBy, string direction);
-        Task<LocalGovViewDto?> GetLocalGov(long id);
-        Task<Dictionary<string, List<string>>> UpdateLocalGovAsync(LocalGovUpdateDto dto);
-        Task<JurisdictionsViewDto?> GetJurisdiction(long id);
-        Task<Dictionary<string, List<string>>> UpdateJurisdictionAsync(JurisdictionUpdateDto dto);
+        Task<List<LocalGovTypeDto>> GetLocalGovTypesAsync(CancellationToken cancellationToken);
+        Task<List<EconomicRegionDto>> GetEconomicRegionsAsync(CancellationToken cancellationToken);
+        Task<List<OrganizationTypeDto>> GetOrganizationTypesAsync(CancellationToken cancellationToken);
+        Task<List<OrganizationDto>> GetOrganizationsAsync(string? type, CancellationToken cancellationToken);
+        Task<List<DropdownNumDto>> GetOrganizationsDropdownAsync(string? type, CancellationToken cancellationToken);
+        Task<OrganizationDto?> GetOrganizationByIdAsync(long id, CancellationToken cancellationToken);
+        Task<long?> GetContainingOrganizationIdAsync(Point point, CancellationToken cancellationToken = default);
+        Task<StrRequirementsDto?> GetStrRequirementsAsync(double longitude, double latitude, CancellationToken cancellationToken);
+        Task<PagedDto<PlatformViewDto>> GetPlatformsAsync(int pageSize, int pageNumber, string orderBy, string direction, CancellationToken cancellationToken);
+        Task<PlatformViewDto?> GetPlatformAsync(long id, CancellationToken cancellationToken);
+        Task<List<PlatformTypeDto>> GetPlatformTypesAsync(CancellationToken cancellationToken);
+        Task<(Dictionary<string, List<string>>, long)> CreatePlatformAsync(PlatformCreateDto dto, CancellationToken cancellationToken);
+        Task<Dictionary<string, List<string>>> UpdatePlatformAsync(PlatformUpdateDto dto, CancellationToken cancellationToken);
+        Task<(Dictionary<string, List<string>>, long)> CreatePlatformSubAsync(PlatformSubCreateDto dto, CancellationToken cancellationToken);
+        Task<Dictionary<string, List<string>>> UpdatePlatformSubAsync(PlatformSubUpdateDto dto, CancellationToken cancellationToken);
+        Task<PagedDto<LocalGovViewDto>> GetLocalGovsAsync(int pageSize, int pageNumber, string orderBy, string direction, CancellationToken cancellationToken);
+        Task<LocalGovViewDto?> GetLocalGovAsync(long id, CancellationToken cancellationToken);
+        Task<Dictionary<string, List<string>>> UpdateLocalGovAsync(LocalGovUpdateDto dto, CancellationToken cancellationToken);
+        Task<JurisdictionsViewDto?> GetJurisdictionAsync(long id, CancellationToken cancellationToken);
+        Task<Dictionary<string, List<string>>> UpdateJurisdictionAsync(JurisdictionUpdateDto dto, CancellationToken cancellationToken);
     }
-    public class OrganizationService : ServiceBase, IOrganizationService
+    internal class OrganizationService : ServiceBase, IOrganizationService
     {
         private IOrganizationRepository _orgRepo;
         private ICodeSetRepository _codeSetRepo;
@@ -44,88 +44,88 @@ namespace StrDss.Service
             _orgRepo = orgRepo;
             _codeSetRepo = codeSetRep;
         }
-        public async Task<List<LocalGovTypeDto>> GetLocalGovTypesAsync()
+        public async Task<List<LocalGovTypeDto>> GetLocalGovTypesAsync(CancellationToken cancellationToken)
         {
-            return await _orgRepo.GetLocalGovTypesAsync();
+            return await _orgRepo.GetLocalGovTypesAsync(cancellationToken);
         }
-        public async Task<List<EconomicRegionDto>> GetEconomicRegionsAsync()
+        public async Task<List<EconomicRegionDto>> GetEconomicRegionsAsync(CancellationToken cancellationToken)
         {
-            return await _orgRepo.GetEconomicRegionsAsync();
+            return await _orgRepo.GetEconomicRegionsAsync(cancellationToken);
         }
-        public async Task<List<OrganizationTypeDto>> GetOrganizationTypesAsnc()
+        public async Task<List<OrganizationTypeDto>> GetOrganizationTypesAsync(CancellationToken cancellationToken)
         {
-            return await _orgRepo.GetOrganizationTypesAsync();
-        }
-
-        public async Task<List<OrganizationDto>> GetOrganizationsAsync(string? type)
-        {
-            return await _orgRepo.GetOrganizationsAsync(type);
+            return await _orgRepo.GetOrganizationTypesAsync(cancellationToken);
         }
 
-        public async Task<List<DropdownNumDto>> GetOrganizationsDropdownAsync(string? type)
+        public async Task<List<OrganizationDto>> GetOrganizationsAsync(string? type, CancellationToken cancellationToken)
+        {
+            return await _orgRepo.GetOrganizationsAsync(type, cancellationToken);
+        }
+
+        public async Task<List<DropdownNumDto>> GetOrganizationsDropdownAsync(string? type, CancellationToken cancellationToken)
         {
             return await _orgRepo.GetOrganizationsAsync(type, x => new DropdownNumDto
             {
                 Id = x.OrganizationId,
                 Description = x.OrganizationNm,
                 LocalGovernmentType = x.LocalGovernmentType,
-            });
+            }, cancellationToken);
         }
 
-        public async Task<OrganizationDto?> GetOrganizationByIdAsync(long id)
+        public async Task<OrganizationDto?> GetOrganizationByIdAsync(long id, CancellationToken cancellationToken)
         {
-            return await _orgRepo.GetOrganizationByIdAsync(id);
+            return await _orgRepo.GetOrganizationByIdAsync(id, cancellationToken);
         }
 
-        public async Task<long?> GetContainingOrganizationId(Point point)
+        public async Task<long?> GetContainingOrganizationIdAsync(Point point, CancellationToken cancellationToken = default)
         {
-            return await _orgRepo.GetContainingOrganizationId(point);
+            return await _orgRepo.GetContainingOrganizationIdAsync(point, cancellationToken);
         }
 
-        public async Task<StrRequirementsDto?> GetStrRequirements(double longitude, double latitude)
+        public async Task<StrRequirementsDto?> GetStrRequirementsAsync(double longitude, double latitude, CancellationToken cancellationToken)
         {
-            return await _orgRepo.GetStrRequirements(longitude, latitude);
+            return await _orgRepo.GetStrRequirementsAsync(longitude, latitude, cancellationToken);
         }
 
-        public async Task<PagedDto<PlatformViewDto>> GetPlatforms(int pageSize, int pageNumber, string orderBy, string direction)
+        public async Task<PagedDto<PlatformViewDto>> GetPlatformsAsync(int pageSize, int pageNumber, string orderBy, string direction, CancellationToken cancellationToken)
         {
-            return await _orgRepo.GetPlatforms(pageSize, pageNumber, orderBy, direction);
+            return await _orgRepo.GetPlatformsAsync(pageSize, pageNumber, orderBy, direction, cancellationToken);
         }
 
-        public async Task<PlatformViewDto?> GetPlatform(long id)
+        public async Task<PlatformViewDto?> GetPlatformAsync(long id, CancellationToken cancellationToken)
         {
-            return await _orgRepo.GetPlatform(id);
+            return await _orgRepo.GetPlatformAsync(id, cancellationToken);
         }
 
-        public async Task<List<PlatformTypeDto>> GetPlatformTypesAsync()
+        public async Task<List<PlatformTypeDto>> GetPlatformTypesAsync(CancellationToken cancellationToken)
         {
-            return await _orgRepo.GetPlatformTypesAsync();
+            return await _orgRepo.GetPlatformTypesAsync(cancellationToken);
         }
 
-        public async Task<(Dictionary<string, List<string>>, long)> CreatePlatformAsync(PlatformCreateDto dto)
+        public async Task<(Dictionary<string, List<string>>, long)> CreatePlatformAsync(PlatformCreateDto dto, CancellationToken cancellationToken)
         {
             var errors = new Dictionary<string, List<string>>();
 
-            await ValidatePlatformCreateDto<PlatformCreateDto>(dto, errors);
+            await ValidatePlatformCreateDtoAsync<PlatformCreateDto>(dto, errors, cancellationToken);
 
             if (errors.Any())
             {
                 return (errors, 0);
             }
 
-            var entity = await _orgRepo.CreatePlatformAsync(dto);
+            var entity = await _orgRepo.CreatePlatformAsync(dto, cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return (errors, entity.OrganizationId);
         }
 
-        private async Task<Dictionary<string, List<string>>> ValidatePlatformCreateDto<T>(IPlatformCreateDto dto, Dictionary<string, List<string>> errors)
+        private async Task<Dictionary<string, List<string>>> ValidatePlatformCreateDtoAsync<T>(IPlatformCreateDto dto, Dictionary<string, List<string>> errors, CancellationToken cancellationToken)
             where T : class, IPlatformCreateDto
         {
             if (!_validator.CommonCodes.Any())
             {
-                _validator.CommonCodes = await _codeSetRepo.LoadCodeSetAsync();
+                _validator.CommonCodes = await _codeSetRepo.LoadCodeSetAsync(cancellationToken);
             }
 
             _validator.Validate(Entities.Platform, (T)dto, errors);
@@ -135,7 +135,7 @@ namespace StrDss.Service
                 return errors;
             }
 
-            if (await _orgRepo.DoesOrgCdExist(dto.OrganizationCd))
+            if (await _orgRepo.DoesOrgCdExistAsync(dto.OrganizationCd, cancellationToken))
             {
                 errors.AddItem("OrganizationCd", $"Organization Code {dto.OrganizationCd} already exists");
             }
@@ -143,28 +143,28 @@ namespace StrDss.Service
             return errors;
         }
 
-        public async Task<Dictionary<string, List<string>>> UpdatePlatformAsync(PlatformUpdateDto dto)
+        public async Task<Dictionary<string, List<string>>> UpdatePlatformAsync(PlatformUpdateDto dto, CancellationToken cancellationToken)
         {
             var errors = new Dictionary<string, List<string>>();
 
-            await ValidatePlatformUpdateDto<PlatformUpdateDto>(dto, errors);
+            await ValidatePlatformUpdateDtoAsync<PlatformUpdateDto>(dto, errors, cancellationToken);
 
             if (errors.Any())
             {
                 return errors;
             }
 
-            await _orgRepo.UpdatePlatformAsync(dto);
+            await _orgRepo.UpdatePlatformAsync(dto, cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return errors;
         }
 
-        private async Task<Dictionary<string, List<string>>> ValidatePlatformUpdateDto<T>(IPlatformUpdateDto dto, Dictionary<string, List<string>> errors)
+        private async Task<Dictionary<string, List<string>>> ValidatePlatformUpdateDtoAsync<T>(IPlatformUpdateDto dto, Dictionary<string, List<string>> errors, CancellationToken cancellationToken)
             where T : class, IPlatformUpdateDto
         {
-            var platformDto = await _orgRepo.GetPlatform(dto.OrganizationId);
+            var platformDto = await _orgRepo.GetPlatformAsync(dto.OrganizationId, cancellationToken);
 
             if (platformDto == null)
             {
@@ -174,7 +174,7 @@ namespace StrDss.Service
 
             if (!_validator.CommonCodes.Any())
             {
-                _validator.CommonCodes = await _codeSetRepo.LoadCodeSetAsync();
+                _validator.CommonCodes = await _codeSetRepo.LoadCodeSetAsync(cancellationToken);
             }
 
             _validator.Validate(Entities.Platform, (T)dto, errors);
@@ -182,34 +182,34 @@ namespace StrDss.Service
             return errors;
         }
 
-        public async Task<(Dictionary<string, List<string>>, long)> CreatePlatformSubAsync(PlatformSubCreateDto dto)
+        public async Task<(Dictionary<string, List<string>>, long)> CreatePlatformSubAsync(PlatformSubCreateDto dto, CancellationToken cancellationToken)
         {
             var errors = new Dictionary<string, List<string>>();
 
-            await ValidateParentPlatform(errors, dto.ManagingOrganizationId);
+            await ValidateParentPlatformAsync(errors, dto.ManagingOrganizationId, cancellationToken);
 
             if (errors.Any())
             {
                 return (errors, 0);
             }
 
-            await ValidatePlatformCreateDto<PlatformSubCreateDto>(dto, errors);
+            await ValidatePlatformCreateDtoAsync<PlatformSubCreateDto>(dto, errors, cancellationToken);
 
             if (errors.Any())
             {
                 return (errors, 0);
             }
 
-            var entity = await _orgRepo.CreatePlatformSubAsync(dto);
+            var entity = await _orgRepo.CreatePlatformSubAsync(dto, cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return (errors, entity.OrganizationId);
         }
 
-        private async Task<Dictionary<string, List<string>>> ValidateParentPlatform(Dictionary<string, List<string>> errors, long parentPlatformId)
+        private async Task<Dictionary<string, List<string>>> ValidateParentPlatformAsync(Dictionary<string, List<string>> errors, long parentPlatformId, CancellationToken cancellationToken)
         {
-            var parentPlatform = await _orgRepo.GetOrganizationByIdAsync(parentPlatformId);
+            var parentPlatform = await _orgRepo.GetOrganizationByIdAsync(parentPlatformId, cancellationToken);
 
             if (parentPlatform == null)
             {
@@ -230,61 +230,61 @@ namespace StrDss.Service
             return errors;
         }
 
-        public async Task<Dictionary<string, List<string>>> UpdatePlatformSubAsync(PlatformSubUpdateDto dto)
+        public async Task<Dictionary<string, List<string>>> UpdatePlatformSubAsync(PlatformSubUpdateDto dto, CancellationToken cancellationToken)
         {
             var errors = new Dictionary<string, List<string>>();
 
-            await ValidateParentPlatform(errors, dto.ManagingOrganizationId);
+            await ValidateParentPlatformAsync(errors, dto.ManagingOrganizationId, cancellationToken);
 
             if (errors.Any())
             {
                 return errors;
             }
 
-            await ValidatePlatformUpdateDto<PlatformSubUpdateDto>(dto, errors);
+            await ValidatePlatformUpdateDtoAsync<PlatformSubUpdateDto>(dto, errors, cancellationToken);
 
             if (errors.Any())
             {
                 return errors;
             }
 
-            await _orgRepo.UpdatePlatformSubAsync(dto);
+            await _orgRepo.UpdatePlatformSubAsync(dto, cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return errors;
         }
 
-        public async Task<PagedDto<LocalGovViewDto>> GetLocalGovs(int pageSize, int pageNumber, string orderBy, string direction)
+        public async Task<PagedDto<LocalGovViewDto>> GetLocalGovsAsync(int pageSize, int pageNumber, string orderBy, string direction, CancellationToken cancellationToken)
         {
-            return await _orgRepo.GetLocalGovs(pageSize, pageNumber, orderBy, direction);
+            return await _orgRepo.GetLocalGovsAsync(pageSize, pageNumber, orderBy, direction, cancellationToken);
         }
-        public async Task<LocalGovViewDto?> GetLocalGov(long id)
+        public async Task<LocalGovViewDto?> GetLocalGovAsync(long id, CancellationToken cancellationToken)
         {
-            return await _orgRepo.GetLocalGov(id);
+            return await _orgRepo.GetLocalGovAsync(id, cancellationToken);
         }
 
-        public async Task<Dictionary<string, List<string>>> UpdateLocalGovAsync(LocalGovUpdateDto dto)
+        public async Task<Dictionary<string, List<string>>> UpdateLocalGovAsync(LocalGovUpdateDto dto, CancellationToken cancellationToken)
         {
             var errors = new Dictionary<string, List<string>>();
 
-            await ValidateLocalGovUpdateDto(dto, errors);
+            await ValidateLocalGovUpdateDtoAsync(dto, errors, cancellationToken);
 
             if (errors.Any())
             {
                 return errors;
             }
 
-            await _orgRepo.UpdateLocalGovAsync(dto);
+            await _orgRepo.UpdateLocalGovAsync(dto, cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return errors;
         }
 
-        private async Task<Dictionary<string, List<string>>> ValidateLocalGovUpdateDto(LocalGovUpdateDto dto, Dictionary<string, List<string>> errors)
+        private async Task<Dictionary<string, List<string>>> ValidateLocalGovUpdateDtoAsync(LocalGovUpdateDto dto, Dictionary<string, List<string>> errors, CancellationToken cancellationToken)
         {
-            var localGov = await _orgRepo.GetLocalGov(dto.OrganizationId);
+            var localGov = await _orgRepo.GetLocalGovAsync(dto.OrganizationId, cancellationToken);
 
             if (localGov == null)
             {
@@ -294,7 +294,7 @@ namespace StrDss.Service
 
             if (!_validator.CommonCodes.Any())
             {
-                _validator.CommonCodes = await _codeSetRepo.LoadCodeSetAsync();
+                _validator.CommonCodes = await _codeSetRepo.LoadCodeSetAsync(cancellationToken);
             }
 
             _validator.Validate(Entities.LocalGov, dto, errors);
@@ -302,32 +302,32 @@ namespace StrDss.Service
             return errors;
         }
 
-        public async Task<JurisdictionsViewDto?> GetJurisdiction(long id)
+        public async Task<JurisdictionsViewDto?> GetJurisdictionAsync(long id, CancellationToken cancellationToken)
         {
-            return await _orgRepo.GetJurisdiction(id);
+            return await _orgRepo.GetJurisdictionAsync(id, cancellationToken);
         }
 
-        public async Task<Dictionary<string, List<string>>> UpdateJurisdictionAsync(JurisdictionUpdateDto dto)
+        public async Task<Dictionary<string, List<string>>> UpdateJurisdictionAsync(JurisdictionUpdateDto dto, CancellationToken cancellationToken)
         {
             var errors = new Dictionary<string, List<string>>();
 
-            await ValidateJurisdictionUpdateDto(dto, errors);
+            await ValidateJurisdictionUpdateDtoAsync(dto, errors, cancellationToken);
 
             if (errors.Any())
             {
                 return errors;
             }
 
-            await _orgRepo.UpdateJurisdictionAsync(dto);
+            await _orgRepo.UpdateJurisdictionAsync(dto, cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return errors;
         }
 
-        private async Task<Dictionary<string, List<string>>> ValidateJurisdictionUpdateDto(JurisdictionUpdateDto dto, Dictionary<string, List<string>> errors)
+        private async Task<Dictionary<string, List<string>>> ValidateJurisdictionUpdateDtoAsync(JurisdictionUpdateDto dto, Dictionary<string, List<string>> errors, CancellationToken cancellationToken)
         {
-            var jurisdiction = await _orgRepo.GetJurisdiction(dto.OrganizationId);
+            var jurisdiction = await _orgRepo.GetJurisdictionAsync(dto.OrganizationId, cancellationToken);
 
             if (jurisdiction == null)
             {
@@ -341,7 +341,7 @@ namespace StrDss.Service
                 return errors;
             }
 
-            var localGov = await _orgRepo.GetLocalGov(dto.ManagingOrganizationId.Value);
+            var localGov = await _orgRepo.GetLocalGovAsync(dto.ManagingOrganizationId.Value, cancellationToken);
 
             if (localGov == null)
             {
@@ -351,7 +351,7 @@ namespace StrDss.Service
 
             if (!_validator.CommonCodes.Any())
             {
-                _validator.CommonCodes = await _codeSetRepo.LoadCodeSetAsync();
+                _validator.CommonCodes = await _codeSetRepo.LoadCodeSetAsync(cancellationToken);
             }
 
             _validator.Validate(Entities.Jurisdiction, dto, errors);

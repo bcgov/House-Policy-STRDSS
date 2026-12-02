@@ -1,94 +1,95 @@
-﻿using CsvHelper.Configuration.Attributes;
+using CsvHelper;
 
 namespace StrDss.Model
 {
-    public class BizLicenceRowUntyped
+    [CsvRecord]
+    public partial class BizLicenceRowUntyped
     {
-        [Name("org_cd")]
+        [CsvColumn("org_cd", Optional = true)]
         public string OrgCd { get; set; }
 
-        [Name("bus_lic_no")]
+        [CsvColumn("bus_lic_no", Optional = true)]
         public string BusinessLicenceNo { get; set; }
 
-        [Name("bus_lic_exp_dt")]
+        [CsvColumn("bus_lic_exp_dt", Optional = true)]
         public string ExpiryDt { get; set; } 
 
-        [Name("rental_address")]
+        [CsvColumn("rental_address", Optional = true)]
         public string PhysicalRentalAddressTxt { get; set; }
 
-        [Name("bus_lic_status")]
+        [CsvColumn("bus_lic_status", Optional = true)]
         public string LicenceStatusType { get; set; }
 
-        [Name("bus_lic_type")]
+        [CsvColumn("bus_lic_type", Optional = true)]
         public string LicenceTypeTxt { get; set; }
 
-        [Name("restriction_txt")]
+        [CsvColumn("restriction_txt", Optional = true)]
         public string RestrictionTxt { get; set; }
 
-        [Name("business_nm")]
+        [CsvColumn("business_nm", Optional = true)]
         public string BusinessNm { get; set; }
 
-        [Name("mail_street_addr_txt")]
+        [CsvColumn("mail_street_addr_txt", Optional = true)]
         public string MailingStreetAddressTxt { get; set; }
 
-        [Name("mail_city_nm")]
+        [CsvColumn("mail_city_nm", Optional = true)]
         public string MailingCityNm { get; set; }
 
-        [Name("mail_province_cd")]
+        [CsvColumn("mail_province_cd", Optional = true)]
         public string MailingProvinceCd { get; set; }
 
-        [Name("postal_cd")]
+        [CsvColumn("postal_cd", Optional = true)]
         public string MailingPostalCd { get; set; }
 
-        [Name("owner_nm")]
+        [CsvColumn("owner_nm", Optional = true)]
         public string BusinessOwnerNm { get; set; }
 
-        [Name("owner_phone")]
+        [CsvColumn("owner_phone", Optional = true)]
         public string BusinessOwnerPhoneNo { get; set; }
 
-        [Name("owner_email")]
+        [CsvColumn("owner_email", Optional = true)]
         public string BusinessOwnerEmailAddressDsc { get; set; }
 
-        [Name("operator_nm")]
+        [CsvColumn("operator_nm", Optional = true)]
         public string BusinessOperatorNm { get; set; }
 
-        [Name("operator_phone")]
+        [CsvColumn("operator_phone", Optional = true)]
         public string BusinessOperatorPhoneNo { get; set; }
 
-        [Name("operator_email")]
+        [CsvColumn("operator_email", Optional = true)]
         public string BusinessOperatorEmailAddressDsc { get; set; }
 
-        [Name("infraction_txt")]
+        [CsvColumn("infraction_txt", Optional = true)]
         public string InfractionTxt { get; set; }
 
-        [Name("infraction_dt")]
+        [CsvColumn("infraction_dt", Optional = true)]
         public string InfractionDt { get; set; }
 
-        [Name("property_zone_txt")]
+        [CsvColumn("property_zone_txt", Optional = true)]
         public string PropertyZoneTxt { get; set; }
 
-        [Name("bedrooms_qty")]
+        [CsvColumn("bedrooms_qty", Optional = true)]
         public string AvailableBedroomsQty { get; set; }
 
-        [Name("max_guests_qty")]
+        [CsvColumn("max_guests_qty", Optional = true)]
         public string MaxGuestsAllowedQty { get; set; }
 
-        [Name("is_principal_res_yn")]
+        [CsvColumn("is_principal_res_yn", Optional = true)]
         public string IsPrincipalResidence { get; set; }
 
-        [Name("is_owner_onsite_yn")]
+        [CsvColumn("is_owner_onsite_yn", Optional = true)]
         public string IsOwnerLivingOnsite { get; set; }
 
-        [Name("is_owner_tenant_yn")]
+        [CsvColumn("is_owner_tenant_yn", Optional = true)]
         public string IsOwnerPropertyTenant { get; set; }
 
-        [Name("folio_no")]
+        [CsvColumn("folio_no", Optional = true)]
         public string PropertyFolioNo { get; set; }
 
-        [Name("pid_no")]
+        [CsvColumn("pid_no", Optional = true)]
         public string PropertyParcelIdentifierNo { get; set; }
 
-        [Name("legal_desc_txt")]
+        [CsvColumn("legal_desc_txt", Optional = true)]
         public string PropertyLegalDescriptionTxt { get; set; }
     }
 }

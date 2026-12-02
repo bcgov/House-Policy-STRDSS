@@ -1,5 +1,3 @@
-using StrDss.Model.RentalReportDtos;
-
 namespace StrDss.Model
 {
     public class AggregatedListingResponseDto

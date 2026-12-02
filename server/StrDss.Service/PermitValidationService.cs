@@ -2,38 +2,32 @@
 using StrDss.Common;
 using StrDss.Service.HttpClients;
 using Microsoft.Extensions.Configuration;
-using StrDss.Service;
-using NetTopologySuite.Operation.Valid;
 using StrDss.Data.Repositories;
 using StrDss.Data.Entities;
 using NetTopologySuite.Geometries;
 using System.Text.RegularExpressions;
 using System.Text.Json;
+using System.Net;
+using Refit;
 
-namespace StrDss.Service
+namespace StrDss.Service;
+
+public interface IPermitValidationService
 {
-    public class ApiErrorResponse
-    {
-        public string ErrorMessage { get; set; }
-        public string RootCause { get; set; }
-    }
-
-    public interface IPermitValidationService
-    {
-        Task<(bool isValid, string registrationText)> ValidateRegistrationPermitAsync(string regNo, string unitNumber, string streetNumber, string postalCode);
-        Task<(bool isStraaExempt, string registrationText)> CheckStraaExemptionStatus(string rentalAddress);
-    }
+    Task<(bool isValid, string registrationText)> ValidateRegistrationPermitAsync(string regNo, string unitNumber, string streetNumber, string postalCode);
+    Task<(bool isStraaExempt, string registrationText)> CheckStraaExemptionStatus(string rentalAddress);
 }
-public class PermitValidationService : IPermitValidationService
+
+internal class PermitValidationService : IPermitValidationService
 {
-    private IRegistrationApiClient _regApiClient;
-    private IGeocoderApi _geocoder;
-    private IOrganizationRepository _orgRepo;
-    private IConfiguration _config;
-    private ILogger<StrDssLogger> _logger;
+    private readonly IRegistrationApiClient _regApiClient;
+    private readonly IGeocoderService _geocoder;
+    private readonly IOrganizationRepository _orgRepo;
+    private readonly IConfiguration _config;
+    private readonly ILogger<StrDssLogger> _logger;
     private readonly string? _apiAccount;
 
-    public PermitValidationService(IRegistrationApiClient regApiClient, IGeocoderApi geocoder, IOrganizationRepository orgRepo,  IConfiguration config, ILogger<StrDssLogger> logger)
+    public PermitValidationService(IRegistrationApiClient regApiClient, IGeocoderService geocoder, IOrganizationRepository orgRepo,  IConfiguration config, ILogger<StrDssLogger> logger)
     {
         _regApiClient = regApiClient;
         _geocoder = geocoder;
@@ -45,10 +39,7 @@ public class PermitValidationService : IPermitValidationService
 
     public async Task<(bool isValid, string registrationText)> ValidateRegistrationPermitAsync(string regNo, string unitNumber, string streetNumber, string postalCode)
     {
-        bool isValid = true;
-        string registrationText = RegistrationValidationText.Success;
-
-        Body body = new()
+        var body = new Body
         {
             Identifier = regNo,
             Address = new()
@@ -59,88 +50,89 @@ public class PermitValidationService : IPermitValidationService
             }
         };
 
-        Response resp;
         try
         {
             _logger.LogInformation("Calling validate permit.");
-           resp = await _regApiClient.ValidatePermitAsync(body, _apiAccount);
+            var response = await _regApiClient.ValidatePermit(body, _apiAccount ?? string.Empty);
 
-            // If we didn't get a Status field back, then there was an error
-            if (string.IsNullOrEmpty(resp.Status))
+            var errors = response.Errors ?? Array.Empty<Errors>();
+            if (string.IsNullOrEmpty(response.Status))
             {
-                isValid = false;
-                if (resp.Errors.Count == 0)
+                if (errors.Count == 0)
                 {
-                    registrationText = RegistrationValidationText.StatusNotFound;
+                    return (false, RegistrationValidationText.StatusNotFound);
                 }
-                else
-                {
-                    _logger.LogInformation("Validate permit returned an error.");
-                    List<string> errorDetails = resp.Errors
-                        .Select(e => $"{e.Code}:{e.Message}")
-                        .ToList();
 
-                    registrationText = string.Join("\n", resp.Errors.Select(e => $"{e.Code}:{e.Message}"));
-                }
+                _logger.LogInformation("Validate permit returned an error.");
+                var errorDetails = errors.Select(error => $"{error.Code}:{error.Message}");
+                return (false, string.Join("\n", errorDetails));
             }
-            else
-            {
-                _logger.LogInformation("Permit status is: ." + resp.Status);
-                isValid = string.Compare(resp.Status, "ACTIVE", StringComparison.OrdinalIgnoreCase) == 0;
-                registrationText = "200:"+resp.Status;
-            }
+
+            _logger.LogInformation("Permit status is: {PermitStatus}.", response.Status);
+            var isValid = string.Equals(response.Status, "ACTIVE", StringComparison.OrdinalIgnoreCase);
+            return (isValid, $"200:{response.Status}");
         }
-        catch (ApiException<Response2> ex)
+        catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.BadRequest)
         {
-            isValid = false;
-            _logger.LogError($"Error Code: {ex.StatusCode}, Additional Properties: {string.Join(", ", ex.Result.AdditionalProperties)}");
-            // Extract the rootCause from AdditionalProperties
-            if (ex.Result.AdditionalProperties.TryGetValue("rootCause", out var rootCauseObj) && rootCauseObj is string rootCause)
-            {
-                // Use regex to extract all "message" fields
-                var matches = Regex.Matches(rootCause, @"message:(?<message>[^,]+)");
-                if (matches.Count > 0)
-                {
-                    // Combine all messages into a single string separated by commas
-                    var errorMessages = matches.Select(m => m.Groups["message"].Value.TrimEnd(']').Trim());
-                    registrationText = $"{ex.StatusCode}:{string.Join(" ", errorMessages)}";
-                }
-                else
-                {
-                    registrationText = $"{ex.StatusCode}:Unknown error in rootCause.";
-                }
-            }
-            else
-            {
-                registrationText = $"{ex.StatusCode}:Unknown error.";
-            }
-
+            _logger.LogError("Validate permit call returned {StatusCode}.", (int)ex.StatusCode);
+            var errorMessage = ExtractBadRequestMessage(ex.Content);
+            return (false, $"{(int)ex.StatusCode}:{errorMessage}");
         }
         catch (ApiException ex)
         {
-            isValid = false;
-            if(ex.StatusCode == 401)
-            {                
-                registrationText = ex.StatusCode + ":" + RegistrationValidationText.ValidationException401;
-            } 
-            else if (ex.StatusCode == 404)
+            var statusCode = (int)ex.StatusCode;
+            var message = statusCode switch
             {
-                registrationText = ex.StatusCode + ":" + RegistrationValidationText.ValidationException404;
-            }
-            else
-            {
-                registrationText = ex.StatusCode + ":" + RegistrationValidationText.ValidationException;
-            }
-            _logger.LogError($"Validate permit call return {ex.StatusCode}: {ex.Message}");
+                401 => RegistrationValidationText.ValidationException401,
+                404 => RegistrationValidationText.ValidationException404,
+                _ => RegistrationValidationText.ValidationException
+            };
+
+            _logger.LogError("Validate permit call returned {StatusCode}: {Message}", statusCode, ex.Message);
+            return (false, $"{statusCode}:{message}");
         }
         catch (Exception ex)
         {
-            _logger.LogError("Validate permit call threw an exception: " + ex.Message);
-            isValid = false;
-            registrationText = RegistrationValidationText.ValidationException;
+            _logger.LogError("Validate permit call threw an exception: {Message}", ex.Message);
+            return (false, RegistrationValidationText.ValidationException);
+        }
+    }
+
+    private static string ExtractBadRequestMessage(string? content)
+    {
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            return "Unknown error.";
         }
 
-        return (isValid, registrationText);
+        try
+        {
+            using var document = JsonDocument.Parse(content);
+            if (!document.RootElement.TryGetProperty("rootCause", out var rootCauseElement)
+                || rootCauseElement.ValueKind != JsonValueKind.String)
+            {
+                return "Unknown error.";
+            }
+
+            var rootCause = rootCauseElement.GetString();
+            if (string.IsNullOrEmpty(rootCause))
+            {
+                return "Unknown error.";
+            }
+
+            var matches = Regex.Matches(rootCause, @"message:(?<message>[^,]+)");
+            if (matches.Count == 0)
+            {
+                return "Unknown error in rootCause.";
+            }
+
+            var errorMessages = matches.Select(match => match.Groups["message"].Value.TrimEnd(']').Trim());
+            return string.Join(" ", errorMessages);
+        }
+        catch (JsonException)
+        {
+            return "Unknown error.";
+        }
     }
 
     public async Task<(bool isStraaExempt, string registrationText)> CheckStraaExemptionStatus(string rentalAddress)
@@ -172,7 +164,7 @@ public class PermitValidationService : IPermitValidationService
 
         if (isExempt && newAddress.LocationGeometry is not null && newAddress.LocationGeometry is Point point)
         {
-            var containingOrganizationId = await _orgRepo.GetContainingOrganizationId(point);
+            var containingOrganizationId = await _orgRepo.GetContainingOrganizationIdAsync(point);
             if (containingOrganizationId == null)
             {
                 _logger.LogError("Could not determine containing jurisdiction from rental address.");
@@ -181,7 +173,7 @@ public class PermitValidationService : IPermitValidationService
             }
             else
             {
-                var org = await _orgRepo.GetOrganizationByIdAsync(containingOrganizationId.Value);
+                var org = await _orgRepo.GetOrganizationByIdAsync(containingOrganizationId.Value, CancellationToken.None);
                 if (org == null || org.IsStraaExempt == null)
                 {
                     _logger.LogError("Could not determine straaExempt status from the containing jurisdiction.");

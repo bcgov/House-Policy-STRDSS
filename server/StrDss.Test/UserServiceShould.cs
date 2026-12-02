@@ -27,7 +27,7 @@ namespace StrDss.Test
             [Frozen] Mock<ICurrentUser> currentUserMock,
             [Frozen] Mock<IUnitOfWork> unitOfWorkMock,
             [Frozen] Mock<IOrganizationRepository> organizationRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             SetupCurrentUser(currentUserMock);
@@ -36,11 +36,11 @@ namespace StrDss.Test
             SetupOrganizationRepository(organizationRepoMock, organizationDto);
 
             // Act
-            var result = await sut.CreateAccessRequestAsync(dto);
+            var result = await sut.CreateAccessRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Empty(result);
-            unitOfWorkMock.Verify(x => x.Commit(), Times.AtLeastOnce);
+            unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.AtLeastOnce);
         }
 
         [Theory]
@@ -49,14 +49,14 @@ namespace StrDss.Test
             AccessRequestCreateDto dto,
             UserDto userDto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userDto.AccessRequestStatusCd = AccessRequestStatuses.Requested;
-            userRepoMock.Setup(x => x.GetUserByCurrentUser()).ReturnsAsync(userDto);
+            userRepoMock.Setup(x => x.GetUserByCurrentUserAsync(It.IsAny<CancellationToken>())).ReturnsAsync(userDto);
 
             // Act
-            var errors = await sut.CreateAccessRequestAsync(dto);
+            var errors = await sut.CreateAccessRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Single(errors);
@@ -70,15 +70,15 @@ namespace StrDss.Test
             AccessRequestCreateDto dto,
             UserDto userDto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userDto.AccessRequestStatusCd = AccessRequestStatuses.Approved;
             userDto.IsEnabled = false;
-            userRepoMock.Setup(x => x.GetUserByCurrentUser()).ReturnsAsync(userDto);
+            userRepoMock.Setup(x => x.GetUserByCurrentUserAsync(It.IsAny<CancellationToken>())).ReturnsAsync(userDto);
 
             // Act
-            var errors = await sut.CreateAccessRequestAsync(dto);
+            var errors = await sut.CreateAccessRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Single(errors);
@@ -92,14 +92,14 @@ namespace StrDss.Test
             AccessRequestCreateDto dto,
             UserDto userDto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userDto.AccessRequestStatusCd = AccessRequestStatuses.Approved;
-            userRepoMock.Setup(x => x.GetUserByCurrentUser()).ReturnsAsync(userDto);
+            userRepoMock.Setup(x => x.GetUserByCurrentUserAsync(It.IsAny<CancellationToken>())).ReturnsAsync(userDto);
 
             // Act
-            var errors = await sut.CreateAccessRequestAsync(dto);
+            var errors = await sut.CreateAccessRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Single(errors);
@@ -113,13 +113,13 @@ namespace StrDss.Test
         public async Task ValidateAccessRequestCreateDtoAsync_InvalidOrganizationType_ReturnsError(
             AccessRequestCreateDto dto,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
-            orgRepoMock.Setup(x => x.GetOrganizationTypesAsync()).ReturnsAsync(new List<OrganizationTypeDto>());
+            orgRepoMock.Setup(x => x.GetOrganizationTypesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new List<OrganizationTypeDto>());
 
             // Act
-            var errors = await sut.CreateAccessRequestAsync(dto);
+            var errors = await sut.CreateAccessRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Single(errors);
@@ -133,14 +133,14 @@ namespace StrDss.Test
             AccessRequestCreateDto dto,
             OrganizationDto organizationDto,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             SetupOrganizationRepository(orgRepoMock, organizationDto);
             dto.OrganizationName = "";
 
             // Act
-            var errors = await sut.CreateAccessRequestAsync(dto);
+            var errors = await sut.CreateAccessRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Single(errors);
@@ -153,13 +153,13 @@ namespace StrDss.Test
         public async Task DenyAccessRequest_UserNotFound_ReturnsError(
             AccessRequestDenyDto dto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
-            userRepoMock.Setup(x => x.GetUserById(It.IsAny<long>())).ReturnsAsync((UserDto)null!);
+            userRepoMock.Setup(x => x.GetUserByIdAsync(It.IsAny<long>(), It.IsAny<CancellationToken>())).ReturnsAsync((UserDto)null!);
 
             // Act
-            var errors = await sut.DenyAccessRequest(dto);
+            var errors = await sut.DenyAccessRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Single(errors);
@@ -173,14 +173,14 @@ namespace StrDss.Test
             AccessRequestDenyDto dto,
             UserDto userDto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userDto.AccessRequestStatusCd = AccessRequestStatuses.Approved;
-            userRepoMock.Setup(x => x.GetUserById(It.IsAny<long>())).ReturnsAsync(userDto);
+            userRepoMock.Setup(x => x.GetUserByIdAsync(It.IsAny<long>(), It.IsAny<CancellationToken>())).ReturnsAsync(userDto);
 
             // Act
-            var errors = await sut.DenyAccessRequest(dto);
+            var errors = await sut.DenyAccessRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Single(errors);
@@ -194,14 +194,14 @@ namespace StrDss.Test
             AccessRequestDenyDto dto,
             UserDto userDto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userDto.EmailAddressDsc = "";
-            userRepoMock.Setup(x => x.GetUserById(It.IsAny<long>())).ReturnsAsync(userDto);
+            userRepoMock.Setup(x => x.GetUserByIdAsync(It.IsAny<long>(), It.IsAny<CancellationToken>())).ReturnsAsync(userDto);
 
             // Act
-            var errors = await sut.DenyAccessRequest(dto);
+            var errors = await sut.DenyAccessRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Single(errors);
@@ -214,13 +214,13 @@ namespace StrDss.Test
         public async Task ApproveAccessRequest_UserNotFound_ReturnsError(
             AccessRequestApproveDto dto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
-            userRepoMock.Setup(x => x.GetUserById(It.IsAny<long>())).ReturnsAsync((UserDto)null!);
+            userRepoMock.Setup(x => x.GetUserByIdAsync(It.IsAny<long>(), It.IsAny<CancellationToken>())).ReturnsAsync((UserDto)null!);
 
             // Act
-            var errors = await sut.ApproveAccessRequest(dto);
+            var errors = await sut.ApproveAccessRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Single(errors);
@@ -234,14 +234,14 @@ namespace StrDss.Test
             AccessRequestApproveDto dto,
             UserDto userDto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userDto.AccessRequestStatusCd = AccessRequestStatuses.Approved;
-            userRepoMock.Setup(x => x.GetUserById(It.IsAny<long>())).ReturnsAsync(userDto);
+            userRepoMock.Setup(x => x.GetUserByIdAsync(It.IsAny<long>(), It.IsAny<CancellationToken>())).ReturnsAsync(userDto);
 
             // Act
-            var errors = await sut.ApproveAccessRequest(dto);
+            var errors = await sut.ApproveAccessRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Single(errors);
@@ -256,14 +256,14 @@ namespace StrDss.Test
             UserDto userDto,
             [Frozen] Mock<IUserRepository> userRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
-            userRepoMock.Setup(x => x.GetUserById(It.IsAny<long>())).ReturnsAsync(userDto);
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(It.IsAny<long>())).ReturnsAsync((OrganizationDto)null!);
+            userRepoMock.Setup(x => x.GetUserByIdAsync(It.IsAny<long>(), It.IsAny<CancellationToken>())).ReturnsAsync(userDto);
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(It.IsAny<long>(), It.IsAny<CancellationToken>())).ReturnsAsync((OrganizationDto)null!);
 
             // Act
-            var errors = await sut.ApproveAccessRequest(dto);
+            var errors = await sut.ApproveAccessRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Single(errors);
@@ -279,16 +279,16 @@ namespace StrDss.Test
             OrganizationDto orgDto,
             [Frozen] Mock<IUserRepository> userRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,            
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userDto.IdentityProviderNm = "NonIdirProvider";
-            userRepoMock.Setup(x => x.GetUserById(It.IsAny<long>())).ReturnsAsync(userDto);
+            userRepoMock.Setup(x => x.GetUserByIdAsync(It.IsAny<long>(), It.IsAny<CancellationToken>())).ReturnsAsync(userDto);
             orgDto.OrganizationType = OrganizationTypes.BCGov;
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(It.IsAny<long>())).ReturnsAsync(orgDto);
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(It.IsAny<long>(), It.IsAny<CancellationToken>())).ReturnsAsync(orgDto);
 
             // Act
-            var errors = await sut.ApproveAccessRequest(dto);
+            var errors = await sut.ApproveAccessRequestAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Single(errors);
@@ -312,37 +312,39 @@ namespace StrDss.Test
         {
             int callCount = 0;
 
-            userRepoMock.Setup(x => x.GetUserByCurrentUser())
+            userRepoMock.Setup(x => x.GetUserByCurrentUserAsync(It.IsAny<CancellationToken>()))
               .ReturnsAsync(() =>
               {
                   callCount++;
                   return callCount == 1 ? userDto1 : userDto2;
               });
 
-            userRepoMock.Setup(x => x.CreateUserAsync(It.IsAny<UserCreateDto>())).Returns(Task.CompletedTask);
-            userRepoMock.Setup(x => x.GetAdminUsers()).ReturnsAsync(new List<UserDto> { userDto2 });
+            userRepoMock.Setup(x => x.CreateUserAsync(It.IsAny<UserCreateDto>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+            userRepoMock.Setup(x => x.GetAdminUsersAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new List<UserDto> { userDto2 });
         }
 
         private void SetupUnitOfWork(Mock<IUnitOfWork> unitOfWorkMock)
         {
-            unitOfWorkMock.Setup(x => x.Commit()).Verifiable();
+            unitOfWorkMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask).Verifiable();
+            unitOfWorkMock.Setup(x => x.BeginTransactionAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(Mock.Of<Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction>());
         }
 
         private void SetupOrganizationRepository(Mock<IOrganizationRepository> organizationRepoMock, OrganizationDto organizationDto)
         {
-            organizationRepoMock.Setup(x => x.GetOrganizationTypesAsync()).ReturnsAsync(new List<OrganizationTypeDto>
+            organizationRepoMock.Setup(x => x.GetOrganizationTypesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new List<OrganizationTypeDto>
             {
                 new OrganizationTypeDto { OrganizationType = "BCGov", OrganizationTypeNm = "BC Government Component" },
                 new OrganizationTypeDto { OrganizationType = "Platform", OrganizationTypeNm = "Short Term Rental Platform" },
                 new OrganizationTypeDto { OrganizationType = "LG", OrganizationTypeNm = "Local Government" },
             });
 
-            organizationRepoMock.Setup(x => x.GetOrganizationsAsync(It.IsAny<string>())).ReturnsAsync(new List<OrganizationDto>
+            organizationRepoMock.Setup(x => x.GetOrganizationsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<OrganizationDto>
             {
                 organizationDto,
             });
 
-            organizationRepoMock.Setup(x => x.GetOrganizationByIdAsync(It.IsAny<long>())).ReturnsAsync((long id) =>
+            organizationRepoMock.Setup(x => x.GetOrganizationByIdAsync(It.IsAny<long>(), It.IsAny<CancellationToken>())).ReturnsAsync((long id) =>
             {
                 return organizationDto;
             });
@@ -355,20 +357,20 @@ namespace StrDss.Test
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
             [Frozen] Mock<IRoleRepository> roleRepoMock,
             [Frozen] Mock<IUnitOfWork> unitOfWorkMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
-            userRepoMock.Setup(x => x.GetUserById(dto.UserIdentityId)).ReturnsAsync(new UserDto());
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(dto.RepresentedByOrganizationId)).ReturnsAsync(new OrganizationDto());
-            roleRepoMock.Setup(x => x.DoesRoleCdExist(It.IsAny<string>())).ReturnsAsync(true);
+            userRepoMock.Setup(x => x.GetUserByIdAsync(dto.UserIdentityId, It.IsAny<CancellationToken>())).ReturnsAsync(new UserDto());
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(dto.RepresentedByOrganizationId, It.IsAny<CancellationToken>())).ReturnsAsync(new OrganizationDto());
+            roleRepoMock.Setup(x => x.DoesRoleCdExistAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
             // Act
-            var result = await sut.UpdateUserAsync(dto);
+            var result = await sut.UpdateUserAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Empty(result);
-            userRepoMock.Verify(x => x.UpdateUserAsync(dto), Times.Once);
-            unitOfWorkMock.Verify(x => x.Commit(), Times.Once);
+            userRepoMock.Verify(x => x.UpdateUserAsync(dto, It.IsAny<CancellationToken>()), Times.Once);
+            unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Theory]
@@ -376,13 +378,13 @@ namespace StrDss.Test
         public async Task UpdateUserAsync_UserNotFound_ReturnsUserIdentityIdError(
             UserUpdateDto dto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
-            userRepoMock.Setup(x => x.GetUserById(dto.UserIdentityId)).ReturnsAsync((UserDto)null);
+            userRepoMock.Setup(x => x.GetUserByIdAsync(dto.UserIdentityId, It.IsAny<CancellationToken>())).ReturnsAsync((UserDto)null);
 
             // Act
-            var result = await sut.UpdateUserAsync(dto);
+            var result = await sut.UpdateUserAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Contains("userIdentityId", result.Keys);
@@ -396,14 +398,14 @@ namespace StrDss.Test
             UserUpdateDto dto,
             [Frozen] Mock<IUserRepository> userRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
-            userRepoMock.Setup(x => x.GetUserById(dto.UserIdentityId)).ReturnsAsync(new UserDto());
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(dto.RepresentedByOrganizationId)).ReturnsAsync((OrganizationDto)null);
+            userRepoMock.Setup(x => x.GetUserByIdAsync(dto.UserIdentityId, It.IsAny<CancellationToken>())).ReturnsAsync(new UserDto());
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(dto.RepresentedByOrganizationId, It.IsAny<CancellationToken>())).ReturnsAsync((OrganizationDto)null);
 
             // Act
-            var result = await sut.UpdateUserAsync(dto);
+            var result = await sut.UpdateUserAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Contains("representedByOrganizationId", result.Keys);
@@ -418,15 +420,15 @@ namespace StrDss.Test
             [Frozen] Mock<IUserRepository> userRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
             [Frozen] Mock<IRoleRepository> roleRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
-            userRepoMock.Setup(x => x.GetUserById(dto.UserIdentityId)).ReturnsAsync(new UserDto());
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(dto.RepresentedByOrganizationId)).ReturnsAsync(new OrganizationDto());
-            roleRepoMock.Setup(x => x.DoesRoleCdExist(It.IsAny<string>())).ReturnsAsync(false);
+            userRepoMock.Setup(x => x.GetUserByIdAsync(dto.UserIdentityId, It.IsAny<CancellationToken>())).ReturnsAsync(new UserDto());
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(dto.RepresentedByOrganizationId, It.IsAny<CancellationToken>())).ReturnsAsync(new OrganizationDto());
+            roleRepoMock.Setup(x => x.DoesRoleCdExistAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
             // Act
-            var result = await sut.UpdateUserAsync(dto);
+            var result = await sut.UpdateUserAsync(dto, CancellationToken.None);
 
             // Assert
             Assert.Contains("roleCd", result.Keys);

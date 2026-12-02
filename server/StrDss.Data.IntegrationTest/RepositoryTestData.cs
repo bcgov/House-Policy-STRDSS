@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using StrDss.Common;
 using StrDss.Data.Entities;
 
@@ -37,8 +38,18 @@ internal static class RepositoryTestData
     /// </summary>
     public static async Task ResyncIdentitySequenceAsync(DssDbContext context, string table, string column)
     {
-        await context.Database.ExecuteSqlRawAsync(
-            $"SELECT setval(pg_get_serial_sequence('{table}', '{column}'), COALESCE((SELECT MAX({column}) FROM {table}), 0) + 1, false)");
+        using var commandBuilder = new NpgsqlCommandBuilder();
+        var quotedTable = commandBuilder.QuoteIdentifier(table);
+        var quotedColumn = commandBuilder.QuoteIdentifier(column);
+
+        // Escape braces in identifiers because EF formats the raw SQL to substitute parameters.
+        var sqlTable = quotedTable.Replace("{", "{{").Replace("}", "}}");
+        var sqlColumn = quotedColumn.Replace("{", "{{").Replace("}", "}}");
+        var sql = $"SELECT setval(pg_get_serial_sequence({{0}}, {{1}}), COALESCE((SELECT MAX({sqlColumn}) FROM {sqlTable}), 0) + 1, false)";
+
+#pragma warning disable EF1002 // Identifiers are quoted; sequence lookup values are parameters.
+        await context.Database.ExecuteSqlRawAsync(sql, quotedTable, column);
+#pragma warning restore EF1002
     }
 
     public static async Task<DssUserIdentity> AddUserAsync(

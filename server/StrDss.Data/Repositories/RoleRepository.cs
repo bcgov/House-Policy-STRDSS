@@ -4,62 +4,60 @@ using StrDss.Common;
 using StrDss.Data.Entities;
 using StrDss.Model;
 using StrDss.Model.UserDtos;
-using System.Collections.Generic;
-using System.Security;
 
 namespace StrDss.Data.Repositories
 {
     public interface IRoleRepository
     {
-        Task<List<RoleDto>> GetRolesAync();
-        Task<List<PermissionDto>> GetPermissionsAync();
-        Task<RoleDto?> GetRoleAync(string roleCd);
-        Task CreateRoleAsync(RoleUpdateDto role);
-        Task<int> CountActivePermissionIdsAsnyc(IEnumerable<string> permissions);
-        Task<bool> DoesRoleCdExist(string roleCd);
-        Task<bool> DoseRoleWithSamePermissionsExist(string roleCd, IEnumerable<string> permissions);
-        Task UpdateRoleAsync(RoleUpdateDto role);
-        Task DeleteRoleAsync(string roleCd);
+        Task<List<RoleDto>> GetRolesAsync(CancellationToken cancellationToken);
+        Task<List<PermissionDto>> GetPermissionsAsync(CancellationToken cancellationToken);
+        Task<RoleDto?> GetRoleAsync(string roleCd, CancellationToken cancellationToken);
+        Task CreateRoleAsync(RoleUpdateDto role, CancellationToken cancellationToken);
+        Task<int> CountActivePermissionIdsAsync(IEnumerable<string> permissions, CancellationToken cancellationToken);
+        Task<bool> DoesRoleCdExistAsync(string roleCd, CancellationToken cancellationToken);
+        Task<bool> DoesRoleWithSamePermissionsExistAsync(string roleCd, IEnumerable<string> permissions, CancellationToken cancellationToken);
+        Task UpdateRoleAsync(RoleUpdateDto role, CancellationToken cancellationToken);
+        Task DeleteRoleAsync(string roleCd, CancellationToken cancellationToken);
     }
-    public class RoleRepository : RepositoryBase<DssUserRole>, IRoleRepository
+    internal class RoleRepository : RepositoryBase<DssUserRole>, IRoleRepository
     {
         public RoleRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
             : base(dbContext, currentUser, logger)
         {
         }
 
-        public async Task<List<RoleDto>> GetRolesAync()
+        public async Task<List<RoleDto>> GetRolesAsync(CancellationToken cancellationToken)
         {
             return await _dbSet
                 .Select(RoleDto.Projection)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<RoleDto?> GetRoleAync(string roleCd)
+        public async Task<RoleDto?> GetRoleAsync(string roleCd, CancellationToken cancellationToken)
         {
             return await _dbSet
                 .Where(x => x.UserRoleCd == roleCd)
                 .Select(RoleDto.Projection)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
         }
 
-        public async Task<List<PermissionDto>> GetPermissionsAync()
+        public async Task<List<PermissionDto>> GetPermissionsAsync(CancellationToken cancellationToken)
         {
             return await _dbContext.DssUserPrivileges
                 .Select(PermissionDto.Projection)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<int> CountActivePermissionIdsAsnyc(IEnumerable<string> permissions)
+        public async Task<int> CountActivePermissionIdsAsync(IEnumerable<string> permissions, CancellationToken cancellationToken)
         {
-            return await _dbContext.DssUserPrivileges.CountAsync(x => permissions.Contains(x.UserPrivilegeCd));
+            return await _dbContext.DssUserPrivileges.CountAsync(x => permissions.Contains(x.UserPrivilegeCd), cancellationToken);
         }
 
-        public async Task CreateRoleAsync(RoleUpdateDto role)
+        public async Task CreateRoleAsync(RoleUpdateDto role, CancellationToken cancellationToken)
         {
             var roleEntity = role.ToSource();
 
-            await _dbSet.AddAsync(roleEntity);
+            await _dbSet.AddAsync(roleEntity, cancellationToken);
 
             foreach (var permission in role.Permissions)
             {
@@ -73,12 +71,12 @@ namespace StrDss.Data.Repositories
             }
         }
 
-        public async Task<bool> DoesRoleCdExist(string roleCd)
+        public async Task<bool> DoesRoleCdExistAsync(string roleCd, CancellationToken cancellationToken)
         {
-            return await _dbSet.AnyAsync(x => x.UserRoleCd == roleCd);
+            return await _dbSet.AnyAsync(x => x.UserRoleCd == roleCd, cancellationToken);
         }
 
-        public async Task<bool> DoseRoleWithSamePermissionsExist(string roleCd, IEnumerable<string> permissions)
+        public async Task<bool> DoesRoleWithSamePermissionsExistAsync(string roleCd, IEnumerable<string> permissions, CancellationToken cancellationToken)
         {
             // Convert permissions to a sorted list to ensure order does not matter
             var sortedPermissions = permissions.Distinct().OrderBy(p => p).ToList();
@@ -92,16 +90,16 @@ namespace StrDss.Data.Repositories
                     UserRoleCd = g.Key,
                     Permissions = g.Select(rp => rp.UserPrivilegeCd).OrderBy(p => p).ToList()
                 })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             // Check if any role has the same permissions as provided
             return rolesWithPermissions.Any(rwp => rwp.Permissions.SequenceEqual(sortedPermissions));
         }
 
 
-        public async Task UpdateRoleAsync(RoleUpdateDto role)
+        public async Task UpdateRoleAsync(RoleUpdateDto role, CancellationToken cancellationToken)
         {
-            var roleEntity = await _dbSet.Include(x => x.DssUserRolePrivileges).FirstAsync(x => x.UserRoleCd == role.UserRoleCd);
+            var roleEntity = await _dbSet.Include(x => x.DssUserRolePrivileges).FirstAsync(x => x.UserRoleCd == role.UserRoleCd, cancellationToken);
 
             role.ApplyToSource(roleEntity);
 
@@ -121,11 +119,11 @@ namespace StrDss.Data.Repositories
             }
         }
 
-        public async Task DeleteRoleAsync(string roleCd)
+        public async Task DeleteRoleAsync(string roleCd, CancellationToken cancellationToken)
         {
             var roleEntity = await _dbSet
                 .Include(x => x.DssUserRolePrivileges)
-                .FirstAsync(x => x.UserRoleCd == roleCd);
+                .FirstAsync(x => x.UserRoleCd == roleCd, cancellationToken);
 
             roleEntity.DssUserRolePrivileges.Clear();
 

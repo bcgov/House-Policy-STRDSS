@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFramework>net8.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
@@ -14,6 +14,7 @@
 		<PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
 		<PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+		<PackageReference Include="Newtonsoft.Json" />
 		<PackageReference Include="xunit" />
 		<PackageReference Include="xunit.runner.console">
 			<PrivateAssets>all</PrivateAssets>
@@ -27,6 +28,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\StrDss.Api\StrDss.Api.csproj" />
+		<ProjectReference Include="..\StrDss.Hangfire\StrDss.Hangfire.csproj" />
 		<ProjectReference Include="..\StrDss.Model\StrDss.Model.csproj" />
 		<ProjectReference Include="..\StrDss.Service\StrDss.Service.csproj" />
 	</ItemGroup>

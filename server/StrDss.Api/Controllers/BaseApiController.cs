@@ -4,6 +4,7 @@ using StrDss.Model;
 
 namespace StrDss.Api.Controllers
 {
+    [ApiController]
     public class BaseApiController : ControllerBase
     {
         protected ICurrentUser _currentUser;

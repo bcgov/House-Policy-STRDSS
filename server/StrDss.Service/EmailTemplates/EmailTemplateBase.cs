@@ -41,7 +41,7 @@ namespace StrDss.Service.EmailTemplates
             return "";
         }
 
-        public async Task<string> SendEmail()
+        public async Task<string> SendEmailAsync(CancellationToken cancellationToken)
         {
             var emailContent = new EmailContent
             {
@@ -55,7 +55,7 @@ namespace StrDss.Service.EmailTemplates
                 Attachments = Attachments,
             };
 
-            return await _emailService.SendEmailAsync(emailContent);
+            return await _emailService.SendEmailAsync(emailContent, cancellationToken);
         }
     }
 }

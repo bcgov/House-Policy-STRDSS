@@ -13,13 +13,13 @@ namespace StrDss.Service
 {
     public interface IBizLicenceService
     {
-        Task<BizLicenceDto?> GetBizLicence(long businessLicenceId);
+        Task<BizLicenceDto?> GetBizLicenceAsync(long businessLicenceId, CancellationToken cancellationToken);
         Task ProcessBizLicenceUploadMainAsync(DssUploadDelivery upload);
-        Task<(long?, string?)> GetMatchingBusinessLicenceIdAndNo(long orgId, string effectiveBizLicNo);
-        Task<List<BizLicenceSearchDto>> SearchBizLicence(long orgId, string bizLicNo);
+        Task<(long?, string?)> GetMatchingBusinessLicenceIdAndNoAsync(long orgId, string effectiveBizLicNo, CancellationToken cancellationToken);
+        Task<List<BizLicenceSearchDto>> SearchBizLicenceAsync(long orgId, string bizLicNo, CancellationToken cancellationToken);
 
     }
-    public class BizLicenceService : ServiceBase, IBizLicenceService
+    internal class BizLicenceService : ServiceBase, IBizLicenceService
     {
         private IBizLicenceRepository _bizLicenceRepo;
         private IUploadDeliveryRepository _uploadRepo;
@@ -41,16 +41,16 @@ namespace StrDss.Service
             _listingService = listingService;
         }
 
-        public async Task<BizLicenceDto?> GetBizLicence(long businessLicenceId)
+        public async Task<BizLicenceDto?> GetBizLicenceAsync(long businessLicenceId, CancellationToken cancellationToken)
         {
-            return await _bizLicenceRepo.GetBizLicence(businessLicenceId);
+            return await _bizLicenceRepo.GetBizLicenceAsync(businessLicenceId, cancellationToken);
         }
 
         public async Task ProcessBizLicenceUploadMainAsync(DssUploadDelivery upload)
         {
             if (!_validator.CommonCodes.Any())
             {
-                _validator.CommonCodes = await _codeSetRepo.LoadCodeSetAsync();
+                _validator.CommonCodes = await _codeSetRepo.LoadCodeSetAsync(CancellationToken.None);
             }
 
             var processStopwatch = Stopwatch.StartNew();
@@ -63,7 +63,7 @@ namespace StrDss.Service
 
             await ProcessBizLicenceUploadSubAsync(upload);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
 
             _logger.LogInformation($"Processed business licences and saved to a temporary table: {processStopwatch.Elapsed.TotalSeconds} seconds");
 
@@ -94,12 +94,11 @@ namespace StrDss.Service
             foreach (var lineToProcess in linesToProcess)
             {
                 var uploadLine = await _uploadRepo.GetUploadLineAsync(upload.UploadDeliveryId, lineToProcess.OrgCd, lineToProcess.SourceRecordNo);
-                var errors = new Dictionary<string, List<string>>();
-                var csvConfig = CsvHelperUtils.GetConfig(errors, false);
+                var csvOptions = CsvHelperUtils.GetOptions();
 
                 var csv = header + Environment.NewLine + uploadLine!.SourceLineTxt;
                 var textReader = new StringReader(csv);
-                var csvReader = new CsvReader(textReader, csvConfig);
+                var csvReader = CsvReader.Create(textReader, csvOptions);
 
                 var (orgCd, sourceRecordNo) = await ProcessLine(upload, header, uploadLine, csvReader);
                 processedCount++;
@@ -114,7 +113,7 @@ namespace StrDss.Service
             upload.UploadLinesError = errorCount;
             upload.RegistrationLinesSuccess = 0;
             upload.RegistrationLinesError = 0;
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
         }
 
         private async Task<(string orgCd, string sourceRecordNo)> ProcessLine(DssUploadDelivery upload, string header, DssUploadLine line, CsvReader csvReader)
@@ -123,11 +122,7 @@ namespace StrDss.Service
 
             csvReader.Read();
 
-            csvReader.ReadHeader();
-
-            csvReader.Read();
-
-            var row = csvReader.GetRecord<BizLicenceRowUntyped>(); 
+            var row = csvReader.GetRecord<BizLicenceRowUntyped>();
 
             var org = await _orgRepo.GetOrganizationByOrgCdAsync(row.OrgCd);
 
@@ -172,14 +167,14 @@ namespace StrDss.Service
             uploadLine.IsProcessed = true;
         }
 
-        public async Task<(long?, string?)> GetMatchingBusinessLicenceIdAndNo(long orgId, string effectiveBizLicNo)
+        public async Task<(long?, string?)> GetMatchingBusinessLicenceIdAndNoAsync(long orgId, string effectiveBizLicNo, CancellationToken cancellationToken)
         {
-            return await _bizLicenceRepo.GetMatchingBusinessLicenceIdAndNo(orgId, effectiveBizLicNo);
+            return await _bizLicenceRepo.GetMatchingBusinessLicenceIdAndNoAsync(orgId, effectiveBizLicNo, cancellationToken);
         }
 
-        public async Task<List<BizLicenceSearchDto>> SearchBizLicence(long orgId, string bizLicNo)
+        public async Task<List<BizLicenceSearchDto>> SearchBizLicenceAsync(long orgId, string bizLicNo, CancellationToken cancellationToken)
         {
-            return await _bizLicenceRepo.SearchBizLicence(orgId, bizLicNo);
+            return await _bizLicenceRepo.SearchBizLicenceAsync(orgId, bizLicNo, cancellationToken);
         }
     }
 }

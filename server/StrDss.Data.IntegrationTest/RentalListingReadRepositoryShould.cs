@@ -18,7 +18,7 @@ public class RentalListingReadRepositoryShould : RentalListingQueryTestBase
     {
         var interceptor = new ExecuteReaderAsyncCountingInterceptor();
         await using var context = CreateDbContext(interceptor);
-        var result = await CreateRepository(context).GetRentalListing(401, loadHistory);
+        var result = await CreateRepository(context).GetRentalListingAsync(401, loadHistory, CancellationToken.None);
 
         Assert.NotNull(result);
         Assert.NotEmpty(result.Hosts);
@@ -46,7 +46,7 @@ public class RentalListingReadRepositoryShould : RentalListingQueryTestBase
         var source = await DbContext.DssRentalListingVws.AsNoTracking()
             .FirstAsync(x => x.TakeDownReason == TakeDownReasonStatus.InvalidRegistration && x.LastActionDtm != null);
         await using var context = CreateDbContext();
-        var result = await CreateRepository(context).GetRentalListing(source.RentalListingId!.Value, false);
+        var result = await CreateRepository(context).GetRentalListingAsync(source.RentalListingId!.Value, false, CancellationToken.None);
         Assert.NotNull(result);
         Assert.Equal("Reg Check Failed", result.LastActionNm);
         Assert.Equal(DateUtils.ConvertUtcToPacificTime(source.LastActionDtm!.Value), result.LastActionDtm);
@@ -59,7 +59,7 @@ public class RentalListingReadRepositoryShould : RentalListingQueryTestBase
         CurrentUser.OrganizationId = long.MaxValue;
         var interceptor = new ExecuteReaderAsyncCountingInterceptor();
         await using var context = CreateDbContext(interceptor);
-        Assert.Null(await CreateRepository(context).GetRentalListing(401));
+        Assert.Null(await CreateRepository(context).GetRentalListingAsync(401, true, CancellationToken.None));
         Assert.Equal(1, interceptor.ReadersExecuted);
     }
 
@@ -70,7 +70,7 @@ public class RentalListingReadRepositoryShould : RentalListingQueryTestBase
     {
         var interceptor = new ExecuteReaderAsyncCountingInterceptor();
         await using var context = CreateDbContext(interceptor);
-        var result = await CreateRepository(context).GetRentalListingForTakedownAction(401, includeEmails);
+        var result = await CreateRepository(context).GetRentalListingForTakedownActionAsync(401, includeEmails, CancellationToken.None);
         Assert.NotNull(result);
         Assert.Equal(includeEmails ? 3 : 2, interceptor.ReadersExecuted);
         if (includeEmails)
@@ -136,9 +136,9 @@ public class RentalListingReadRepositoryShould : RentalListingQueryTestBase
         var interceptor = new ExecuteReaderAsyncCountingInterceptor();
         await using var context = CreateDbContext(interceptor);
         var repository = CreateRepository(context);
-        Assert.NotNull(await repository.GetRetalListingExportAsync(extract.RentalListingExtractId));
-        Assert.NotNull(await repository.GetRetalListingExportByNameAsync(extract.RentalListingExtractNm));
-        var list = await repository.GetRetalListingExportsAsync();
+        Assert.NotNull(await repository.GetRetalListingExportAsync(extract.RentalListingExtractId, CancellationToken.None));
+        Assert.NotNull(await repository.GetRetalListingExportByNameAsync(extract.RentalListingExtractNm, CancellationToken.None));
+        var list = await repository.GetRetalListingExportsAsync(CancellationToken.None);
         Assert.All(list, x => Assert.Equal(localGovernment ? (long?)CurrentUser.OrganizationId : null, x.FilteringOrganizationId));
         Assert.Equal(3, interceptor.ReadersExecuted);
         Assert.Empty(context.ChangeTracker.Entries());
@@ -148,7 +148,7 @@ public class RentalListingReadRepositoryShould : RentalListingQueryTestBase
     public async Task GetAddressChangeHistoryAsync_LoadsAndOrdersAddressHistory()
     {
         await using var context = CreateDbContext();
-        var history = await CreateRepository(context).GetAddressChangeHistoryAsync(401);
+        var history = await CreateRepository(context).GetAddressChangeHistoryAsync(401, CancellationToken.None);
         Assert.NotEmpty(history);
         Assert.Equal(history.Select(x => x.Date).OrderByDescending(x => x), history.Select(x => x.Date));
         Assert.All(history, x => Assert.False(string.IsNullOrWhiteSpace(x.Type)));
@@ -160,15 +160,15 @@ public class RentalListingReadRepositoryShould : RentalListingQueryTestBase
         var interceptor = new ExecuteReaderAsyncCountingInterceptor();
         await using var context = CreateDbContext(interceptor);
         var repository = CreateRepository(context);
-        Assert.Null(await repository.GetRentalListing(long.MaxValue));
+        Assert.Null(await repository.GetRentalListingAsync(long.MaxValue, true, CancellationToken.None));
         Assert.Equal(1, interceptor.ReadersExecuted);
-        Assert.Null(await repository.GetRentalListingForTakedownAction(long.MaxValue, true));
+        Assert.Null(await repository.GetRentalListingForTakedownActionAsync(long.MaxValue, true, CancellationToken.None));
         Assert.Equal(2, interceptor.ReadersExecuted);
-        Assert.Empty(await repository.GetAddressChangeHistoryAsync(long.MaxValue));
+        Assert.Empty(await repository.GetAddressChangeHistoryAsync(long.MaxValue, CancellationToken.None));
         Assert.Equal(3, interceptor.ReadersExecuted);
-        Assert.Null(await repository.GetRetalListingExportAsync(long.MaxValue));
+        Assert.Null(await repository.GetRetalListingExportAsync(long.MaxValue, CancellationToken.None));
         Assert.Equal(4, interceptor.ReadersExecuted);
-        Assert.Null(await repository.GetRetalListingExportByNameAsync("missing' OR 1=1; --"));
+        Assert.Null(await repository.GetRetalListingExportByNameAsync("missing' OR 1=1; --", CancellationToken.None));
         Assert.Equal(5, interceptor.ReadersExecuted);
         await Assert.ThrowsAsync<InvalidOperationException>(() => repository.GetRentalListingToExport(long.MaxValue));
         Assert.Equal(6, interceptor.ReadersExecuted);

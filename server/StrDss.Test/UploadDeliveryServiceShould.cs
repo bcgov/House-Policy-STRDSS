@@ -1,14 +1,11 @@
 ﻿using AutoFixture.Xunit2;
-using CsvHelper.Configuration;
 using Moq;
 using StrDss.Common;
 using StrDss.Data.Entities;
 using StrDss.Data.Repositories;
 using StrDss.Model.OrganizationDtos;
-using System.Globalization;
 using Xunit;
 using StrDss.Service;
-using System.IO;
 
 namespace StrDss.Test
 {
@@ -36,19 +33,19 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "202403";
             var regex = RegexDefs.GetRegexInfo(RegexDefs.YearMonth);
             var errors = new Dictionary<string, List<string>>();
 
-            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsnyc(It.IsAny<DateOnly>(), orgId, hashValue)).ReturnsAsync(false);
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId)).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
-            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId)).ReturnsAsync(new List<string>());
+            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsync(It.IsAny<DateOnly>(), orgId, hashValue, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
+            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new List<string>());
 
             // Act
-            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines);
+            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines, CancellationToken.None);
 
             // Assert
             Assert.Contains("ReportPeriod", result.Keys);
@@ -66,19 +63,19 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
              var reportPeriod = "";
             var regex = RegexDefs.GetRegexInfo(RegexDefs.YearMonth);
             var errors = new Dictionary<string, List<string>>();
 
-            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsnyc(It.IsAny<DateOnly>(), orgId, hashValue)).ReturnsAsync(false);
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId)).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
-            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId)).ReturnsAsync(new List<string>());
+            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsync(It.IsAny<DateOnly>(), orgId, hashValue, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
+            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new List<string>());
 
             // Act
-            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines);
+            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines, CancellationToken.None);
 
             // Assert
             Assert.Contains("ReportPeriod", result.Keys);
@@ -95,18 +92,18 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = $"{DateTime.UtcNow.ToString("yyyy-MM")}";
             var errors = new Dictionary<string, List<string>>();
 
-            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsnyc(It.IsAny<DateOnly>(), orgId, hashValue)).ReturnsAsync(false);
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId)).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
-            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId)).ReturnsAsync(new List<string>());
+            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsync(It.IsAny<DateOnly>(), orgId, hashValue, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
+            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new List<string>());
 
             // Act
-            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines);
+            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines, CancellationToken.None);
 
             // Assert
             Assert.Contains("ReportPeriod", result.Keys);
@@ -123,18 +120,18 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
             var errors = new Dictionary<string, List<string>>();
 
-            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsnyc(It.IsAny<DateOnly>(), orgId, hashValue)).ReturnsAsync(true);
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId)).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
-            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId)).ReturnsAsync(new List<string>());
+            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsync(It.IsAny<DateOnly>(), orgId, hashValue, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
+            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new List<string>());
 
             // Act
-            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines);
+            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines, CancellationToken.None);
 
             // Assert
             Assert.Contains("File", result.Keys);
@@ -150,22 +147,21 @@ namespace StrDss.Test
            List<DssUploadLine> uploadLines,
            [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
            [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-           UploadDeliveryService listingService)
+           [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
             var platform = new OrganizationDto { OrganizationType = OrganizationTypes.Platform };
             var validOrgCds = new List<string> { "ORG1", "ORG2" };
-            var csvConfig = new CsvConfiguration(CultureInfo.InvariantCulture);
 
-            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsnyc(It.IsAny<DateOnly>(), orgId, hashValue)).ReturnsAsync(false);
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId)).ReturnsAsync(platform);
-            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId)).ReturnsAsync(validOrgCds);
+            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsync(It.IsAny<DateOnly>(), orgId, hashValue, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(platform);
+            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(validOrgCds);
 
             using StringReader textReader = GetCsvData(reportPeriod);
 
             // Act
-            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines);
+            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines, CancellationToken.None);
 
             // Assert
             Assert.Empty(result);
@@ -181,15 +177,15 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
-            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsnyc(It.IsAny<DateOnly>(), It.IsAny<long>(), hashValue)).ReturnsAsync(false);
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(It.IsAny<long>())).ReturnsAsync(null as OrganizationDto);
+            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsync(It.IsAny<DateOnly>(), It.IsAny<long>(), hashValue, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(It.IsAny<long>(), It.IsAny<CancellationToken>())).ReturnsAsync(null as OrganizationDto);
 
             // Act
-            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines);
+            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines, CancellationToken.None);
 
             // Assert
             Assert.Contains("OrganizationId", result.Keys);
@@ -205,7 +201,7 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
@@ -214,12 +210,12 @@ namespace StrDss.Test
             textReader = new StringReader(csvData);
             var errors = new Dictionary<string, List<string>>();
 
-            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsnyc(It.IsAny<DateOnly>(), orgId, hashValue)).ReturnsAsync(false);
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId)).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
-            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId)).ReturnsAsync(new List<string>());
+            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsync(It.IsAny<DateOnly>(), orgId, hashValue, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
+            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new List<string>());
 
             // Act
-            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines);
+            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines, CancellationToken.None);
 
             // Assert
             Assert.Contains("rpt_period", result.Keys);
@@ -235,7 +231,7 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
@@ -244,12 +240,12 @@ namespace StrDss.Test
             textReader = new StringReader(csvData);
             var errors = new Dictionary<string, List<string>>();
 
-            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsnyc(It.IsAny<DateOnly>(), orgId, hashValue)).ReturnsAsync(false);
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId)).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
-            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId)).ReturnsAsync(new List<string>());
+            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsync(It.IsAny<DateOnly>(), orgId, hashValue, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
+            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new List<string>());
 
             // Act
-            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines);
+            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines, CancellationToken.None);
 
             // Assert
             Assert.Contains("rpt_period", result.Keys);
@@ -263,7 +259,7 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
@@ -272,12 +268,12 @@ namespace StrDss.Test
             var textReader = new StringReader(csvData);
             var errors = new Dictionary<string, List<string>>();
 
-            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsnyc(It.IsAny<DateOnly>(), orgId, hashValue)).ReturnsAsync(false);
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId)).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
-            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId)).ReturnsAsync(new List<string>());
+            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsync(It.IsAny<DateOnly>(), orgId, hashValue, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
+            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new List<string>());
 
             // Act
-            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines);
+            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines, CancellationToken.None);
 
             // Assert
             Assert.Contains("org_cd", result.Keys);
@@ -291,22 +287,21 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
             var platform = new OrganizationDto { OrganizationType = OrganizationTypes.Platform };
             var validOrgCds = new List<string> { "ORG1", "ORG3" };
-            var csvConfig = new CsvConfiguration(CultureInfo.InvariantCulture);
 
-            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsnyc(It.IsAny<DateOnly>(), orgId, hashValue)).ReturnsAsync(false);
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId)).ReturnsAsync(platform);
-            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId)).ReturnsAsync(validOrgCds);
+            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsync(It.IsAny<DateOnly>(), orgId, hashValue, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(platform);
+            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(validOrgCds);
 
             using StringReader textReader = GetCsvData(reportPeriod);
 
             // Act
-            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines);
+            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines, CancellationToken.None);
 
             // Assert
             Assert.Contains("org_cd", result.Keys);
@@ -321,7 +316,7 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
@@ -331,12 +326,12 @@ namespace StrDss.Test
 
             var errors = new Dictionary<string, List<string>>();
 
-            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsnyc(It.IsAny<DateOnly>(), orgId, hashValue)).ReturnsAsync(false);
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId)).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
-            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId)).ReturnsAsync(new List<string>());
+            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsync(It.IsAny<DateOnly>(), orgId, hashValue, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
+            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new List<string>());
 
             // Act
-            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines);
+            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines, CancellationToken.None);
 
             // Assert
             Assert.Contains("listing_id", result.Keys);
@@ -351,7 +346,7 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
@@ -360,12 +355,12 @@ namespace StrDss.Test
             textReader = new StringReader(csvData);
             var errors = new Dictionary<string, List<string>>();
 
-            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsnyc(It.IsAny<DateOnly>(), orgId, hashValue)).ReturnsAsync(false);
-            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId)).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
-            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId)).ReturnsAsync(new List<string>());
+            uploadRepoMock.Setup(x => x.IsDuplicateRentalReportUploadAsync(It.IsAny<DateOnly>(), orgId, hashValue, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+            orgRepoMock.Setup(x => x.GetOrganizationByIdAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new OrganizationDto { OrganizationType = OrganizationTypes.Platform });
+            orgRepoMock.Setup(x => x.GetManagingOrgCdsAsync(orgId, It.IsAny<CancellationToken>())).ReturnsAsync(new List<string>());
 
             // Act
-            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines);
+            var (result, header) = await listingService.ValidateAndParseUploadAsync(reportPeriod, orgId, reportType, hashValue, mandatoryFields, textReader, uploadLines, CancellationToken.None);
 
             // Assert
             Assert.Contains("listing_id", result.Keys);

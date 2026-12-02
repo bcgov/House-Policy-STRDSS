@@ -1,7 +1,6 @@
 ﻿using System.Globalization;
 using System.Security.Claims;
 using System.Text.Json.Serialization;
-using NetTopologySuite.Noding;
 using StrDss.Common;
 
 namespace StrDss.Model

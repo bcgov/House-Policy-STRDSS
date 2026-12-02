@@ -1,0 +1,14 @@
+{
+  "openApiPath": "registration-api.yaml",
+  "namespace": "StrDss.Service.HttpClients",
+  "naming": {
+	"useOpenApiTitle": false,
+	"interfaceName": "RegistrationApiClient"
+  },
+  "useCancellationTokens": true,
+  "generateOperationHeaders": true,
+  "includePathMatches": [
+	"^/permits/:validatePermit$"
+  ],
+  "noLogging": true
+}

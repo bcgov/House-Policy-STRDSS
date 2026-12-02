@@ -8,19 +8,19 @@ namespace StrDss.Data.Repositories
 {
     public interface IEmailMessageRepository
     {
-        Task AddEmailMessage(DssEmailMessage message);
+        Task AddEmailMessageAsync(DssEmailMessage message, CancellationToken cancellationToken);
         Task<List<DssEmailMessage>> GetTakedownRequestEmailsToBatch();
     }
-    public class EmailMessageRepository : RepositoryBase<DssEmailMessage>, IEmailMessageRepository
+    internal class EmailMessageRepository : RepositoryBase<DssEmailMessage>, IEmailMessageRepository
     {
         public EmailMessageRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
             : base(dbContext, currentUser, logger)
         {
         }
 
-        public async Task AddEmailMessage(DssEmailMessage message)
+        public async Task AddEmailMessageAsync(DssEmailMessage message, CancellationToken cancellationToken)
         {
-            await _dbSet.AddAsync(message);
+            await _dbSet.AddAsync(message, cancellationToken);
         }
 
         public async Task<List<DssEmailMessage>> GetTakedownRequestEmailsToBatch()

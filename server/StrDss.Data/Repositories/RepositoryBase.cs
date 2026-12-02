@@ -11,9 +11,9 @@ namespace StrDss.Data.Repositories
     public interface IRepositoryBase<TEntity>
         where TEntity : class
     {
-        Task<PagedDto<TOutput>> Page<TInput, TOutput>(IQueryable<TInput> list, int pageSize, int pageNumber, string orderBy, string direction, Expression<Func<TInput, TOutput>> projection, string extraSort = "", bool count = true);
+        Task<PagedDto<TOutput>> PageAsync<TInput, TOutput>(IQueryable<TInput> list, int pageSize, int pageNumber, string orderBy, string direction, Expression<Func<TInput, TOutput>> projection, CancellationToken cancellationToken, string extraSort = "", bool count = true);
     }
-    public class RepositoryBase<TEntity> : IRepositoryBase<TEntity>
+    internal class RepositoryBase<TEntity> : IRepositoryBase<TEntity>
         where TEntity : class
     {
         protected DbSet<TEntity> _dbSet { get; private set; }
@@ -39,12 +39,12 @@ namespace StrDss.Data.Repositories
             return (T)_dbContext.Entry(entity).CurrentValues.ToObject();
         }
 
-        public async Task<PagedDto<TOutput>> Page<TInput, TOutput>(IQueryable<TInput> list, int pageSize, int pageNumber, string orderBy, string direction, Expression<Func<TInput, TOutput>> projection, string extraSort = "", bool count = true)
+        public async Task<PagedDto<TOutput>> PageAsync<TInput, TOutput>(IQueryable<TInput> list, int pageSize, int pageNumber, string orderBy, string direction, Expression<Func<TInput, TOutput>> projection, CancellationToken cancellationToken, string extraSort = "", bool count = true)
         {
             var stopwatch = Stopwatch.StartNew();
             int? totalRecords = null;
 
-            if (count) totalRecords = await list.CountAsync();
+            if (count) totalRecords = await list.CountAsync(cancellationToken);
 
             if (pageNumber <= 0) pageNumber = 1;
 
@@ -78,7 +78,7 @@ namespace StrDss.Data.Repositories
 
             stopwatch.Restart();
 
-            var outputList = await pagedList.Select(projection).ToListAsync();
+            var outputList = await pagedList.Select(projection).ToListAsync(cancellationToken);
 
             stopwatch.Stop();
 

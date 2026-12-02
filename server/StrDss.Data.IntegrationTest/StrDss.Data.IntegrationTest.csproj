@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <IsPackable>false</IsPackable>
@@ -20,6 +20,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\StrDss.Data\StrDss.Data.csproj" />
+        <ProjectReference Include="..\StrDss.Hangfire\StrDss.Hangfire.csproj" />
     </ItemGroup>
 
     <ItemGroup>

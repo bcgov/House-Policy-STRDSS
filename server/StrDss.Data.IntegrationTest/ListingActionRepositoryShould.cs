@@ -56,7 +56,7 @@ public class ListingActionRepositoryShould : DatabaseTestBase
                 ActionShortNm = "Notice",
                 ActionLongNm = "Notice of takedown sent",
                 TakedownReason = "Not registered"
-            });
+            }, CancellationToken.None);
 
             Assert.False(await DbContext.DssRentalListingActions.AnyAsync(x => x.RentalListingId == listing.RentalListingId));
             context.SaveChanges();
@@ -100,8 +100,8 @@ public class ListingActionRepositoryShould : DatabaseTestBase
         await using var context = CreateDbContext();
         var repository = CreateRepository(context);
 
-        Assert.True(await repository.ActionExistsForEmailAsync(sourceEmail.EmailMessageId));
-        Assert.False(await repository.ActionExistsForEmailAsync(unrelatedEmail.EmailMessageId));
-        Assert.False(await repository.ActionExistsForEmailAsync(long.MaxValue));
+        Assert.True(await repository.ActionExistsForEmailAsync(sourceEmail.EmailMessageId, CancellationToken.None));
+        Assert.False(await repository.ActionExistsForEmailAsync(unrelatedEmail.EmailMessageId, CancellationToken.None));
+        Assert.False(await repository.ActionExistsForEmailAsync(long.MaxValue, CancellationToken.None));
     }
 }

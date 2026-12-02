@@ -12,15 +12,13 @@ namespace StrDss.Api.Authentication
     {
         private ICurrentUser _currentUser;
         private IUserService _userService;
-        private IRoleService _roleService;
         private readonly ILogger<StrDssLogger> _logger;
         private readonly IMemoryCacheService _memoryCache;
 
-        public ApsJwtBearerEvents(ICurrentUser currentUser, IUserService userService, IRoleService roleService, ILogger<StrDssLogger> logger, IMemoryCacheService memoryCache) : base()
+        public ApsJwtBearerEvents(ICurrentUser currentUser, IUserService userService, ILogger<StrDssLogger> logger, IMemoryCacheService memoryCache) : base()
         {
             _currentUser = currentUser;
             _userService = userService;
-            _roleService = roleService;
             _logger = logger;
             _memoryCache = memoryCache;
         }

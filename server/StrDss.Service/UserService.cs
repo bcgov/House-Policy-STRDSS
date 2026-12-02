@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using StrDss.Common;
 using StrDss.Data;
@@ -14,23 +13,23 @@ namespace StrDss.Service
 {
     public interface IUserService
     {
-        Task<PagedDto<UserListtDto>> GetUserListAsync(string status, string search, long? orgranizationId, int pageSize, int pageNumber, string orderBy, string direction);
+        Task<PagedDto<UserListtDto>> GetUserListAsync(string status, string search, long? orgranizationId, int pageSize, int pageNumber, string orderBy, string direction, CancellationToken cancellationToken);
         Task<(UserDto? user, List<string> permissions)> GetUserByGuidAsync(Guid guid);
         Task<(UserDto? user, List<string> permissions)> GetUserByCurrentUserAsync();
-        Task<Dictionary<string, List<string>>> CreateAccessRequestAsync(AccessRequestCreateDto dto);
-        Task<Dictionary<string, List<string>>> DenyAccessRequest(AccessRequestDenyDto dto);
-        Task<Dictionary<string, List<string>>> ApproveAccessRequest(AccessRequestApproveDto dto);
-        Task<Dictionary<string, List<string>>> UpdateIsEnabled(UpdateIsEnabledDto dto);
-        Task<List<DropdownStrDto>> GetAccessRequestStatuses();
-        Task<Dictionary<string, List<string>>> AcceptTermsConditions();
+        Task<Dictionary<string, List<string>>> CreateAccessRequestAsync(AccessRequestCreateDto dto, CancellationToken cancellationToken);
+        Task<Dictionary<string, List<string>>> DenyAccessRequestAsync(AccessRequestDenyDto dto, CancellationToken cancellationToken);
+        Task<Dictionary<string, List<string>>> ApproveAccessRequestAsync(AccessRequestApproveDto dto, CancellationToken cancellationToken);
+        Task<Dictionary<string, List<string>>> UpdateIsEnabledAsync(UpdateIsEnabledDto dto, CancellationToken cancellationToken);
+        Task<List<DropdownStrDto>> GetAccessRequestStatusesAsync(CancellationToken cancellationToken);
+        Task<Dictionary<string, List<string>>> AcceptTermsConditionsAsync(CancellationToken cancellationToken);
         Task UpdateBceidUserInfo(long userId, string firstName, string LastName);
-        Task<UserDto?> GetUserByIdAsync(long userId);
-        Task<Dictionary<string, List<string>>> UpdateUserAsync(UserUpdateDto dto);
-        Task<BceidAccount?> GetBceidUserInfo();
-        Task<(Dictionary<string, List<string>>, long)> CreateApsUserAsync(ApsUserCreateDto dto);
+        Task<UserDto?> GetUserByIdAsync(long userId, CancellationToken cancellationToken);
+        Task<Dictionary<string, List<string>>> UpdateUserAsync(UserUpdateDto dto, CancellationToken cancellationToken);
+        Task<BceidAccount?> GetBceidUserInfoAsync(CancellationToken cancellationToken);
+        Task<(Dictionary<string, List<string>>, long)> CreateApsUserAsync(ApsUserCreateDto dto, CancellationToken cancellationToken);
         Task<(UserDto? user, List<string> permissions)> GetUserByDisplayNameAsync(string displayName);
     }
-    public class UserService : ServiceBase, IUserService
+    internal class UserService : ServiceBase, IUserService
     {
         private IUserRepository _userRepo;
         private IOrganizationRepository _orgRepo;
@@ -51,9 +50,9 @@ namespace StrDss.Service
             _roleRepo = roleRepo;
         }
 
-        public async Task<PagedDto<UserListtDto>> GetUserListAsync(string status, string search, long? orgranizationId, int pageSize, int pageNumber, string orderBy, string direction)
+        public async Task<PagedDto<UserListtDto>> GetUserListAsync(string status, string search, long? orgranizationId, int pageSize, int pageNumber, string orderBy, string direction, CancellationToken cancellationToken)
         {
-            return await _userRepo.GetUserListAsync(status, search, orgranizationId, pageSize, pageNumber, orderBy, direction);
+            return await _userRepo.GetUserListAsync(status, search, orgranizationId, pageSize, pageNumber, orderBy, direction, cancellationToken);
         }
 
         public async Task<(UserDto? user, List<string> permissions)> GetUserByGuidAsync(Guid guid)
@@ -71,9 +70,9 @@ namespace StrDss.Service
             return await _userRepo.GetUserAndPermissionsByDisplayNameAsync(displayName);
         }
 
-        public async Task<Dictionary<string, List<string>>> CreateAccessRequestAsync(AccessRequestCreateDto dto)
+        public async Task<Dictionary<string, List<string>>> CreateAccessRequestAsync(AccessRequestCreateDto dto, CancellationToken cancellationToken)
         {
-            var (errors, userDto) = await ValidateAccessRequestCreateDtoAsync(dto);
+            var (errors, userDto) = await ValidateAccessRequestCreateDtoAsync(dto, cancellationToken);
 
             if (errors.Count > 0)
             {
@@ -84,7 +83,7 @@ namespace StrDss.Service
             {
                 try
                 {
-                    var (error, account) = await _bceid.GetBceidAccountCachedAsync(_currentUser.UserGuid, "", StrDssIdProviders.BceidBusiness, _currentUser.UserGuid, _currentUser.IdentityProviderNm);
+                    var (error, account) = await _bceid.GetBceidAccountCachedAsync(_currentUser.UserGuid, "", StrDssIdProviders.BceidBusiness, _currentUser.UserGuid, _currentUser.IdentityProviderNm, cancellationToken);
 
                     if (account == null)
                     {
@@ -96,6 +95,10 @@ namespace StrDss.Service
                         _currentUser.FirstName = account.FirstName;
                         _currentUser.LastName = account.LastName;
                     }
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
                 }
                 catch (Exception ex)
                 {
@@ -123,7 +126,7 @@ namespace StrDss.Service
                     TermsAcceptanceDtm = _currentUser.IdentityProviderNm == StrDssIdProviders.Idir ? DateTime.UtcNow : null, // no need for the idir user to accept the term
                 };
 
-                await _userRepo.CreateUserAsync(userCreateDto);
+                await _userRepo.CreateUserAsync(userCreateDto, cancellationToken);
             }
             else
             {
@@ -139,16 +142,16 @@ namespace StrDss.Service
                 userDto.BusinessNm = _currentUser.BusinessNm;
                 userDto.RepresentedByOrganizationId = null;
 
-                await _userRepo.UpdateUserAsync(userDto);
+                await _userRepo.UpdateUserAsync(userDto, cancellationToken);
             }
 
-            using var transaction = _unitOfWork.BeginTransaction();
+            await using var transaction = await _unitOfWork.BeginTransactionAsync(cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            var user = await _userRepo.GetUserByCurrentUser();
+            var user = await _userRepo.GetUserByCurrentUserAsync(cancellationToken);
 
-            var adminUsers = await _userRepo.GetAdminUsers();
+            var adminUsers = await _userRepo.GetAdminUsersAsync(cancellationToken);
 
             if (adminUsers.Count > 0)
             {
@@ -180,23 +183,23 @@ namespace StrDss.Service
                     InvolvedInOrganizationId = null
                 };
 
-                await _emailRepo.AddEmailMessage(emailEntity);
+                await _emailRepo.AddEmailMessageAsync(emailEntity, cancellationToken);
 
-                emailEntity.ExternalMessageNo = await template.SendEmail();
+                emailEntity.ExternalMessageNo = await template.SendEmailAsync(cancellationToken);
 
-                _unitOfWork.Commit();
+                await _unitOfWork.SaveChangesAsync(CancellationToken.None);
             }
 
-            _unitOfWork.CommitTransaction(transaction);
+            await transaction.CommitAsync(CancellationToken.None);
 
             return errors;
         }
 
-        private async Task<(Dictionary<string, List<string>> errors, UserDto? user)> ValidateAccessRequestCreateDtoAsync(AccessRequestCreateDto dto)
+        private async Task<(Dictionary<string, List<string>> errors, UserDto? user)> ValidateAccessRequestCreateDtoAsync(AccessRequestCreateDto dto, CancellationToken cancellationToken)
         {
             var errors = new Dictionary<string, List<string>>();
 
-            var userDto = await _userRepo.GetUserByCurrentUser();
+            var userDto = await _userRepo.GetUserByCurrentUserAsync(cancellationToken);
             if (userDto != null)
             {
                 if (userDto.AccessRequestStatusCd == AccessRequestStatuses.Requested)
@@ -218,7 +221,7 @@ namespace StrDss.Service
                 }
             }
 
-            var orgTypes = await _orgRepo.GetOrganizationTypesAsync();
+            var orgTypes = await _orgRepo.GetOrganizationTypesAsync(cancellationToken);
 
             if (!orgTypes.Any(x => x.OrganizationType == dto.OrganizationType))
             {
@@ -233,11 +236,11 @@ namespace StrDss.Service
             return (errors, userDto);
         }
 
-        public async Task<Dictionary<string, List<string>>> DenyAccessRequest(AccessRequestDenyDto dto)
+        public async Task<Dictionary<string, List<string>>> DenyAccessRequestAsync(AccessRequestDenyDto dto, CancellationToken cancellationToken)
         {
             var errors = new Dictionary<string, List<string>>();
 
-            var user = await _userRepo.GetUserById(dto.UserIdentityId);
+            var user = await _userRepo.GetUserByIdAsync(dto.UserIdentityId, cancellationToken);
 
             if (user == null)
             {
@@ -258,11 +261,11 @@ namespace StrDss.Service
                 return errors;
             }
 
-            await _userRepo.DenyAccessRequest(dto);
+            await _userRepo.DenyAccessRequestAsync(dto, cancellationToken);
 
-            using var transaction = _unitOfWork.BeginTransaction();
+            await using var transaction = await _unitOfWork.BeginTransactionAsync(cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             if (user.EmailAddressDsc!.IsEmpty())
             {
@@ -296,22 +299,22 @@ namespace StrDss.Service
                 InvolvedInOrganizationId = null
             };
 
-            await _emailRepo.AddEmailMessage(emailEntity);
+            await _emailRepo.AddEmailMessageAsync(emailEntity, cancellationToken);
 
-            emailEntity.ExternalMessageNo = await template.SendEmail();
+            emailEntity.ExternalMessageNo = await template.SendEmailAsync(cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
 
-            _unitOfWork.CommitTransaction(transaction);
+            await transaction.CommitAsync(CancellationToken.None);
 
             return errors;
         }
 
-        public async Task<Dictionary<string, List<string>>> ApproveAccessRequest(AccessRequestApproveDto dto)
+        public async Task<Dictionary<string, List<string>>> ApproveAccessRequestAsync(AccessRequestApproveDto dto, CancellationToken cancellationToken)
         {
             var errors = new Dictionary<string, List<string>>();
 
-            var user = await _userRepo.GetUserById(dto.UserIdentityId);
+            var user = await _userRepo.GetUserByIdAsync(dto.UserIdentityId, cancellationToken);
 
             if (user == null)
             {
@@ -327,7 +330,7 @@ namespace StrDss.Service
                 }
             }
 
-            var org = await _orgRepo.GetOrganizationByIdAsync(dto.RepresentedByOrganizationId);
+            var org = await _orgRepo.GetOrganizationByIdAsync(dto.RepresentedByOrganizationId, cancellationToken);
 
             if (org == null)
             {
@@ -359,11 +362,11 @@ namespace StrDss.Service
                     throw new Exception($"Unknow organization type {org.OrganizationType}");
             }
 
-            await _userRepo.ApproveAccessRequest(dto, role);
+            await _userRepo.ApproveAccessRequestAsync(dto, role, cancellationToken);
 
-            using var transaction = _unitOfWork.BeginTransaction();
+            await using var transaction = await _unitOfWork.BeginTransactionAsync(cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             if (user.EmailAddressDsc!.IsEmpty())
             {
@@ -398,22 +401,22 @@ namespace StrDss.Service
                 InvolvedInOrganizationId = null
             };
 
-            await _emailRepo.AddEmailMessage(emailEntity);
+            await _emailRepo.AddEmailMessageAsync(emailEntity, cancellationToken);
 
-            emailEntity.ExternalMessageNo = await template.SendEmail();
+            emailEntity.ExternalMessageNo = await template.SendEmailAsync(cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
 
-            _unitOfWork.CommitTransaction(transaction);
+            await transaction.CommitAsync(CancellationToken.None);
 
             return errors;
         }
 
-        public async Task<Dictionary<string, List<string>>> UpdateIsEnabled(UpdateIsEnabledDto dto)
+        public async Task<Dictionary<string, List<string>>> UpdateIsEnabledAsync(UpdateIsEnabledDto dto, CancellationToken cancellationToken)
         {
             var errors = new Dictionary<string, List<string>>();
 
-            var user = await _userRepo.GetUserById(dto.UserIdentityId);
+            var user = await _userRepo.GetUserByIdAsync(dto.UserIdentityId, cancellationToken);
 
             if (user == null)
             {
@@ -426,19 +429,19 @@ namespace StrDss.Service
                 return errors;
             }
 
-            await _userRepo.UpdateIsEnabled(dto);
+            await _userRepo.UpdateIsEnabledAsync(dto, cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return errors;
         }
 
-        public async Task<List<DropdownStrDto>> GetAccessRequestStatuses()
+        public async Task<List<DropdownStrDto>> GetAccessRequestStatusesAsync(CancellationToken cancellationToken)
         {
-            return await _userRepo.GetAccessRequestStatuses();
+            return await _userRepo.GetAccessRequestStatusesAsync(cancellationToken);
         }
 
-        public async Task<Dictionary<string, List<string>>> AcceptTermsConditions()
+        public async Task<Dictionary<string, List<string>>> AcceptTermsConditionsAsync(CancellationToken cancellationToken)
         {
             var errors = new Dictionary<string, List<string>>();
 
@@ -452,9 +455,9 @@ namespace StrDss.Service
                 return errors;
             }
 
-            await _userRepo.AcceptTermsConditions();
+            await _userRepo.AcceptTermsConditionsAsync(cancellationToken);
 
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return errors;
         }
@@ -463,44 +466,44 @@ namespace StrDss.Service
         {
             await _userRepo.UpdateUserNamesAsync(userId, firstName, LastName);
 
-            _unitOfWork.Commit();
+            _unitOfWork.SaveChanges();
         }
 
-        public async Task<UserDto?> GetUserByIdAsync(long userId)
+        public async Task<UserDto?> GetUserByIdAsync(long userId, CancellationToken cancellationToken)
         {
-            return await _userRepo.GetUserById(userId);
+            return await _userRepo.GetUserByIdAsync(userId, cancellationToken);
         }
 
-        public async Task<Dictionary<string, List<string>>> UpdateUserAsync(UserUpdateDto dto)
+        public async Task<Dictionary<string, List<string>>> UpdateUserAsync(UserUpdateDto dto, CancellationToken cancellationToken)
         {
-            var errors = await ValidateUserUpdateDto(dto);
+            var errors = await ValidateUserUpdateDtoAsync(dto, cancellationToken);
             if (errors.Count > 0) return errors;
 
-            await _userRepo.UpdateUserAsync(dto);
-            _unitOfWork.Commit();
+            await _userRepo.UpdateUserAsync(dto, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return errors;
         }
 
-        public async Task<Dictionary<string, List<string>>> ValidateUserUpdateDto(UserUpdateDto dto)
+        public async Task<Dictionary<string, List<string>>> ValidateUserUpdateDtoAsync(UserUpdateDto dto, CancellationToken cancellationToken)
         {
             var errors = new Dictionary<string, List<string>>();
 
-            var user = await _userRepo.GetUserById(dto.UserIdentityId);
+            var user = await _userRepo.GetUserByIdAsync(dto.UserIdentityId, cancellationToken);
             if (user == null)
             {
                 errors.AddItem("userIdentityId", $"User ({dto.UserIdentityId}) doesn't exist");
                 return errors;
             }
 
-            await ValidateOrgAndRoles(dto, errors);
+            await ValidateOrgAndRolesAsync(dto, errors, cancellationToken);
 
             return errors;
         }
 
-        private async Task ValidateOrgAndRoles(IOrgRoles dto, Dictionary<string, List<string>> errors)
+        private async Task ValidateOrgAndRolesAsync(IOrgRoles dto, Dictionary<string, List<string>> errors, CancellationToken cancellationToken)
         {
-            var org = await _orgRepo.GetOrganizationByIdAsync(dto.RepresentedByOrganizationId);
+            var org = await _orgRepo.GetOrganizationByIdAsync(dto.RepresentedByOrganizationId, cancellationToken);
             if (org == null)
             {
                 errors.AddItem("representedByOrganizationId", $"Organization ({dto.RepresentedByOrganizationId}) doesn't exist");
@@ -508,7 +511,7 @@ namespace StrDss.Service
 
             foreach (var roleCd in dto.RoleCds)
             {
-                var exists = await _roleRepo.DoesRoleCdExist(roleCd);
+                var exists = await _roleRepo.DoesRoleCdExistAsync(roleCd, cancellationToken);
                 if (!exists)
                 {
                     errors.AddItem("roleCd", $"Role ({roleCd}) doesn't exist");
@@ -516,14 +519,18 @@ namespace StrDss.Service
             }
         }
 
-        public async Task<BceidAccount?> GetBceidUserInfo()
+        public async Task<BceidAccount?> GetBceidUserInfoAsync(CancellationToken cancellationToken)
         {
             if (_currentUser.IdentityProviderNm == StrDssIdProviders.BceidBusiness)
             {
                 try
                 {
-                    var (error, account) = await _bceid.GetBceidAccountCachedAsync(_currentUser.UserGuid, "", StrDssIdProviders.BceidBusiness, _currentUser.UserGuid, _currentUser.IdentityProviderNm);
+                    var (error, account) = await _bceid.GetBceidAccountCachedAsync(_currentUser.UserGuid, "", StrDssIdProviders.BceidBusiness, _currentUser.UserGuid, _currentUser.IdentityProviderNm, cancellationToken);
                     return account;
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
                 }
                 catch (Exception ex)
                 {
@@ -535,7 +542,7 @@ namespace StrDss.Service
             return null;
         }
 
-        public async Task<(Dictionary<string, List<string>>, long)> CreateApsUserAsync(ApsUserCreateDto dto)
+        public async Task<(Dictionary<string, List<string>>, long)> CreateApsUserAsync(ApsUserCreateDto dto, CancellationToken cancellationToken)
         {
             var errors = new Dictionary<string, List<string>>();
 
@@ -544,18 +551,18 @@ namespace StrDss.Service
                 errors.AddItem("client_id", "Client ID is mandatory.");
             }
 
-            await ValidateOrgAndRoles(dto, errors);
+            await ValidateOrgAndRolesAsync(dto, errors, cancellationToken);
 
-            if (!errors.Any() && await _userRepo.ApsUserExists(dto.DisplayNm))
+            if (!errors.Any() && await _userRepo.ApsUserExistsAsync(dto.DisplayNm, cancellationToken))
             {
                 errors.AddItem("client_id", $"The client ID {dto.DisplayNm} already exists.");
             }
 
             if (errors.Any()) return (errors, 0);
 
-            var entity = await _userRepo.CreateApsUserAsync(dto);
+            var entity = await _userRepo.CreateApsUserAsync(dto, cancellationToken);
             
-            _unitOfWork.Commit();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return (errors, entity.UserIdentityId);
         }

@@ -1,30 +1,31 @@
-﻿using CsvHelper.Configuration.Attributes;
+using CsvHelper;
 
 namespace StrDss.Model
 {
-    public class UploadLine
+    [CsvRecord]
+    public partial class UploadLine
     {
-        [Name("rpt_period")]
+        [CsvColumn("rpt_period", Optional = true)]
         public string RptPeriod { get; set; } = "";
-        [Name("rpt_type")]
+        [CsvColumn("rpt_type", Optional = true)]
         public string RptType { get; set; } = "";
-        [Name("org_cd")]
+        [CsvColumn("org_cd", Optional = true)]
         public string OrgCd { get; set; } = "";
-        [Name("listing_id")]
+        [CsvColumn("listing_id", Optional = true)]
         public string ListingId { get; set; } = "";
-        [Name("bus_lic_no")]
+        [CsvColumn("bus_lic_no", Optional = true)]
         public string BusinessLicenceNo { get; set; } = "";
-        [Name("reason")]
+        [CsvColumn("reason", Optional = true)]
         public string TakeDownReason { get; set; } = "";
-        [Name("reg_no")]
+        [CsvColumn("reg_no", Optional = true)]
         public string RegNo { get; set; } = "";
-        [Name("bc_reg_no")]
+        [CsvColumn("bc_reg_no", Optional = true)]
         public string BcRegNo { get; set; } = "";
-        [Name("rental_street")]
+        [CsvColumn("rental_street", Optional = true)]
         public string RentalStreet { get; set; } = "";
-        [Name("rental_postal")]
+        [CsvColumn("rental_postal", Optional = true)]
         public string RentalPostal { get; set; } = "";
-        [Name("rental_address")]
+        [CsvColumn("rental_address", Optional = true)]
         public string RentalAddress { get; set; } = "";
     }
 }

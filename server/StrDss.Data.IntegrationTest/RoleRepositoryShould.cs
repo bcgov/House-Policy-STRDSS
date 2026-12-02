@@ -29,7 +29,7 @@ public class RoleRepositoryShould : DatabaseTestBase
         Assert.NotEmpty(expected);
 
         await using var context = CreateDbContext();
-        var actual = await CreateRepository(context).GetRolesAync();
+        var actual = await CreateRepository(context).GetRolesAsync(CancellationToken.None);
 
         Assert.Equal(expected.Select(x => x.UserRoleCd).OrderBy(x => x),
             actual.Select(x => x.UserRoleCd).OrderBy(x => x));
@@ -56,13 +56,13 @@ public class RoleRepositoryShould : DatabaseTestBase
         await using var context = CreateDbContext();
         var repository = CreateRepository(context);
 
-        var actual = await repository.GetRoleAync(expected.UserRoleCd);
+        var actual = await repository.GetRoleAsync(expected.UserRoleCd, CancellationToken.None);
 
         Assert.NotNull(actual);
         Assert.Equal(expected.UserRoleNm, actual.UserRoleNm);
         Assert.Equal(expected.DssUserRolePrivileges.Select(x => x.UserPrivilegeCd).OrderBy(x => x),
             actual.Permissions.Select(x => x.UserPrivilegeCd).OrderBy(x => x));
-        Assert.Null(await repository.GetRoleAync($"missing_{Guid.NewGuid():N}"));
+        Assert.Null(await repository.GetRoleAsync($"missing_{Guid.NewGuid():N}", CancellationToken.None));
         Assert.Empty(context.ChangeTracker.Entries());
     }
 
@@ -74,7 +74,7 @@ public class RoleRepositoryShould : DatabaseTestBase
         Assert.NotEmpty(expected);
 
         await using var context = CreateDbContext();
-        var actual = await CreateRepository(context).GetPermissionsAync();
+        var actual = await CreateRepository(context).GetPermissionsAsync(CancellationToken.None);
 
         Assert.Equal(expected.OrderBy(x => x), actual.Select(x => x.UserPrivilegeCd).OrderBy(x => x));
     }
@@ -89,10 +89,10 @@ public class RoleRepositoryShould : DatabaseTestBase
         await using var context = CreateDbContext();
         var repository = CreateRepository(context);
 
-        Assert.Equal(2, await repository.CountActivePermissionIdsAsnyc(known));
-        Assert.Equal(2, await repository.CountActivePermissionIdsAsnyc(known.Append("missing_privilege")));
-        Assert.Equal(0, await repository.CountActivePermissionIdsAsnyc(new[] { "missing_privilege" }));
-        Assert.Equal(0, await repository.CountActivePermissionIdsAsnyc(Array.Empty<string>()));
+        Assert.Equal(2, await repository.CountActivePermissionIdsAsync(known, CancellationToken.None));
+        Assert.Equal(2, await repository.CountActivePermissionIdsAsync(known.Append("missing_privilege"), CancellationToken.None));
+        Assert.Equal(0, await repository.CountActivePermissionIdsAsync(new[] { "missing_privilege" }, CancellationToken.None));
+        Assert.Equal(0, await repository.CountActivePermissionIdsAsync(Array.Empty<string>(), CancellationToken.None));
     }
 
     [Fact]
@@ -104,8 +104,8 @@ public class RoleRepositoryShould : DatabaseTestBase
         await using var context = CreateDbContext();
         var repository = CreateRepository(context);
 
-        Assert.True(await repository.DoesRoleCdExist(roleCd));
-        Assert.False(await repository.DoesRoleCdExist($"missing_{Guid.NewGuid():N}"));
+        Assert.True(await repository.DoesRoleCdExistAsync(roleCd, CancellationToken.None));
+        Assert.False(await repository.DoesRoleCdExistAsync($"missing_{Guid.NewGuid():N}", CancellationToken.None));
     }
 
     [Fact]
@@ -124,11 +124,11 @@ public class RoleRepositoryShould : DatabaseTestBase
         await using var context = CreateDbContext();
         var repository = CreateRepository(context);
 
-        Assert.True(await repository.DoseRoleWithSamePermissionsExist("another_role", privileges));
-        Assert.True(await repository.DoseRoleWithSamePermissionsExist("another_role",
-            privileges.AsEnumerable().Reverse().Concat(privileges)));
-        Assert.False(await repository.DoseRoleWithSamePermissionsExist("another_role", privileges.Take(1)));
-        Assert.False(await repository.DoseRoleWithSamePermissionsExist("another_role", new[] { "missing_privilege" }));
+        Assert.True(await repository.DoesRoleWithSamePermissionsExistAsync("another_role", privileges, CancellationToken.None));
+        Assert.True(await repository.DoesRoleWithSamePermissionsExistAsync("another_role",
+            privileges.AsEnumerable().Reverse().Concat(privileges), CancellationToken.None));
+        Assert.False(await repository.DoesRoleWithSamePermissionsExistAsync("another_role", privileges.Take(1), CancellationToken.None));
+        Assert.False(await repository.DoesRoleWithSamePermissionsExistAsync("another_role", new[] { "missing_privilege" }, CancellationToken.None));
 
         // The role being compared is excluded, so only another role with the same set counts.
         var otherRoleHasSameSet = await DbContext.DssUserRolePrivileges
@@ -137,7 +137,7 @@ public class RoleRepositoryShould : DatabaseTestBase
             .Select(g => g.Select(x => x.UserPrivilegeCd).OrderBy(x => x).ToList())
             .ToListAsync();
         var expected = otherRoleHasSameSet.Any(x => x.SequenceEqual(privileges.OrderBy(p => p)));
-        Assert.Equal(expected, await repository.DoseRoleWithSamePermissionsExist(existingCd, privileges));
+        Assert.Equal(expected, await repository.DoesRoleWithSamePermissionsExistAsync(existingCd, privileges, CancellationToken.None));
     }
 
     [Fact]
@@ -155,7 +155,7 @@ public class RoleRepositoryShould : DatabaseTestBase
                 UserRoleNm = "Created role",
                 UserRoleDsc = "Created by the integration test",
                 Permissions = permissions
-            });
+            }, CancellationToken.None);
             context.SaveChanges();
         }
 
@@ -182,7 +182,7 @@ public class RoleRepositoryShould : DatabaseTestBase
                 UserRoleCd = roleCd,
                 UserRoleNm = "Before",
                 Permissions = privileges.Take(2).ToList()
-            });
+            }, CancellationToken.None);
             context.SaveChanges();
         }
 
@@ -197,7 +197,7 @@ public class RoleRepositoryShould : DatabaseTestBase
                 UserRoleDsc = "Updated description",
                 UpdDtm = current.UpdDtm,
                 Permissions = privileges.Skip(1).ToList()
-            });
+            }, CancellationToken.None);
             context.SaveChanges();
         }
 
@@ -227,14 +227,14 @@ public class RoleRepositoryShould : DatabaseTestBase
                 UserRoleCd = roleCd,
                 UserRoleNm = "Doomed",
                 Permissions = new List<string> { privilege }
-            });
+            }, CancellationToken.None);
             context.SaveChanges();
         }
         Assert.True(await DbContext.DssUserRoles.AnyAsync(x => x.UserRoleCd == roleCd));
 
         await using (var context = CreateDbContext())
         {
-            await CreateRepository(context).DeleteRoleAsync(roleCd);
+            await CreateRepository(context).DeleteRoleAsync(roleCd, CancellationToken.None);
             context.SaveChanges();
         }
 

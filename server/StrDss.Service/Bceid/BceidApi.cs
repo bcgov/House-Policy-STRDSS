@@ -8,10 +8,10 @@ namespace StrDss.Service.Bceid
 {
     public interface IBceidApi
     {
-        Task<(string error, BceidAccount? account)> GetBceidAccountCachedAsync(Guid? userGuid, string username, string userType, Guid requestorGuid, string requestorType);
+        Task<(string error, BceidAccount? account)> GetBceidAccountCachedAsync(Guid? userGuid, string username, string userType, Guid requestorGuid, string requestorType, CancellationToken cancellationToken);
     }
 
-    public class BceidApi : IBceidApi
+    internal class BceidApi : IBceidApi
     {
         private readonly BCeIDServiceSoapClient _client;
         private readonly Dictionary<string, BceidAccount> _accountCache; //no need for ConcurrentDictionary
@@ -36,10 +36,10 @@ namespace StrDss.Service.Bceid
             _accountCache.Clear();
         }
 
-        public async Task<(string error, BceidAccount? account)> GetBceidAccountCachedAsync(Guid? userGuid, string username, string userType, Guid requestorGuid, string requestorType)
+        public async Task<(string error, BceidAccount? account)> GetBceidAccountCachedAsync(Guid? userGuid, string username, string userType, Guid requestorGuid, string requestorType, CancellationToken cancellationToken)
         {
             //to minimize the BCeID web service calls - may have a performance issue when multiple fresh users log in at the same time.            
-            await _semaphore.WaitAsync();
+            await _semaphore.WaitAsync(cancellationToken);
 
             try
             {
@@ -50,7 +50,7 @@ namespace StrDss.Service.Bceid
                     return ("", _accountCache[key]);
                 }
 
-                var (error, account) = await GetBceidAccountAsync(userGuid, username, userType, requestorGuid.ToString("N"), requestorType);
+                var (error, account) = await GetBceidAccountAsync(userGuid, username, userType, requestorGuid.ToString("N"), requestorType, cancellationToken);
 
                 if (account != null)
                 {
@@ -68,7 +68,7 @@ namespace StrDss.Service.Bceid
             }
         }
 
-        private async Task<(string error, BceidAccount? account)> GetBceidAccountAsync(Guid? userGuid, string username, string userType, string requestorGuid, string requestorType)
+        private async Task<(string error, BceidAccount? account)> GetBceidAccountAsync(Guid? userGuid, string username, string userType, string requestorGuid, string requestorType, CancellationToken cancellationToken)
         {
             var targetTypeCode = userType.IsIdirUser() ? BCeIDAccountTypeCode.Internal : BCeIDAccountTypeCode.Business;
             var requesterTypeCode = requestorType.IsIdirUser() ? BCeIDAccountTypeCode.Internal : BCeIDAccountTypeCode.Business;

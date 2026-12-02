@@ -8,7 +8,6 @@ using StrDss.Data;
 using StrDss.Data.Repositories;
 using StrDss.Model;
 using StrDss.Model.RentalReportDtos;
-using StrDss.Service.HttpClients;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;

@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace StrDss.Data.Entities;
+﻿namespace StrDss.Data.Entities;
 
 /// <summary>
 /// A message that is sent to one or more recipients via email

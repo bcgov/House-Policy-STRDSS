@@ -3,8 +3,6 @@ using Microsoft.Extensions.Logging;
 using StrDss.Common;
 using StrDss.Data.Entities;
 using StrDss.Model;
-using StrDss.Model.OrganizationDtos;
-using StrDss.Model.RentalReportDtos;
 using System.Diagnostics;
 
 namespace StrDss.Data.Repositories

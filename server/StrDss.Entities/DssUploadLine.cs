@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace StrDss.Data.Entities;
+﻿namespace StrDss.Data.Entities;
 
 /// <summary>
 /// An upload delivery line that has been extracted from the source

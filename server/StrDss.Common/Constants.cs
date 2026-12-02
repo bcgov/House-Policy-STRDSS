@@ -1,6 +1,4 @@
-﻿using static System.Runtime.InteropServices.JavaScript.JSType;
-
-namespace StrDss.Common
+﻿namespace StrDss.Common
 {
     public class Constants
     {

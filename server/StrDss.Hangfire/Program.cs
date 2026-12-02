@@ -15,7 +15,6 @@ using OpenTelemetry.Metrics;
 using StrDss.Hangfire;
 using Serilog;
 using Hangfire.Storage;
-using Microsoft.Extensions.Hosting;
 
 public partial class Program
 {

@@ -1,5 +1,4 @@
 using CsvHelper;
-using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -11,12 +10,7 @@ using StrDss.Model;
 using StrDss.Model.RentalReportDtos;
 using StrDss.Service.CsvHelpers;
 using StrDss.Service.EmailTemplates;
-using StrDss.Service.HttpClients;
 using System.Diagnostics;
-using System.Text;
-using NetTopologySuite.Geometries;
-using static System.Runtime.InteropServices.JavaScript.JSType;
-using System.Formats.Asn1;
 
 namespace StrDss.Service
 {

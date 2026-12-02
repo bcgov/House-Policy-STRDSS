@@ -2,10 +2,8 @@
 using Hangfire.Common;
 using Hangfire.Server;
 using System.Text.Json;
-using Hangfire;
 using Npgsql;
 using Microsoft.Extensions.Configuration;
-using StrDss.Common;
 using StrDss.Data;
 
 namespace StrDss.Service.Hangfire

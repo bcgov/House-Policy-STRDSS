@@ -4,8 +4,6 @@ using StrDss.Common;
 using StrDss.Data.Entities;
 using StrDss.Model;
 using StrDss.Model.UserDtos;
-using System.Collections.Generic;
-using System.Security;
 
 namespace StrDss.Data.Repositories
 {

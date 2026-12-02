@@ -4,14 +4,7 @@ COPY . .
 RUN dotnet restore
 RUN dotnet publish "StrDss.Api/StrDss.Api.csproj" -c Release -o /app/published-app --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
-
-# Apply Ubuntu security patches
-USER root
-RUN apt-get update \
-    && apt-get upgrade -y --no-install-recommends \
-    && rm -rf /var/lib/apt/lists/*
-USER $APP_UID
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra AS runtime
 
 WORKDIR /app
 COPY --from=build /app/published-app .

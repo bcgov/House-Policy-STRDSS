@@ -17,7 +17,7 @@ namespace StrDss.Service
         Task<List<OrganizationDto>> GetOrganizationsAsync(string? type);
         Task<List<DropdownNumDto>> GetOrganizationsDropdownAsync(string? type);
         Task<OrganizationDto?> GetOrganizationByIdAsync(long id);
-        Task<long?> GetContainingOrganizationId(Point point);
+        Task<long?> GetContainingOrganizationIdAsync(Point point, CancellationToken cancellationToken = default);
         Task<StrRequirementsDto?> GetStrRequirements(double longitude, double latitude);
         Task<PagedDto<PlatformViewDto>> GetPlatforms(int pageSize, int pageNumber, string orderBy, string direction);
         Task<PlatformViewDto?> GetPlatform(long id);
@@ -77,9 +77,9 @@ namespace StrDss.Service
             return await _orgRepo.GetOrganizationByIdAsync(id);
         }
 
-        public async Task<long?> GetContainingOrganizationId(Point point)
+        public async Task<long?> GetContainingOrganizationIdAsync(Point point, CancellationToken cancellationToken = default)
         {
-            return await _orgRepo.GetContainingOrganizationId(point);
+            return await _orgRepo.GetContainingOrganizationIdAsync(point, cancellationToken);
         }
 
         public async Task<StrRequirementsDto?> GetStrRequirements(double longitude, double latitude)

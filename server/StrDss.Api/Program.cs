@@ -191,6 +191,9 @@ if (app.Environment.IsDevelopment())
         .WithOpenApiRoutePattern("/api/swagger/{documentName}/swagger.json")
         .AddDocument(ApiTags.Default, "StrData", isDefault: true)
         .AddDocument(ApiTags.Aps, $"StrData {ApiTags.Aps}"));
+
+    // Anonymous diagnostic endpoints (geocoder / jurisdiction lookup) - development only
+    app.MapDevelopmentEndpoints();
 }
 
 app.UseHealthChecks("/healthz");

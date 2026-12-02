@@ -13,8 +13,8 @@ namespace StrDss.Service;
 
 public interface IGeocoderService
 {
-    Task<string> GetAddressAsync(DssPhysicalAddress addressText, bool bCheckThreshold = false);
-    Task<List<AddressDto>> GetAddressCandidatesAsync(string addressText, int maxResults);
+    Task<string> GetAddressAsync(DssPhysicalAddress addressText, bool bCheckThreshold = false, CancellationToken cancellationToken = default);
+    Task<List<AddressDto>> GetAddressCandidatesAsync(string addressText, int maxResults, CancellationToken cancellationToken = default);
 }
 
 internal class GeocoderService : IGeocoderService
@@ -36,13 +36,13 @@ internal class GeocoderService : IGeocoderService
         _logger = logger;
     }
 
-    public async Task<string> GetAddressAsync(DssPhysicalAddress address, bool bCheckThreshold = false)
+    public async Task<string> GetAddressAsync(DssPhysicalAddress address, bool bCheckThreshold = false, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation($"[Egress] Calling Geocoder API: {_config.GetValue<string>("GEOCODER_URL")}");
 
         try
         {
-            var response = await _geocoderApi.GetAddressesAsync(SanitizeAddress(address.OriginalAddressTxt));
+            var response = await _geocoderApi.GetAddressesAsync(SanitizeAddress(address.OriginalAddressTxt), cancellationToken: cancellationToken);
 
             address.MatchResultJson = response;
 
@@ -88,6 +88,10 @@ internal class GeocoderService : IGeocoderService
             _logger.LogError(ex, "Unable to parse the Geocoder API response for address '{Address}'", address.OriginalAddressTxt);
             return "Unable to parse the Geocoder API response";
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
             // Network failure or the HttpClient timeout elapsing.
@@ -104,13 +108,13 @@ internal class GeocoderService : IGeocoderService
         }
     }
 
-    public async Task<List<AddressDto>> GetAddressCandidatesAsync(string addressText, int maxResults)
+    public async Task<List<AddressDto>> GetAddressCandidatesAsync(string addressText, int maxResults, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation($"[Egress] Calling Geocoder API: {_config.GetValue<string>("GEOCODER_URL")}");
 
         var addresses = new List<AddressDto>();
 
-        var response = await _geocoderApi.GetAddressesAsync(SanitizeAddress(addressText), maxResults);
+        var response = await _geocoderApi.GetAddressesAsync(SanitizeAddress(addressText), maxResults, cancellationToken);
 
         var root = JsonSerializer.Deserialize<GeocoderResponse>(response, _jsonOptions);
 

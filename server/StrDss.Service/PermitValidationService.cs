@@ -164,7 +164,7 @@ internal class PermitValidationService : IPermitValidationService
 
         if (isExempt && newAddress.LocationGeometry is not null && newAddress.LocationGeometry is Point point)
         {
-            var containingOrganizationId = await _orgRepo.GetContainingOrganizationId(point);
+            var containingOrganizationId = await _orgRepo.GetContainingOrganizationIdAsync(point);
             if (containingOrganizationId == null)
             {
                 _logger.LogError("Could not determine containing jurisdiction from rental address.");

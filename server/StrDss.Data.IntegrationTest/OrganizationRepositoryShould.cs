@@ -264,7 +264,7 @@ public class OrganizationRepositoryShould : DatabaseTestBase
             .SingleAsync(x => x.OrganizationId == jurisdiction.ManagingOrganizationId);
         var repository = CreateRepository(DbContext);
 
-        Assert.Equal(jurisdiction.OrganizationId, await repository.GetContainingOrganizationId(point));
+        Assert.Equal(jurisdiction.OrganizationId, await repository.GetContainingOrganizationIdAsync(point));
         var requirements = await repository.GetStrRequirements(point.X, point.Y);
         Assert.NotNull(requirements);
         Assert.Equal(parent.OrganizationNm, requirements.OrganizationNm);
@@ -272,7 +272,7 @@ public class OrganizationRepositoryShould : DatabaseTestBase
         Assert.Equal(jurisdiction.IsBusinessLicenceRequired, requirements.IsBusinessLicenceRequired);
         Assert.Equal(jurisdiction.IsStrProhibited, requirements.IsStrProhibited);
         Assert.Equal(jurisdiction.IsStraaExempt, requirements.IsStraaExempt);
-        Assert.Null(await repository.GetContainingOrganizationId(new Point(0, 0) { SRID = 4326 }));
+        Assert.Null(await repository.GetContainingOrganizationIdAsync(new Point(0, 0) { SRID = 4326 }));
         Assert.Null(await repository.GetStrRequirements(0, 0));
     }
 

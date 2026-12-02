@@ -9,6 +9,6 @@ namespace StrDss.Service.HttpClients
     public interface IGeocoderApi
     {
         [Get("/addresses.geojson")]
-        Task<string> GetAddressesAsync(string addressString, int? maxResults = null);
+        Task<string> GetAddressesAsync(string addressString, int? maxResults = null, CancellationToken cancellationToken = default);
     }
 }

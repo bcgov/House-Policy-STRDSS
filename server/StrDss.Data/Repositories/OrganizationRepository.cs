@@ -19,9 +19,10 @@ namespace StrDss.Data.Repositories
         Task<List<OrganizationDto>> GetOrganizationsAsync(string? type);
         Task<List<TDto>> GetOrganizationsAsync<TDto>(string? type, Expression<Func<DssOrganization, TDto>> projection);
         Task<OrganizationDto?> GetOrganizationByIdAsync(long orgId);
+        Task<OrganizationDto?> GetOrganizationByIdAsync(long orgId, CancellationToken cancellationToken);
         Task<List<string>> GetManagingOrgCdsAsync(long orgId);
         Task<OrganizationDto> GetOrganizationByOrgCdAsync(string orgCd);
-        Task<long?> GetContainingOrganizationId(Point point);
+        Task<long?> GetContainingOrganizationIdAsync(Point point, CancellationToken cancellationToken = default);
         Task<long?> GetManagingOrgId(long orgId);
         Task<StrRequirementsDto?> GetStrRequirements(double longitude, double latitude);
         Task<PagedDto<PlatformViewDto>> GetPlatforms(int pageSize, int pageNumber, string orderBy, string direction);
@@ -108,14 +109,17 @@ namespace StrDss.Data.Repositories
                 : query.Where(x => x.OrganizationType != OrganizationTypes.LGSub);
         }
 
-        private async Task LoadContactPeopleAsync(List<OrganizationDto> organizations, IQueryable<long> organizationIds)
+        private async Task LoadContactPeopleAsync(
+            List<OrganizationDto> organizations,
+            IQueryable<long> organizationIds,
+            CancellationToken cancellationToken = default)
         {
             if (organizations.Count == 0) return;
 
             var contacts = (await _dbContext.DssOrganizationContactPeople
                 .Where(x => organizationIds.Contains(x.ContactedThroughOrganizationId))
                 .Select(ContactPersonDto.Projection)
-                .ToListAsync())
+                .ToListAsync(cancellationToken))
                 .ToLookup(x => x.ContactedThroughOrganizationId);
 
             foreach (var organization in organizations)
@@ -124,17 +128,20 @@ namespace StrDss.Data.Repositories
             }
         }
 
-        public async Task<OrganizationDto?> GetOrganizationByIdAsync(long orgId)
+        public Task<OrganizationDto?> GetOrganizationByIdAsync(long orgId)
+            => GetOrganizationByIdAsync(orgId, CancellationToken.None);
+
+        public async Task<OrganizationDto?> GetOrganizationByIdAsync(long orgId, CancellationToken cancellationToken)
         {
             var query = _dbSet.Where(x => x.OrganizationId == orgId);
 
             var organization = await query
                 .Select(OrganizationDto.Projection)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (organization != null)
             {
-                await LoadContactPeopleAsync([organization], query.Select(x => x.OrganizationId));
+                await LoadContactPeopleAsync([organization], query.Select(x => x.OrganizationId), cancellationToken);
             }
 
             return organization;
@@ -170,19 +177,19 @@ namespace StrDss.Data.Repositories
             return org!;
         }
 
-        public async Task<long?> GetContainingOrganizationId(Point point)
+        public async Task<long?> GetContainingOrganizationIdAsync(Point point, CancellationToken cancellationToken = default)
         {
             await using var dataSource = new NpgsqlDataSourceBuilder(_connectionStringProvider.GetConnectionString())
                 .UseNetTopologySuite()
                 .Build();
 
-            await using var connection = await dataSource.OpenConnectionAsync();
+            await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
 
             await using var command = new NpgsqlCommand("SELECT dss_containing_organization_id(@p_point)", connection);
 
             command.Parameters.AddWithValue("@p_point", point);
 
-            var result = await command.ExecuteScalarAsync();
+            var result = await command.ExecuteScalarAsync(cancellationToken);
 
             return result == DBNull.Value ? null : (long)result!;
         }

@@ -358,7 +358,7 @@ namespace StrDss.Service
 
                 if (error.IsEmpty() && newAddress.LocationGeometry is not null && newAddress.LocationGeometry is Point point)
                 {
-                    newAddress.ContainingOrganizationId = await _orgRepo.GetContainingOrganizationId(point);
+                    newAddress.ContainingOrganizationId = await _orgRepo.GetContainingOrganizationIdAsync(point);
                 }
 
                 await _addressRepo.AddPhysicalAddressAsync(newAddress);
@@ -416,7 +416,7 @@ namespace StrDss.Service
 
                 if (error.IsEmpty() && newAddress.LocationGeometry is not null && newAddress.LocationGeometry is Point point)
                 {
-                    newAddress.ContainingOrganizationId = await _orgRepo.GetContainingOrganizationId(point);
+                    newAddress.ContainingOrganizationId = await _orgRepo.GetContainingOrganizationIdAsync(point);
                 }
 
                 newAddress.IsSystemProcessing = true;
@@ -575,7 +575,7 @@ namespace StrDss.Service
 
                 if (error.IsEmpty() && address.LocationGeometry is not null && address.LocationGeometry is Point point)
                 {
-                    address.ContainingOrganizationId = await _orgRepo.GetContainingOrganizationId(point);
+                    address.ContainingOrganizationId = await _orgRepo.GetContainingOrganizationIdAsync(point);
                     address.IsSystemProcessing = true;
                 }
                 else

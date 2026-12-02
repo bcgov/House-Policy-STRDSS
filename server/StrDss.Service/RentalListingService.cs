@@ -582,7 +582,7 @@ namespace StrDss.Service
 
             foreach (var address in addresses)
             {
-                var orgId = await _orgRepo.GetContainingOrganizationId(address.LocationGeometry);
+                var orgId = await _orgRepo.GetContainingOrganizationIdAsync(address.LocationGeometry);
                 if (orgId != null)
                 {
                     address.OrganizationId = await _orgRepo.GetManagingOrgId(orgId.Value);
@@ -659,7 +659,7 @@ namespace StrDss.Service
 
             if (error.IsEmpty() && addressEntity.LocationGeometry is not null && addressEntity.LocationGeometry is Point point)
             {
-                addressEntity.ContainingOrganizationId = await _orgRepo.GetContainingOrganizationId(point);
+                addressEntity.ContainingOrganizationId = await _orgRepo.GetContainingOrganizationIdAsync(point);
             }
             else
             {

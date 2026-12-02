@@ -14,7 +14,7 @@ namespace StrDss.Service.HttpClients
         Task<string> GetAddressAsync(DssPhysicalAddress addressText, bool bCheckThreshold = false);
         Task<List<AddressDto>> GetAddressCandidatesAsync(string addressText, int maxResults);
     }
-    public class GeocoderApi : IGeocoderApi
+    internal class GeocoderApi : IGeocoderApi
     {
         public HttpClient _client { get; }
         public IConfiguration _config { get; }

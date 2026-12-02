@@ -44,7 +44,7 @@ namespace StrDss.Data.Repositories
         Task ResetLgTransferFlag();
         Task<bool> DismissIdUpdatedStatusAsync(long rentalListingId);
     }
-    public partial class RentalListingRepository : RepositoryBase<DssRentalListingVw>, IRentalListingRepository
+    internal partial class RentalListingRepository : RepositoryBase<DssRentalListingVw>, IRentalListingRepository
     {
         private IUserRepository _userRepo;
 

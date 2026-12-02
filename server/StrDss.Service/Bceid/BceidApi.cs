@@ -11,7 +11,7 @@ namespace StrDss.Service.Bceid
         Task<(string error, BceidAccount? account)> GetBceidAccountCachedAsync(Guid? userGuid, string username, string userType, Guid requestorGuid, string requestorType);
     }
 
-    public class BceidApi : IBceidApi
+    internal class BceidApi : IBceidApi
     {
         private readonly BCeIDServiceSoapClient _client;
         private readonly Dictionary<string, BceidAccount> _accountCache; //no need for ConcurrentDictionary

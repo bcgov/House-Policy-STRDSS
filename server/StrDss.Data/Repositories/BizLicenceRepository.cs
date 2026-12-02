@@ -20,7 +20,7 @@ namespace StrDss.Data.Repositories
 
     }
 
-    public class BizLicenceRepository : RepositoryBase<DssBusinessLicence>, IBizLicenceRepository
+    internal class BizLicenceRepository : RepositoryBase<DssBusinessLicence>, IBizLicenceRepository
     {
         public BizLicenceRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
             : base(dbContext, currentUser, logger)

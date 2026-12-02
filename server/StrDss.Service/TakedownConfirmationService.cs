@@ -16,7 +16,7 @@ namespace StrDss.Service
         Task ProcessTakedownConfirmationUploadAsync(DssUploadDelivery upload);
         Task ProcessTakedownConfirmationUploadsAsync();
     }
-    public class TakedownConfirmationService : ServiceBase, ITakedownConfirmationService
+    internal class TakedownConfirmationService : ServiceBase, ITakedownConfirmationService
     {
         private IUploadDeliveryRepository _uploadRepo;
         private IRentalListingReportRepository _listingRepo;

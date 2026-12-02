@@ -19,7 +19,7 @@ namespace StrDss.Service
         Task<List<BizLicenceSearchDto>> SearchBizLicence(long orgId, string bizLicNo);
 
     }
-    public class BizLicenceService : ServiceBase, IBizLicenceService
+    internal class BizLicenceService : ServiceBase, IBizLicenceService
     {
         private IBizLicenceRepository _bizLicenceRepo;
         private IUploadDeliveryRepository _uploadRepo;

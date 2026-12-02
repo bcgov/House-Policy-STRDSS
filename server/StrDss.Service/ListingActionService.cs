@@ -14,7 +14,7 @@ namespace StrDss.Service
         (string ShortNm, string LongNm) ResolveDisplayLabels(string actionType, string? takedownReason);
     }
 
-    public class ListingActionService : ServiceBase, IListingActionService
+    internal class ListingActionService : ServiceBase, IListingActionService
     {
         private readonly IListingActionRepository _listingActionRepo;
 

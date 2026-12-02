@@ -27,7 +27,7 @@ namespace StrDss.Test
             [Frozen] Mock<ICurrentUser> currentUserMock,
             [Frozen] Mock<IUnitOfWork> unitOfWorkMock,
             [Frozen] Mock<IOrganizationRepository> organizationRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             SetupCurrentUser(currentUserMock);
@@ -49,7 +49,7 @@ namespace StrDss.Test
             AccessRequestCreateDto dto,
             UserDto userDto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userDto.AccessRequestStatusCd = AccessRequestStatuses.Requested;
@@ -70,7 +70,7 @@ namespace StrDss.Test
             AccessRequestCreateDto dto,
             UserDto userDto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userDto.AccessRequestStatusCd = AccessRequestStatuses.Approved;
@@ -92,7 +92,7 @@ namespace StrDss.Test
             AccessRequestCreateDto dto,
             UserDto userDto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userDto.AccessRequestStatusCd = AccessRequestStatuses.Approved;
@@ -113,7 +113,7 @@ namespace StrDss.Test
         public async Task ValidateAccessRequestCreateDtoAsync_InvalidOrganizationType_ReturnsError(
             AccessRequestCreateDto dto,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             orgRepoMock.Setup(x => x.GetOrganizationTypesAsync()).ReturnsAsync(new List<OrganizationTypeDto>());
@@ -133,7 +133,7 @@ namespace StrDss.Test
             AccessRequestCreateDto dto,
             OrganizationDto organizationDto,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             SetupOrganizationRepository(orgRepoMock, organizationDto);
@@ -153,7 +153,7 @@ namespace StrDss.Test
         public async Task DenyAccessRequest_UserNotFound_ReturnsError(
             AccessRequestDenyDto dto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userRepoMock.Setup(x => x.GetUserById(It.IsAny<long>())).ReturnsAsync((UserDto)null!);
@@ -173,7 +173,7 @@ namespace StrDss.Test
             AccessRequestDenyDto dto,
             UserDto userDto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userDto.AccessRequestStatusCd = AccessRequestStatuses.Approved;
@@ -194,7 +194,7 @@ namespace StrDss.Test
             AccessRequestDenyDto dto,
             UserDto userDto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userDto.EmailAddressDsc = "";
@@ -214,7 +214,7 @@ namespace StrDss.Test
         public async Task ApproveAccessRequest_UserNotFound_ReturnsError(
             AccessRequestApproveDto dto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userRepoMock.Setup(x => x.GetUserById(It.IsAny<long>())).ReturnsAsync((UserDto)null!);
@@ -234,7 +234,7 @@ namespace StrDss.Test
             AccessRequestApproveDto dto,
             UserDto userDto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userDto.AccessRequestStatusCd = AccessRequestStatuses.Approved;
@@ -256,7 +256,7 @@ namespace StrDss.Test
             UserDto userDto,
             [Frozen] Mock<IUserRepository> userRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userRepoMock.Setup(x => x.GetUserById(It.IsAny<long>())).ReturnsAsync(userDto);
@@ -279,7 +279,7 @@ namespace StrDss.Test
             OrganizationDto orgDto,
             [Frozen] Mock<IUserRepository> userRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,            
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userDto.IdentityProviderNm = "NonIdirProvider";
@@ -355,7 +355,7 @@ namespace StrDss.Test
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
             [Frozen] Mock<IRoleRepository> roleRepoMock,
             [Frozen] Mock<IUnitOfWork> unitOfWorkMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userRepoMock.Setup(x => x.GetUserById(dto.UserIdentityId)).ReturnsAsync(new UserDto());
@@ -376,7 +376,7 @@ namespace StrDss.Test
         public async Task UpdateUserAsync_UserNotFound_ReturnsUserIdentityIdError(
             UserUpdateDto dto,
             [Frozen] Mock<IUserRepository> userRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userRepoMock.Setup(x => x.GetUserById(dto.UserIdentityId)).ReturnsAsync((UserDto)null);
@@ -396,7 +396,7 @@ namespace StrDss.Test
             UserUpdateDto dto,
             [Frozen] Mock<IUserRepository> userRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userRepoMock.Setup(x => x.GetUserById(dto.UserIdentityId)).ReturnsAsync(new UserDto());
@@ -418,7 +418,7 @@ namespace StrDss.Test
             [Frozen] Mock<IUserRepository> userRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
             [Frozen] Mock<IRoleRepository> roleRepoMock,
-            UserService sut)
+            [Sut] IUserService sut)
         {
             // Arrange
             userRepoMock.Setup(x => x.GetUserById(dto.UserIdentityId)).ReturnsAsync(new UserDto());

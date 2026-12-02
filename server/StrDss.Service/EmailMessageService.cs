@@ -16,7 +16,7 @@ namespace StrDss.Service
         Task<string> SendEmailAsync(EmailContent emailContent);
     }
 
-    public class EmailMessageService : ServiceBase, IEmailMessageService
+    internal class EmailMessageService : ServiceBase, IEmailMessageService
     {
         private readonly HttpClient _httpClient;
         private readonly IEmailMessageRepository _emailRepo;

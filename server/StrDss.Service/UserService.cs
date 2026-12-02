@@ -30,7 +30,7 @@ namespace StrDss.Service
         Task<(Dictionary<string, List<string>>, long)> CreateApsUserAsync(ApsUserCreateDto dto);
         Task<(UserDto? user, List<string> permissions)> GetUserByDisplayNameAsync(string displayName);
     }
-    public class UserService : ServiceBase, IUserService
+    internal class UserService : ServiceBase, IUserService
     {
         private IUserRepository _userRepo;
         private IOrganizationRepository _orgRepo;

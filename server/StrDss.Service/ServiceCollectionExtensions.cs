@@ -14,4 +14,12 @@ public static partial class ServiceCollectionExtensions
         AsImplementedInterfaces = true,
         Lifetime = ServiceLifetime.Scoped)]
     public static partial IServiceCollection AddStrDssServices(this IServiceCollection services);
+
+    /// <summary>
+    /// Registers <see cref="IFieldValidatorService"/> as a Singleton. The implementation is internal to this assembly.
+    /// </summary>
+    public static IServiceCollection AddStrDssFieldValidator(this IServiceCollection services)
+    {
+        return services.AddSingleton<IFieldValidatorService, FieldValidatorService>();
+    }
 }

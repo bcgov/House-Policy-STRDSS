@@ -9,7 +9,7 @@ namespace StrDss.Service.HttpClients
         HttpResponseMessage SendWithRetry(HttpClient client, HttpRequestMessage request);
 
     }
-    public class Api : IApi
+    internal class Api : IApi
     {
         const int maxAttempt = 5;
 

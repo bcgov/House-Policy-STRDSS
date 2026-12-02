@@ -18,7 +18,7 @@ namespace StrDss.Service
         Task<Dictionary<string, List<string>>> UpdateRoleAsync(RoleUpdateDto role);
         Task<Dictionary<string, List<string>>> DeleteRoleAsync(string roleCd);
     }
-    public class RoleService : ServiceBase, IRoleService
+    internal class RoleService : ServiceBase, IRoleService
     {
         private IRoleRepository _roleRepo;
 

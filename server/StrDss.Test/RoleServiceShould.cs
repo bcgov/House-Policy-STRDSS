@@ -15,7 +15,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task GetRolesAsync_ReturnsRoleList(
             [Frozen] Mock<IRoleRepository> roleRepoMock,
-            RoleService sut,
+            [Sut] IRoleService sut,
             List<RoleDto> expectedRoles)
         {
             // Arrange
@@ -33,7 +33,7 @@ namespace StrDss.Test
         public async Task GetRoleAsync_ExistingRole_ReturnsRoleDto(
             string roleCd,
             [Frozen] Mock<IRoleRepository> roleRepoMock,
-            RoleService sut,
+            [Sut] IRoleService sut,
             RoleDto expectedRole)
         {
             // Arrange
@@ -51,7 +51,7 @@ namespace StrDss.Test
         public async Task GetRoleAsync_NonExistingRole_ReturnsNull(
             string roleCd,
             [Frozen] Mock<IRoleRepository> roleRepoMock,
-            RoleService sut)
+            [Sut] IRoleService sut)
         {
             // Arrange
             roleRepoMock.Setup(x => x.GetRoleAync(roleCd)).ReturnsAsync((RoleDto)null);
@@ -67,7 +67,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task GetPermissionsAsync_ReturnsPermissionList(
             [Frozen] Mock<IRoleRepository> roleRepoMock,
-            RoleService sut,
+            [Sut] IRoleService sut,
             List<PermissionDto> expectedPermissions)
         {
             // Arrange
@@ -87,7 +87,7 @@ namespace StrDss.Test
             [Frozen] Mock<IRoleRepository> roleRepoMock,
             [Frozen] Mock<IUnitOfWork> unitOfWorkMock,
             [Frozen] Mock<IFieldValidatorService> validatorMock,
-            RoleService sut)
+            [Sut] IRoleService sut)
         {
             // Arrange
             validatorMock.Setup(x => x.Validate(Entities.Role, dto, It.IsAny<Dictionary<string, List<string>>>(), It.IsAny<int>(), It.IsAny<string[]>()))
@@ -109,7 +109,7 @@ namespace StrDss.Test
         public async Task CreateRoleAsync_RoleCdExists_ReturnsRoleCdError(
             RoleUpdateDto dto,
             [Frozen] Mock<IRoleRepository> roleRepoMock,
-            RoleService sut)
+            [Sut] IRoleService sut)
         {
             // Arrange
             roleRepoMock.Setup(x => x.DoesRoleCdExist(dto.UserRoleCd)).ReturnsAsync(true);
@@ -129,7 +129,7 @@ namespace StrDss.Test
             RoleUpdateDto dto,
             [Frozen] Mock<IRoleRepository> roleRepoMock,
             [Frozen] Mock<IFieldValidatorService> validatorMock,
-            RoleService sut)
+            [Sut] IRoleService sut)
         {
             // Arrange
             validatorMock.Setup(x => x.Validate(Entities.Role, dto, It.IsAny<Dictionary<string, List<string>>>(), It.IsAny<int>(), It.IsAny<string[]>()))
@@ -153,7 +153,7 @@ namespace StrDss.Test
             [Frozen] Mock<IRoleRepository> roleRepoMock,
             [Frozen] Mock<IUnitOfWork> unitOfWorkMock,
             [Frozen] Mock<IFieldValidatorService> validatorMock,
-            RoleService sut)
+            [Sut] IRoleService sut)
         {
             // Arrange
             validatorMock.Setup(x => x.Validate(Entities.Role, dto, It.IsAny<Dictionary<string, List<string>>>(), It.IsAny<int>(), It.IsAny<string[]>()))
@@ -175,7 +175,7 @@ namespace StrDss.Test
         public async Task UpdateRoleAsync_RoleCdNotFound_ReturnsRoleCdError(
             RoleUpdateDto dto,
             [Frozen] Mock<IRoleRepository> roleRepoMock,
-            RoleService sut)
+            [Sut] IRoleService sut)
         {
             // Arrange
             roleRepoMock.Setup(x => x.DoesRoleCdExist(dto.UserRoleCd)).ReturnsAsync(false);
@@ -195,7 +195,7 @@ namespace StrDss.Test
             string roleCd,
             [Frozen] Mock<IRoleRepository> roleRepoMock,
             [Frozen] Mock<IUnitOfWork> unitOfWorkMock,
-            RoleService sut,
+            [Sut] IRoleService sut,
             RoleDto role)
         {
             // Arrange
@@ -216,7 +216,7 @@ namespace StrDss.Test
         public async Task DeleteRoleAsync_RoleCdNotFound_ReturnsRoleCdError(
             string roleCd,
             [Frozen] Mock<IRoleRepository> roleRepoMock,
-            RoleService sut)
+            [Sut] IRoleService sut)
         {
             // Arrange
             roleRepoMock.Setup(x => x.GetRoleAync(roleCd)).ReturnsAsync((RoleDto)null);
@@ -235,7 +235,7 @@ namespace StrDss.Test
         public async Task DeleteRoleAsync_RoleCdReferenced_ReturnsRoleCdError(
             string roleCd,
             [Frozen] Mock<IRoleRepository> roleRepoMock,
-            RoleService sut)
+            [Sut] IRoleService sut)
         {
             // Arrange
             var role = new RoleDto { UserRoleCd = roleCd, IsReferenced = true };

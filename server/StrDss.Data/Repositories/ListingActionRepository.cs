@@ -12,7 +12,7 @@ namespace StrDss.Data.Repositories
         Task<bool> ActionExistsForEmailAsync(long emailMessageId);
     }
 
-    public class ListingActionRepository : RepositoryBase<DssRentalListingAction>, IListingActionRepository
+    internal class ListingActionRepository : RepositoryBase<DssRentalListingAction>, IListingActionRepository
     {
         public ListingActionRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger)
             : base(dbContext, currentUser, logger)

@@ -16,7 +16,7 @@ namespace StrDss.Data.Repositories
         Task RefreshLatestReportPeriodAsync();
     }
 
-    public class RentalListingLatestReportRepository : IRentalListingLatestReportRepository
+    internal class RentalListingLatestReportRepository : IRentalListingLatestReportRepository
     {
         internal const string RefreshListingSummaryStatementName = "refresh_listing_summary";
 

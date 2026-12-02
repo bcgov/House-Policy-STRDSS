@@ -14,4 +14,12 @@ public static partial class ServiceCollectionExtensions
         AsImplementedInterfaces = true,
         Lifetime = ServiceLifetime.Scoped)]
     public static partial IServiceCollection AddStrDssRepositories(this IServiceCollection services);
+
+    /// <summary>
+    /// Registers <see cref="IUnitOfWork"/> (Scoped). The implementation is internal to this assembly.
+    /// </summary>
+    public static IServiceCollection AddStrDssUnitOfWork(this IServiceCollection services)
+    {
+        return services.AddScoped<IUnitOfWork, UnitOfWork>();
+    }
 }

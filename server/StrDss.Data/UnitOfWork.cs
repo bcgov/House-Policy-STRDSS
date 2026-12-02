@@ -11,7 +11,7 @@ namespace StrDss.Data
         IDbContextTransaction BeginTransaction();
     }
 
-    public class UnitOfWork : IUnitOfWork
+    internal class UnitOfWork : IUnitOfWork
     {
         private readonly DssDbContext _dbContext;
 

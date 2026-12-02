@@ -11,7 +11,7 @@ namespace StrDss.Data.Repositories
     {
         Task<List<CommonCodeDto>> LoadCodeSetAsync();
     }
-    public class CodeSetRepository : RepositoryBase<DssUserIdentity>, ICodeSetRepository
+    internal class CodeSetRepository : RepositoryBase<DssUserIdentity>, ICodeSetRepository
     {
         public CodeSetRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
             : base(dbContext, currentUser, logger)

@@ -27,5 +27,6 @@
 
 	<ItemGroup>
 	  <InternalsVisibleTo Include="StrDss.Test" />
+	  <InternalsVisibleTo Include="StrDss.Data.IntegrationTest" />
 	</ItemGroup>
 </Project>

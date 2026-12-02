@@ -21,7 +21,7 @@ namespace StrDss.Data.Repositories
         Task UpdateRoleAsync(RoleUpdateDto role);
         Task DeleteRoleAsync(string roleCd);
     }
-    public class RoleRepository : RepositoryBase<DssUserRole>, IRoleRepository
+    internal class RoleRepository : RepositoryBase<DssUserRole>, IRoleRepository
     {
         public RoleRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
             : base(dbContext, currentUser, logger)

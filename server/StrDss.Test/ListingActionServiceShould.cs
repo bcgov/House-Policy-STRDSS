@@ -54,7 +54,7 @@ namespace StrDss.Test
         public async Task RecordActionAsync_WhenActionExistsForEmail_DoesNotAddAction(
             long emailMessageId,
             [Frozen] Mock<IListingActionRepository> listingActionRepoMock,
-            ListingActionService sut)
+            [Sut] IListingActionService sut)
         {
             listingActionRepoMock
                 .Setup(x => x.ActionExistsForEmailAsync(emailMessageId))
@@ -74,7 +74,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task RecordActionAsync_WhenActionDoesNotExist_AddsActionWithResolvedLabels(
             [Frozen] Mock<IListingActionRepository> listingActionRepoMock,
-            ListingActionService sut)
+            [Sut] IListingActionService sut)
         {
             listingActionRepoMock
                 .Setup(x => x.ActionExistsForEmailAsync(It.IsAny<long>()))
@@ -111,7 +111,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task RecordActionAsync_ForPlatformTakedown_PersistsTakedownReason(
             [Frozen] Mock<IListingActionRepository> listingActionRepoMock,
-            ListingActionService sut)
+            [Sut] IListingActionService sut)
         {
             listingActionRepoMock
                 .Setup(x => x.ActionExistsForEmailAsync(It.IsAny<long>()))

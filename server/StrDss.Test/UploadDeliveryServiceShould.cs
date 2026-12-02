@@ -35,7 +35,7 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "202403";
@@ -65,7 +65,7 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
              var reportPeriod = "";
@@ -94,7 +94,7 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = $"{DateTime.UtcNow.ToString("yyyy-MM")}";
@@ -122,7 +122,7 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
@@ -149,7 +149,7 @@ namespace StrDss.Test
            List<DssUploadLine> uploadLines,
            [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
            [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-           UploadDeliveryService listingService)
+           [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
@@ -179,7 +179,7 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
@@ -203,7 +203,7 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
@@ -233,7 +233,7 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
@@ -261,7 +261,7 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
@@ -289,7 +289,7 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
@@ -318,7 +318,7 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";
@@ -348,7 +348,7 @@ namespace StrDss.Test
             List<DssUploadLine> uploadLines,
             [Frozen] Mock<IUploadDeliveryRepository> uploadRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
-            UploadDeliveryService listingService)
+            [Sut] IUploadDeliveryService listingService)
         {
             // Arrange
             var reportPeriod = "2024-03";

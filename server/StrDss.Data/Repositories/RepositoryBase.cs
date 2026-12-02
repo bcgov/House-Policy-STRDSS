@@ -13,7 +13,7 @@ namespace StrDss.Data.Repositories
     {
         Task<PagedDto<TOutput>> Page<TInput, TOutput>(IQueryable<TInput> list, int pageSize, int pageNumber, string orderBy, string direction, Expression<Func<TInput, TOutput>> projection, string extraSort = "", bool count = true);
     }
-    public class RepositoryBase<TEntity> : IRepositoryBase<TEntity>
+    internal class RepositoryBase<TEntity> : IRepositoryBase<TEntity>
         where TEntity : class
     {
         protected DbSet<TEntity> _dbSet { get; private set; }

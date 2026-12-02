@@ -11,7 +11,7 @@ namespace StrDss.Data.Repositories
         Task AddEmailMessage(DssEmailMessage message);
         Task<List<DssEmailMessage>> GetTakedownRequestEmailsToBatch();
     }
-    public class EmailMessageRepository : RepositoryBase<DssEmailMessage>, IEmailMessageRepository
+    internal class EmailMessageRepository : RepositoryBase<DssEmailMessage>, IEmailMessageRepository
     {
         public EmailMessageRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
             : base(dbContext, currentUser, logger)

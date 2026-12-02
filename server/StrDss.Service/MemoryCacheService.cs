@@ -11,7 +11,7 @@ namespace StrDss.Service
         Task<JsonWebKey> GetPublicKeyAsync(bool refreshCache);
     }
 
-    public class MemoryCacheService : IMemoryCacheService
+    internal class MemoryCacheService : IMemoryCacheService
     {
         private readonly IMemoryCache _memoryCache;
         private readonly IConfiguration _config;

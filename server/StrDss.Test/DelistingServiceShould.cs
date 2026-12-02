@@ -20,7 +20,7 @@ namespace StrDss.Test
             [Frozen] Mock<IConfiguration> configMock,
             [Frozen] Mock<IOrganizationService> orgServiceMock,
             [Frozen] Mock<ICurrentUser> currentUserMock,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
 
@@ -48,7 +48,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task ValidateDelistingWarning_NullPlatform_ReturnsPlatformIdError(
             TakedownNoticeCreateDto dto,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.PlatformId = 0;
@@ -66,7 +66,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task ValidateDelistingWarning_EmptyListingUrl_ReturnsListingUrlError(
             TakedownNoticeCreateDto dto,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.ListingUrl = string.Empty;
@@ -84,7 +84,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task ValidateDelistingWarning_InvalidListingUrl_ReturnsInvalidUrlError(
             TakedownNoticeCreateDto dto,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.ListingUrl = "invalidurl";
@@ -102,7 +102,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task ValidateDelistingWarning_HostEmailSentFalseAndEmptyHostEmail_ReturnsHostEmailRequiredError(
             TakedownNoticeCreateDto dto,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.HostEmailSent = false;
@@ -121,7 +121,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task ValidateDelistingWarning_InvalidHostEmail_ReturnsInvalidHostEmailError(
             TakedownNoticeCreateDto dto,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.HostEmail = "invalidemail";
@@ -139,7 +139,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task ValidateDelistingWarning_InvalidCcListEmail_ReturnsInvalidCcListEmailError(
             TakedownNoticeCreateDto dto,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.CcList = new List<string> { "invalidemail" };
@@ -157,7 +157,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task ValidateDelistingWarning_EmptyLgContactEmail_ReturnsLgContactEmailRequiredError(
             TakedownNoticeCreateDto dto,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.LgContactEmail = string.Empty;
@@ -175,7 +175,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task ValidateDelistingWarning_InvalidLgContactEmail_ReturnsInvalidLgContactEmailError(
             TakedownNoticeCreateDto dto,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.LgContactEmail = "invalidemail";
@@ -193,7 +193,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task ValidateDelistingWarning_InvalidLgContactPhone_ReturnsInvalidLgContactPhoneError(
             TakedownNoticeCreateDto dto,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.LgContactPhone = "invalidphone";
@@ -211,7 +211,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task ValidateDelistingWarning_InvalidStrBylawUrl_ReturnsStrBylawUrlRequiredError(
             TakedownNoticeCreateDto dto,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.StrBylawUrl = "invalidurl";
@@ -229,7 +229,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task ValidateDelistingRequest_NullPlatform_ReturnsPlatformIdError(
             TakedownRequestCreateDto dto,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.PlatformId = 0;
@@ -248,7 +248,7 @@ namespace StrDss.Test
         public async Task ValidateDelistingRequest_NullLocalGovernment_ReturnsLocalGovernmentIdError(
             TakedownRequestCreateDto dto,
             [Frozen] Mock<ICurrentUser> currentUserMock,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             currentUserMock.Setup(m => m.OrganizationId).Returns(0);
@@ -266,7 +266,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task ValidateDelistingRequest_EmptyListingUrl_ReturnsListingUrlError(
             TakedownRequestCreateDto dto,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.ListingUrl = string.Empty;
@@ -284,7 +284,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task ValidateDelistingRequest_InvalidListingUrl_ReturnsInvalidUrlError(
             TakedownRequestCreateDto dto,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.ListingUrl = "invalidurl";
@@ -302,7 +302,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task ValidateDelistingRequest_InvalidCcListEmail_ReturnsInvalidCcListEmailError(
             TakedownRequestCreateDto dto,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.CcList = new List<string> { "invalidemail" };
@@ -324,7 +324,7 @@ namespace StrDss.Test
             [Frozen] Mock<IEmailMessageService> emailServiceMock,
             [Frozen] Mock<ICurrentUser> currentUserMock,
             [Frozen] Mock<IOrganizationService> orgServiceMock,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.PlatformId = 2;
@@ -353,7 +353,7 @@ namespace StrDss.Test
             OrganizationDto platform,
             [Frozen] Mock<ICurrentUser> currentUserMock,
             [Frozen] Mock<IOrganizationService> orgServiceMock,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.PlatformId = 2;
@@ -381,7 +381,7 @@ namespace StrDss.Test
         [AutoDomainData]
         public async Task SendDelistingWarningAsync_WhenHostEmailIsEmpty_DoesNotAddHostEmailToToList(
             TakedownNoticeCreateDto dto,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.HostEmail = string.Empty;
@@ -400,7 +400,7 @@ namespace StrDss.Test
             OrganizationDto platform,
             [Frozen] Mock<ICurrentUser> currentUserMock,
             [Frozen] Mock<IOrganizationService> orgServiceMock,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.PlatformId = 2;
@@ -429,7 +429,7 @@ namespace StrDss.Test
             [Frozen] Mock<IEmailMessageService> emailServiceMock,
             [Frozen] Mock<ICurrentUser> currentUserMock,
             [Frozen] Mock<IOrganizationService> orgServiceMock,
-            DelistingService sut)
+            [Sut] IDelistingService sut)
         {
             // Arrange
             dto.PlatformId = 2;

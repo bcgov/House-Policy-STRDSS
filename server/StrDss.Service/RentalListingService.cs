@@ -42,7 +42,7 @@ namespace StrDss.Service
         Task<bool> ListingDataToProcessExists();
         Task<bool> DismissIdUpdatedStatusAsync(long rentalListingId);
     }
-    public class RentalListingService : ServiceBase, IRentalListingService
+    internal class RentalListingService : ServiceBase, IRentalListingService
     {
         private readonly IRentalListingRepository _listingRepo;
         private readonly IGeocoderApi _geocoder;

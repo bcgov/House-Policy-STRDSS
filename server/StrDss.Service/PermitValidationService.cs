@@ -18,7 +18,7 @@ public interface IPermitValidationService
     Task<(bool isStraaExempt, string registrationText)> CheckStraaExemptionStatus(string rentalAddress);
 }
 
-public class PermitValidationService : IPermitValidationService
+internal class PermitValidationService : IPermitValidationService
 {
     private readonly IRegistrationApiClient _regApiClient;
     private readonly IGeocoderApi _geocoder;

@@ -98,13 +98,13 @@ public partial class Program
                 .AddPrometheusExporter());
 
         //Unit of Work
-        builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+        builder.Services.AddStrDssUnitOfWork();
 
         //Headers
         builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
         //FieldValidationService as Singleton
-        builder.Services.AddSingleton<IFieldValidatorService, FieldValidatorService>();
+        builder.Services.AddStrDssFieldValidator();
 
         builder.Services.AddHttpClients(builder.Configuration);
         builder.Services.AddBceidSoapClient(builder.Configuration);

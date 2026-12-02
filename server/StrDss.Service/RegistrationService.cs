@@ -24,7 +24,7 @@ namespace StrDss.Service
     {
         Task ProcessRegistrationDataUploadAsync(DssUploadDelivery upload);
     }
-    public class RegistrationService : ServiceBase, IRegistrationService
+    internal class RegistrationService : ServiceBase, IRegistrationService
     {
         private IUploadDeliveryRepository _uploadRepo;
         private IRentalListingReportRepository _reportRepo;

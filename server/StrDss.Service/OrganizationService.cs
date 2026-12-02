@@ -32,7 +32,7 @@ namespace StrDss.Service
         Task<JurisdictionsViewDto?> GetJurisdiction(long id);
         Task<Dictionary<string, List<string>>> UpdateJurisdictionAsync(JurisdictionUpdateDto dto);
     }
-    public class OrganizationService : ServiceBase, IOrganizationService
+    internal class OrganizationService : ServiceBase, IOrganizationService
     {
         private IOrganizationRepository _orgRepo;
         private ICodeSetRepository _codeSetRepo;

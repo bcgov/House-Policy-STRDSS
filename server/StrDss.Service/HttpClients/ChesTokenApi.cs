@@ -10,7 +10,7 @@ namespace StrDss.Service.HttpClients
     {
         Task<TokenResponse?> GetTokenAsync();
     }
-    public class ChesTokenApi : IChesTokenApi
+    internal class ChesTokenApi : IChesTokenApi
     {
         public HttpClient _client { get; }
         public IConfiguration _config { get; }

@@ -10,7 +10,7 @@ namespace StrDss.Service
         Dictionary<string, List<string>> Validate<T>(string entityName, T entity, Dictionary<string, List<string>> errors, int rowNum = 0, params string[] fieldsToSkip);
         List<CommonCodeDto> CommonCodes { get; set; }
     }
-    public class FieldValidatorService : IFieldValidatorService
+    internal class FieldValidatorService : IFieldValidatorService
     {
         List<FieldValidationRule> _rules;
         public List<CommonCodeDto> CommonCodes { get; set; } = new List<CommonCodeDto>();

@@ -66,7 +66,7 @@ namespace StrDss.Test
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
             [Frozen] Mock<IListingActionService> listingActionServiceMock,
             [Frozen] Mock<IUnitOfWork> unitOfWorkMock,
-            TakedownConfirmationService sut)
+            [Sut] ITakedownConfirmationService sut)
         {
             var upload = CreateUpload();
             var line = CreateUploadLine();
@@ -105,7 +105,7 @@ namespace StrDss.Test
             [Frozen] Mock<IEmailMessageRepository> emailRepoMock,
             [Frozen] Mock<IOrganizationRepository> orgRepoMock,
             [Frozen] Mock<IListingActionService> listingActionServiceMock,
-            TakedownConfirmationService sut)
+            [Sut] ITakedownConfirmationService sut)
         {
             var upload = CreateUpload();
             var line = CreateUploadLine(TakeDownReasonStatus.InvalidRegistration);

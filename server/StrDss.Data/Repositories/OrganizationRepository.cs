@@ -38,7 +38,7 @@ namespace StrDss.Data.Repositories
         Task<JurisdictionsViewDto?> GetJurisdiction(long id);
         Task UpdateJurisdictionAsync(JurisdictionUpdateDto dto);
     }
-    public class OrganizationRepository : RepositoryBase<DssOrganization>, IOrganizationRepository
+    internal class OrganizationRepository : RepositoryBase<DssOrganization>, IOrganizationRepository
     {
         private readonly ConnectionStringProvider _connectionStringProvider;
 

@@ -25,7 +25,7 @@ namespace StrDss.Service
         Task ProcessRentalReportUploadAsync(DssUploadDelivery upload);
         Task CleaupAddressAsync();
     }
-    public class RentalListingReportService : ServiceBase, IRentalListingReportService
+    internal class RentalListingReportService : ServiceBase, IRentalListingReportService
     {
         private readonly IOrganizationRepository _orgRepo;
         private readonly IUploadDeliveryRepository _uploadRepo;

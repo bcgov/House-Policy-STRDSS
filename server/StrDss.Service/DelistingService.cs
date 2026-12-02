@@ -30,7 +30,7 @@ namespace StrDss.Service
         Task<(Dictionary<string, List<string>> errors, EmailPreview preview)> GetComplianceOrdersFromListingPreviewAsync(ComplianceOrderDto[] listings);
         Task<Dictionary<string, List<string>>> CreateComplianceOrdersFromListingAsync(ComplianceOrderDto[] listings);
     }
-    public class DelistingService : ServiceBase, IDelistingService
+    internal class DelistingService : ServiceBase, IDelistingService
     {
         private IRentalListingRepository _listingRepo;
         private IConfiguration _config;

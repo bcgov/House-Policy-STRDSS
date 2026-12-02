@@ -14,7 +14,7 @@ public abstract class RentalListingQueryTestBase : DatabaseTestBase
         CurrentUser.OrganizationType = OrganizationTypes.BCGov;
     }
 
-    protected RentalListingRepository CreateRepository(DssDbContext context)
+    private protected RentalListingRepository CreateRepository(DssDbContext context)
     {
         var logger = NullLogger<StrDssLogger>.Instance;
         return new RentalListingRepository(context, CurrentUser, logger,
@@ -70,29 +70,29 @@ public abstract class RentalListingQueryTestBase : DatabaseTestBase
         };
     }
 
-    protected static Task<int> CountListings(RentalListingRepository repository, Filters f) =>
+    private protected static Task<int> CountListings(RentalListingRepository repository, Filters f) =>
         repository.GetRentalListingsCountAsync(f.All, f.Address, f.Url, f.ListingId, f.HostName,
             f.BusinessLicence, f.RegistrationNumber, f.PrRequirement, f.BlRequirement, f.LgId, f.Recent);
 
-    protected static Task<PagedDto<RentalListingTableRowDto>> Listings(RentalListingRepository repository,
+    private protected static Task<PagedDto<RentalListingTableRowDto>> Listings(RentalListingRepository repository,
         Filters f, int pageSize = 10, int pageNumber = 1, string orderBy = "latestReportPeriodYm",
         string direction = "desc", bool includeTotalCount = false) =>
         repository.GetRentalListings(f.All, f.Address, f.Url, f.ListingId, f.HostName,
             f.BusinessLicence, f.RegistrationNumber, f.PrRequirement, f.BlRequirement, f.LgId,
             f.Recent, pageSize, pageNumber, orderBy, direction, includeTotalCount);
 
-    protected static Task<int> CountGroups(RentalListingRepository repository, Filters f) =>
+    private protected static Task<int> CountGroups(RentalListingRepository repository, Filters f) =>
         repository.GetGroupedRentalListingsCountAsync(f.All, f.Address, f.Url, f.ListingId, f.HostName,
             f.BusinessLicence, f.RegistrationNumber, f.PrRequirement, f.BlRequirement, f.LgId, f.Recent);
 
-    protected static Task<PagedDto<RentalListingGroupSummaryDto>> Groups(RentalListingRepository repository,
+    private protected static Task<PagedDto<RentalListingGroupSummaryDto>> Groups(RentalListingRepository repository,
         Filters f, int pageSize = 10, int pageNumber = 1, string orderBy = "latestReportPeriodYm",
         string direction = "desc", bool includeTotalCount = false) =>
         repository.GetGroupedRentalListingsPagedAsync(f.All, f.Address, f.Url, f.ListingId, f.HostName,
             f.BusinessLicence, f.RegistrationNumber, f.PrRequirement, f.BlRequirement, f.LgId,
             f.Recent, pageSize, pageNumber, orderBy, direction, includeTotalCount);
 
-    protected static Task<List<RentalListingTableRowDto>> Children(RentalListingRepository repository,
+    private protected static Task<List<RentalListingTableRowDto>> Children(RentalListingRepository repository,
         Filters f, string? registration = null, string? address = null, string? unit = null,
         string? host = null, string? licence = null) =>
         repository.GetGroupedListingChildrenAsync(f.All, f.Address, f.Url, f.ListingId, f.HostName,

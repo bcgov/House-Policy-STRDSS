@@ -22,7 +22,7 @@ namespace StrDss.Service
         Task<DssUploadDelivery?> GetUploadToProcessAsync(string reportType);
         Task<byte[]?> DownloadValidationReportAsync(long uploadId);
     }
-    public class UploadDeliveryService : ServiceBase, IUploadDeliveryService
+    internal class UploadDeliveryService : ServiceBase, IUploadDeliveryService
     {
         private IUploadDeliveryRepository _uploadRepo;
         private IOrganizationRepository _orgRepo;

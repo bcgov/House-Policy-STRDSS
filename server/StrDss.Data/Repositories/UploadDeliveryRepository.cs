@@ -27,7 +27,7 @@ namespace StrDss.Data.Repositories
         Task<DssUploadDelivery?> GetUploadDeliveryAsync(long uploadId);
     }
 
-    public class UploadDeliveryRepository : RepositoryBase<DssUploadDelivery>, IUploadDeliveryRepository
+    internal class UploadDeliveryRepository : RepositoryBase<DssUploadDelivery>, IUploadDeliveryRepository
     {
         public UploadDeliveryRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
             : base(dbContext, currentUser, logger)

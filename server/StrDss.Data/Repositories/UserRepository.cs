@@ -29,7 +29,7 @@ namespace StrDss.Data.Repositories
         Task<DssUserIdentity> CreateApsUserAsync(ApsUserCreateDto dto);
         Task<bool> ApsUserExists(string clientId);
     }
-    public class UserRepository : RepositoryBase<DssUserIdentity>, IUserRepository
+    internal class UserRepository : RepositoryBase<DssUserIdentity>, IUserRepository
     {
         public UserRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
             : base(dbContext, currentUser, logger)

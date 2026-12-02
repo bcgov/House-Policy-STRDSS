@@ -15,7 +15,7 @@ namespace StrDss.Data.Repositories
         void ReplaceAddress(DssRentalListing listing, DssPhysicalAddress newAddress);
         DssPhysicalAddress CopyAddress(DssPhysicalAddress address);
     }
-    public class PhysicalAddressRepository : RepositoryBase<DssPhysicalAddress>, IPhysicalAddressRepository
+    internal class PhysicalAddressRepository : RepositoryBase<DssPhysicalAddress>, IPhysicalAddressRepository
     {
         public PhysicalAddressRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger) 
             : base(dbContext, currentUser, logger)

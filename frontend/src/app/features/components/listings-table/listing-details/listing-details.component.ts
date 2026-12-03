@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { PanelModule } from 'primeng/panel';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
@@ -48,6 +48,7 @@ import { tap } from 'rxjs';
     RouterModule,
   ],
   templateUrl: './listing-details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './listing-details.component.scss'
 })
 export class ListingDetailsComponent implements OnInit {

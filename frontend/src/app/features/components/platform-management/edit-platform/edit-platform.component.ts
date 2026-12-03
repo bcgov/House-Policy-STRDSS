@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DropdownOption } from '../../../../common/models/dropdown-option';
 import { ErrorHandlingService } from '../../../../common/services/error-handling.service';
@@ -25,6 +25,7 @@ import { ActivatedRoute, Router } from '@angular/router';
     RadioButtonModule,
   ],
   templateUrl: './edit-platform.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './edit-platform.component.scss'
 })
 export class EditPlatformComponent implements OnInit {

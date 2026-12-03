@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
@@ -23,6 +23,7 @@ import { Platform, SubPlatform, UpdatePlatform, UpdateSubPlatform } from '../../
     RadioButtonModule,
   ],
   templateUrl: './edit-sub-platform.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './edit-sub-platform.component.scss'
 })
 export class EditSubPlatformComponent implements OnInit {

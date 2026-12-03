@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { RolesService } from '../../../common/services/roles.service';
@@ -13,6 +13,7 @@ import { UserRole } from '../../../common/models/user-role';
     ButtonModule
   ],
   templateUrl: './roles-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './roles-list.component.scss'
 })
 export class RolesListComponent implements OnInit {

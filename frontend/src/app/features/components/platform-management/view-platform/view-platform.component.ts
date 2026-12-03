@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { PanelModule } from 'primeng/panel';
@@ -19,6 +19,7 @@ import { Platform } from '../../../../common/models/platform';
     CommonModule,
   ],
   templateUrl: './view-platform.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './view-platform.component.scss'
 })
 export class ViewPlatformComponent implements OnInit {

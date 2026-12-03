@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
@@ -27,6 +27,7 @@ import { RegistrationService } from '../../../common/services/registration.servi
     UploadFileComponent,
   ],
   templateUrl: './validate-registration-data.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './validate-registration-data.component.scss'
 })
 export class ValidateRegistrationDataComponent implements OnInit {

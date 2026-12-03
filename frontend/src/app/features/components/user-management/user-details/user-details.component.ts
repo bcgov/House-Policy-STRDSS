@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { GlobalLoaderService } from '../../../../common/services/global-loader.service';
 import { UserDataService } from '../../../../common/services/user-data.service';
@@ -30,6 +30,7 @@ import { OrganizationService } from '../../../../common/services/organization.se
     RadioButtonModule,
   ],
   templateUrl: './user-details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './user-details.component.scss'
 })
 export class UserDetailsComponent implements OnInit {

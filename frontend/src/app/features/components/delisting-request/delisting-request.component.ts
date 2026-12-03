@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
 import { InputTextModule } from 'primeng/inputtext';
@@ -42,6 +42,7 @@ import { ToastMessageOptions } from 'primeng/api';
     ToastModule,
   ],
   templateUrl: './delisting-request.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './delisting-request.component.scss'
 })
 export class DelistingRequestComponent implements OnInit {

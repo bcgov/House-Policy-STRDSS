@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UploadFileComponent } from '../../../common/components/upload-file/upload-file.component';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
@@ -34,6 +34,7 @@ import { OrganizationService } from '../../../common/services/organization.servi
     DialogModule,
   ],
   templateUrl: './upload-business-license.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './upload-business-license.component.scss'
 })
 export class UploadBusinessLicenseComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { OrganizationService } from '../../../common/services/organization.service';
 import { Router, RouterModule } from '@angular/router';
 import { TooltipModule } from 'primeng/tooltip';
@@ -24,6 +24,7 @@ import { jurisdiction_write } from '../../../common/consts/permissions.const';
     RouterModule,
   ],
   templateUrl: './manage-jurisdictions.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './manage-jurisdictions.component.scss'
 })
 export class ManageJurisdictionsComponent implements OnInit {

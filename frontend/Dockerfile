@@ -1,16 +1,20 @@
-FROM node:18.19.0 as builder-app
+# Single nginx pin for both stages below. The headers-more module must be built
+# against the same nginx version as the runtime image; one ARG guarantees that.
+ARG NGINX_TAG=1.30.8-alpine3.24
+
+FROM node:24.23.0 as builder-app
 
 ARG generate_sourcemap=false
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm install --force
+RUN npm ci
 
 COPY . .
 
 RUN npm run build -- --configuration production
 
-FROM nginx:stable-alpine3.24 as builder-modules
+FROM nginx:${NGINX_TAG} as builder-modules
 
 # NGINX_VERSION is inherited from the base image; nginx refuses to load a dynamic
 # module built against any other version, so it must never be pinned separately here.
@@ -43,7 +47,7 @@ RUN mkdir -p ${DOWNLOADS} && \
   ./configure --with-compat $CONFARGS --add-dynamic-module=${HEADERS_MORE_MODULE} && \
   make && make install
 
-FROM nginx:stable-alpine3.24
+FROM nginx:${NGINX_TAG}
 
 # Apply Alpine security patches for EMERALD findings (DSS-1385)
 # GNU gzip provides -k. BusyBox gzip would delete the uncompressed file, which

@@ -28,7 +28,7 @@ namespace StrDss.Data.IntegrationTest
             UserGuid = Guid.NewGuid(),
             UserName = "integration_test"
         };
-        public async Task InitializeAsync()
+        public async ValueTask InitializeAsync()
         {
             try
             {
@@ -59,7 +59,7 @@ namespace StrDss.Data.IntegrationTest
             return new DssDbContext(options, CurrentUser, NullLogger<StrDssLogger>.Instance);
         }
 
-        public async Task DisposeAsync()
+        public async ValueTask DisposeAsync()
         {
             if (DbContext != null)
             {

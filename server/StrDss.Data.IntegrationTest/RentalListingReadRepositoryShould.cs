@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using StrDss.Common;
+using StrDss.Data.Entities;
 using StrDss.Data.IntegrationTest.Interceptors;
 using Xunit;
 
@@ -142,6 +143,79 @@ public class RentalListingReadRepositoryShould : RentalListingQueryTestBase
         Assert.All(list, x => Assert.Equal(localGovernment ? (long?)CurrentUser.OrganizationId : null, x.FilteringOrganizationId));
         Assert.Equal(3, interceptor.ReadersExecuted);
         Assert.Empty(context.ChangeTracker.Entries());
+    }
+
+    [Fact]
+    public async Task GetRetalListingExportAsync_PopulatesSourceBin()
+    {
+        var expected = new byte[] { 0x50, 0x4B, 0x03, 0x04, 1, 2, 3, 4, 5 };
+        var extract = await AddExtractAsync($"source-bin-by-id-{Guid.NewGuid():N}", expected);
+
+        var interceptor = new CommandTextCapturingInterceptor();
+        await using var context = CreateDbContext(interceptor);
+        var result = await CreateRepository(context).GetRetalListingExportAsync(extract.RentalListingExtractId, CancellationToken.None);
+
+        // The Pacific-time conversion can't be translated to SQL, so EF runs it client-side on the fetched upd_dtm
+        // value. It must still select only the columns the DTO needs, not the whole entity.
+        var sql = Assert.Single(interceptor.CommandTexts);
+        Assert.Contains("source_bin", sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("upd_dtm", sql, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("upd_user_guid", sql, StringComparison.OrdinalIgnoreCase);
+
+        Assert.NotNull(result);
+        Assert.Equal(extract.RentalListingExtractNm, result.RentalListingExtractNm);
+        // UpdDtm is set by a database trigger, so compare against the persisted value.
+        var persisted = await DbContext.DssRentalListingExtracts.AsNoTracking()
+            .FirstAsync(x => x.RentalListingExtractId == extract.RentalListingExtractId);
+        Assert.Equal(DateUtils.ConvertUtcToPacificTime(persisted.UpdDtm), result.UpdDtm);
+        Assert.NotNull(result.SourceBin);
+        Assert.Equal(expected, result.SourceBin);
+    }
+
+    [Fact]
+    public async Task GetRetalListingExportByNameAsync_PopulatesSourceBin()
+    {
+        var expected = new byte[] { 0x50, 0x4B, 0x03, 0x04, 9, 8, 7, 6 };
+        var extract = await AddExtractAsync($"source-bin-by-name-{Guid.NewGuid():N}", expected);
+
+        await using var context = CreateDbContext();
+        var result = await CreateRepository(context).GetRetalListingExportByNameAsync(extract.RentalListingExtractNm, CancellationToken.None);
+
+        Assert.NotNull(result);
+        Assert.Equal(extract.RentalListingExtractId, result.RentalListingExtractId);
+        Assert.NotNull(result.SourceBin);
+        Assert.Equal(expected, result.SourceBin);
+    }
+
+    [Fact]
+    public async Task GetRetalListingExportsAsync_DoesNotLoadSourceBin()
+    {
+        var extract = await AddExtractAsync($"source-bin-list-{Guid.NewGuid():N}", new byte[] { 1, 2, 3, 4 });
+        var interceptor = new CommandTextCapturingInterceptor();
+        await using var context = CreateDbContext(interceptor);
+
+        var list = await CreateRepository(context).GetRetalListingExportsAsync(CancellationToken.None);
+
+        var item = Assert.Single(list, x => x.RentalListingExtractId == extract.RentalListingExtractId);
+        Assert.Equal(extract.RentalListingExtractNm, item.RentalListingExtractNm);
+        Assert.Null(item.SourceBin);
+        var sql = Assert.Single(interceptor.CommandTexts);
+        Assert.DoesNotContain("source_bin", sql, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private async Task<DssRentalListingExtract> AddExtractAsync(string name, byte[] sourceBin)
+    {
+        var extract = new DssRentalListingExtract
+        {
+            RentalListingExtractNm = name,
+            IsPrRequirementFiltered = false,
+            SourceBin = sourceBin,
+            UpdUserGuid = CurrentUser.UserGuid
+        };
+        DbContext.DssRentalListingExtracts.Add(extract);
+        await DbContext.SaveChangesAsync();
+        DbContext.ChangeTracker.Clear();
+        return extract;
     }
 
     [Fact]

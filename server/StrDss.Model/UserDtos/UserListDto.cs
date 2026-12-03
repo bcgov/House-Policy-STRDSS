@@ -4,15 +4,15 @@ using StrDss.Data.Entities;
 namespace StrDss.Model.UserDtos
 {
     [Facet(typeof(DssUserIdentityView),
-        exclude: [
-            nameof(DssUserIdentityView.UserIdentityId),
-            nameof(DssUserIdentityView.IsEnabled),
-            nameof(DssUserIdentityView.AccessRequestStatusCd),
-            nameof(DssUserIdentityView.IdentityProviderNm),
-            nameof(DssUserIdentityView.OrganizationType),
-            nameof(DssUserIdentityView.OrganizationCd),
-            nameof(DssUserIdentityView.OrganizationNm),
-            nameof(DssUserIdentityView.UpdDtm)
+        Include = [
+            nameof(DssUserIdentityView.AccessRequestDtm),
+            nameof(DssUserIdentityView.AccessRequestJustificationTxt),
+            nameof(DssUserIdentityView.GivenNm),
+            nameof(DssUserIdentityView.FamilyNm),
+            nameof(DssUserIdentityView.EmailAddressDsc),
+            nameof(DssUserIdentityView.BusinessNm),
+            nameof(DssUserIdentityView.TermsAcceptanceDtm),
+            nameof(DssUserIdentityView.RepresentedByOrganizationId)
         ])]
     public partial class UserListtDto
     {

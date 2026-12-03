@@ -1028,7 +1028,7 @@ namespace StrDss.Data.Repositories
         {
             return await _dbContext.DssRentalListingExtracts
                 .Where(x => x.RentalListingExtractId == extractId)
-                .Select(RentalListingExtractDto.Projection)
+                .Select(RentalListingExtractDto.ProjectionWithSourceBin)
                 .FirstOrDefaultAsync(cancellationToken);
         }
 
@@ -1036,7 +1036,7 @@ namespace StrDss.Data.Repositories
         {
             return await _dbContext.DssRentalListingExtracts
                 .Where(x => x.RentalListingExtractNm == extractName)
-                .Select(RentalListingExtractDto.Projection)
+                .Select(RentalListingExtractDto.ProjectionWithSourceBin)
                 .FirstOrDefaultAsync(cancellationToken);
         }
 
@@ -1054,6 +1054,7 @@ namespace StrDss.Data.Repositories
                 query = query.Where(x => x.FilteringOrganizationId == null);
             }
 
+            // Use the generated projection, which intentionally excludes SourceBin so the list doesn't load every extract's blob.
             return await query
                 .Select(RentalListingExtractDto.Projection)
                 .ToListAsync(cancellationToken);

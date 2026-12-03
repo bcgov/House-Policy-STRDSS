@@ -40,13 +40,9 @@ namespace StrDss.Data.Repositories
     }
     internal class OrganizationRepository : RepositoryBase<DssOrganization>, IOrganizationRepository
     {
-        private readonly ConnectionStringProvider _connectionStringProvider;
-
-        public OrganizationRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger,
-            ConnectionStringProvider connectionStringProvider)
+        public OrganizationRepository(DssDbContext dbContext, ICurrentUser currentUser, ILogger<StrDssLogger> logger)
             : base(dbContext, currentUser, logger)
         {
-            _connectionStringProvider = connectionStringProvider;
         }
         public async Task<List<LocalGovTypeDto>> GetLocalGovTypesAsync(CancellationToken cancellationToken)
         {
@@ -175,19 +171,13 @@ namespace StrDss.Data.Repositories
 
         public async Task<long?> GetContainingOrganizationIdAsync(Point point, CancellationToken cancellationToken = default)
         {
-            await using var dataSource = new NpgsqlDataSourceBuilder(_connectionStringProvider.GetConnectionString())
-                .UseNetTopologySuite()
-                .Build();
+            // Runs through the DbContext so it reuses EF's NpgsqlDataSource (already configured with
+            // NetTopologySuite in Program.cs) and its connection pool, instead of building a new one per call.
+            var results = await _dbContext.Database
+                .SqlQuery<long?>($"SELECT dss_containing_organization_id({point}) AS \"Value\"")
+                .ToListAsync(cancellationToken);
 
-            await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-
-            await using var command = new NpgsqlCommand("SELECT dss_containing_organization_id(@p_point)", connection);
-
-            command.Parameters.AddWithValue("@p_point", point);
-
-            var result = await command.ExecuteScalarAsync(cancellationToken);
-
-            return result == DBNull.Value ? null : (long)result!;
+            return results.FirstOrDefault();
         }
 
         public async Task<long?> GetManagingOrgIdAsync(long orgId, CancellationToken cancellationToken)

@@ -3,7 +3,7 @@ using StrDss.Data.Repositories;
 using StrDss.Data;
 using StrDss.Model.UserDtos;
 using StrDss.Model;
-using AutoFixture.Xunit2;
+using AutoFixture.Xunit3;
 using StrDss.Service;
 using Xunit;
 using StrDss.Model.OrganizationDtos;

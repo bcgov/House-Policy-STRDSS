@@ -2,6 +2,7 @@
 
 	<PropertyGroup>
 		<TargetFramework>net11.0</TargetFramework>
+		<OutputType>Exe</OutputType>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
@@ -9,12 +10,12 @@
 	<ItemGroup>
 		<PackageReference Include="AutoFixture" />
 		<PackageReference Include="AutoFixture.AutoMoq" />
-		<PackageReference Include="AutoFixture.Xunit2" />
+		<PackageReference Include="AutoFixture.Xunit3" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" />
 		<PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
 		<PackageReference Include="Newtonsoft.Json" />
-		<PackageReference Include="xunit" />
-		<PackageReference Include="xunit.runner.console">
+		<PackageReference Include="xunit.v3" />
+		<PackageReference Include="xunit.v3.runner.console">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>

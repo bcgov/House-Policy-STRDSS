@@ -1,12 +1,12 @@
 # Data integration tests
 
-These .NET 8/xUnit tests execute repository queries against real PostgreSQL using Testcontainers. The `postgis/postgis:18-3.6` image matches the local AppHost database and supports the spatial types mapped by `DssDbContext`.
+These .NET 11/xUnit.net v3 tests execute repository queries against real PostgreSQL using Testcontainers. The `postgis/postgis:18-3.6` image matches the local AppHost database and supports the spatial types mapped by `DssDbContext`.
 
 The fixture mounts local SQL scripts from `database-init`. Those scripts are not in Git today. Generate them from a development database, remove personal information, and only then check them in. Production data is never a source for this folder.
 
 ## Prerequisites
 
-- A .NET SDK capable of building .NET 8 projects.
+- A .NET SDK capable of building .NET 11 projects.
 - Docker running with Linux containers (for example, Docker Desktop).
 - Access to pull the PostGIS image on the first run. Testcontainers also manages its resource-cleanup container.
 - Numbered `.sql` scripts in `database-init`, produced by `database-init/Export-DatabaseInit.ps1` (see below). The project copies `*.sql` and `*.sql.gz` to the build output and the fixture mounts that output directory.

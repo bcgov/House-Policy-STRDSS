@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { OrganizationService } from '../../../../common/services/organization.service';
@@ -16,7 +16,7 @@ import { Platform, SubPlatform, UpdatePlatform, UpdateSubPlatform } from '../../
   standalone: true,
   imports: [CommonModule,
     InputTextModule,
-    DropdownModule,
+    SelectModule,
     FormsModule,
     ReactiveFormsModule,
     ButtonModule,

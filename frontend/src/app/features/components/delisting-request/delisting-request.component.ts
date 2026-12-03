@@ -1,11 +1,10 @@
 import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { CheckboxChangeEvent, CheckboxModule } from 'primeng/checkbox';
 import { CommonModule } from '@angular/common';
-import { ChipsModule } from 'primeng/chips';
 import { DelistingService } from '../../../common/services/delisting.service';
 import { DropdownOption } from '../../../common/models/dropdown-option';
 import { DialogModule } from 'primeng/dialog';
@@ -28,14 +27,13 @@ import { ToastMessageOptions } from 'primeng/api';
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    DropdownModule,
+    SelectModule,
     InputTextModule,
     InputNumberModule,
     TextareaModule,
     MessageModule,
     CheckboxModule,
     CommonModule,
-    ChipsModule,
     DialogModule,
     TooltipModule,
     ButtonModule,

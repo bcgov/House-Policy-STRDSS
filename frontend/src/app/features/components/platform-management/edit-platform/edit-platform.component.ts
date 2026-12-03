@@ -6,7 +6,7 @@ import { GlobalLoaderService } from '../../../../common/services/global-loader.s
 import { OrganizationService } from '../../../../common/services/organization.service';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
 import { CommonModule } from '@angular/common';
 import { Platform, UpdatePlatform } from '../../../../common/models/platform';
@@ -18,7 +18,7 @@ import { ActivatedRoute, Router } from '@angular/router';
   imports: [
     CommonModule,
     InputTextModule,
-    DropdownModule,
+    SelectModule,
     FormsModule,
     ReactiveFormsModule,
     ButtonModule,

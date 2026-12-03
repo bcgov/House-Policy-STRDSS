@@ -7,9 +7,9 @@
                 <label for="platformId">Status</label>
             </div>
             <div class="form-group-row-col">
-                <p-dropdown [options]="statuses" [(ngModel)]="searchParams.searchStatus"
+                <p-select [options]="statuses" [(ngModel)]="searchParams.searchStatus"
                     (ngModelChange)="onSearchModelChanged()" class="width340px" placeholder="All" id="statusSearchId"
-                    name="statusSearchId"></p-dropdown>
+                    name="statusSearchId"></p-select>
             </div>
         </div>
         <div class="form-row">
@@ -17,9 +17,9 @@
                 <label for="platformId">Organization</label>
             </div>
             <div class="form-group-row-col">
-                <p-dropdown [options]="organizationDropdown" [(ngModel)]="searchParams.searchOrganization"
+                <p-select [options]="organizationDropdown" [(ngModel)]="searchParams.searchOrganization"
                     (ngModelChange)="onSearchModelChanged()" class="width340px" placeholder="All"
-                    id="organizationSearchId" name="organizationSearchId"></p-dropdown>
+                    id="organizationSearchId" name="organizationSearchId"></p-select>
             </div>
         </div>
         <div class="form-row">
@@ -165,10 +165,10 @@
             <label for="userIdentityId">Confirm the user type</label>
         </div>
         <div class="form-group-row-col">
-            <p-dropdown #approveOrgTypeElem [(ngModel)]="currentOrganizationTypeSelected"
+            <p-select #approveOrgTypeElem [(ngModel)]="currentOrganizationTypeSelected"
                 (onChange)="orgTypeChanged($event.value)" [options]="organizationTypes" appendTo="body"
                 placeholder="Please Select..." id="userIdentityId" name="userIdentityId"
-                [ngClass]="'full-width-text-field'" [required]="true"></p-dropdown>
+                [ngClass]="'full-width-text-field'" [required]="true"></p-select>
         </div>
     </div>
     <div class="form-group-row inline-block right-block extra-space-bottom">
@@ -176,9 +176,9 @@
             <label for="representedByOrganizationId">What organization does this user represent?</label>
         </div>
         <div class="form-group-row-col">
-            <p-dropdown #approveOrgNameElem [(ngModel)]="currentOrganizationSelected" [options]="filteredOrganizations"
+            <p-select #approveOrgNameElem [(ngModel)]="currentOrganizationSelected" [options]="filteredOrganizations"
                 appendTo="body" placeholder="Please Select..." id="representedByOrganizationId"
-                name="representedByOrganizationId" [ngClass]="'full-width-text-field'" [required]="true"></p-dropdown>
+                name="representedByOrganizationId" [ngClass]="'full-width-text-field'" [required]="true"></p-select>
         </div>
     </div>
     <strong class="bold-text">Exercise caution and ensure accuracy before proceeding. Granting (or denying) access is

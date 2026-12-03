@@ -8,9 +8,9 @@
             <label for="platformId">Select Report Type</label>
         </div>
         <div class="form-group-row-col">
-            <p-dropdown [options]="uploadDeliveryTypes" formControlName="uploadDeliveryType"
+            <p-select [options]="uploadDeliveryTypes" formControlName="uploadDeliveryType"
                 placeholder="Select Report Type" id="uploadDeliveryType" name="uploadDeliveryType"
-                [required]="true"></p-dropdown>
+                [required]="true"></p-select>
         </div>
         <div class="form-group-row-col validation-errors"
             *ngIf="!uploadDeliveryTypeControl.pristine && uploadDeliveryTypeControl.errors">
@@ -23,8 +23,8 @@
             <label for="platformId">Select Reporting Platform Name</label>
         </div>
         <div class="form-group-row-col">
-            <p-dropdown [options]="platformOptions" formControlName="platformId" placeholder="Select platform"
-                id="platformId" name="platformId" [required]="true" [filter]="true" filterBy="label"></p-dropdown>
+            <p-select [options]="platformOptions" formControlName="platformId" placeholder="Select platform"
+                id="platformId" name="platformId" [required]="true" [filter]="true" filterBy="label"></p-select>
         </div>
         <div class="form-group-row-col validation-errors"
             *ngIf="!platformIdControl.pristine && platformIdControl.errors">
@@ -38,8 +38,8 @@
             <label for="platformId">Select Reporting Month</label>
         </div>
         <div class="form-group-row-col">
-            <p-dropdown [options]="monthsOptions" formControlName="month" placeholder="Select month" id="month"
-                name="month" [required]="true"></p-dropdown>
+            <p-select [options]="monthsOptions" formControlName="month" placeholder="Select month" id="month"
+                name="month" [required]="true"></p-select>
         </div>
         <div class="form-group-row-col validation-errors" *ngIf="!monthControl.pristine && monthControl.errors">
             <small id="requiredPlatformId" *ngIf="monthControl.errors?.['required']">Platform recipient is

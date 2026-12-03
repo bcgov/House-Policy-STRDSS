@@ -12,7 +12,6 @@ import { DialogModule } from 'primeng/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SelectedListingsStateService } from '../../../common/services/selected-listings-state.service';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ChipsModule } from 'primeng/chips';
 import { DelistingService } from '../../../common/services/delisting.service';
 import { validateEmailListString } from '../../../common/consts/validators.const';
 import { ErrorHandlingService } from '../../../common/services/error-handling.service';
@@ -34,7 +33,6 @@ import { EditorModule, EditorTextChangeEvent } from 'primeng/editor';
     CheckboxModule,
     TextareaModule,
     DialogModule,
-    ChipsModule,
     ReactiveFormsModule,
     FormsModule,
     PopoverModule,

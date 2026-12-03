@@ -9,7 +9,7 @@ import { RouterModule } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { DropdownOption } from '../models/dropdown-option';
 import { DelistingService } from '../services/delisting.service';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { PagingResponse, PagingResponsePageInfo } from '../models/paging-response';
 import { UserDataService } from '../services/user-data.service';
@@ -24,7 +24,7 @@ import { GlobalLoaderService } from '../services/global-loader.service';
     TableModule,
     ButtonModule,
     PaginatorModule,
-    DropdownModule,
+    SelectModule,
     CommonModule,
     RouterModule,
     CardModule,

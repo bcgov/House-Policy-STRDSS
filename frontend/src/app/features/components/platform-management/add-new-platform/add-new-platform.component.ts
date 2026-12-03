@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
 import { ErrorHandlingService } from '../../../../common/services/error-handling.service';
 import { GlobalLoaderService } from '../../../../common/services/global-loader.service';
@@ -17,7 +17,7 @@ import { Router } from '@angular/router';
   imports: [
     CommonModule,
     InputTextModule,
-    DropdownModule,
+    SelectModule,
     FormsModule,
     ReactiveFormsModule,
     ButtonModule,

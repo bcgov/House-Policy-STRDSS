@@ -12,7 +12,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { PaginatorModule } from 'primeng/paginator';
 import { TableModule } from 'primeng/table';
 
@@ -23,7 +23,7 @@ import { TableModule } from 'primeng/table';
     TableModule,
     ButtonModule,
     PaginatorModule,
-    DropdownModule,
+    SelectModule,
     CommonModule,
     RouterModule,
     CardModule,

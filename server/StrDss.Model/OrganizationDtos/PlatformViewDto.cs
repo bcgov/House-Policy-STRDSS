@@ -4,13 +4,22 @@ using StrDss.Data.Entities;
 namespace StrDss.Model.OrganizationDtos
 {
     [Facet(typeof(DssPlatformVw),
-        exclude: [
-            nameof(DssPlatformVw.OrganizationId),
-            nameof(DssPlatformVw.OrganizationType),
-            nameof(DssPlatformVw.OrganizationCd),
-            nameof(DssPlatformVw.OrganizationNm),
-            nameof(DssPlatformVw.UpdDtm),
-            nameof(DssPlatformVw.PlatformTypeNm)
+        Include = [
+            nameof(DssPlatformVw.ManagingOrganizationId),
+            nameof(DssPlatformVw.IsActive),
+            nameof(DssPlatformVw.PlatformType),
+            nameof(DssPlatformVw.UpdUserGuid),
+            nameof(DssPlatformVw.UpdUserDisplayNm),
+            nameof(DssPlatformVw.UpdUserGivenNm),
+            nameof(DssPlatformVw.UpdUserFamilyNm),
+            nameof(DssPlatformVw.PrimaryNoticeOfTakedownContactId),
+            nameof(DssPlatformVw.PrimaryNoticeOfTakedownContactEmail),
+            nameof(DssPlatformVw.PrimaryTakedownRequestContactId),
+            nameof(DssPlatformVw.PrimaryTakedownRequestContactEmail),
+            nameof(DssPlatformVw.SecondaryNoticeOfTakedownContactId),
+            nameof(DssPlatformVw.SecondaryNoticeOfTakedownContactEmail),
+            nameof(DssPlatformVw.SecondaryTakedownRequestContactId),
+            nameof(DssPlatformVw.SecondaryTakedownRequestContactEmail)
         ])]
     public partial class PlatformViewDto
     {

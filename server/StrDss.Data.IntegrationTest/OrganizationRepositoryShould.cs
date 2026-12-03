@@ -417,19 +417,7 @@ public class OrganizationRepositoryShould : DatabaseTestBase
     }
 
     private OrganizationRepository CreateRepository(DssDbContext context) =>
-        new(context, CurrentUser, NullLogger<StrDssLogger>.Instance,
-            new ConnectionStringProvider(CreateDatabaseConfiguration(context)));
-
-    private static IConfiguration CreateDatabaseConfiguration(DssDbContext context)
-    {
-        var connectionString = new NpgsqlConnectionStringBuilder(context.Database.GetDbConnection().ConnectionString);
-        return new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["DB_HOST"] = connectionString.Host, ["DB_NAME"] = connectionString.Database,
-            ["DB_USER"] = connectionString.Username, ["DB_PASS"] = string.IsNullOrEmpty(connectionString.Password) ? "integration_test" : connectionString.Password,
-            ["DB_PORT"] = connectionString.Port.ToString()
-        }).Build();
-    }
+        new(context, CurrentUser, NullLogger<StrDssLogger>.Instance);
 
     private static IEqualityComparer<T> DtoComparer<T>() => new ScalarDtoComparer<T>();
 

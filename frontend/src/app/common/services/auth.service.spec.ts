@@ -5,29 +5,29 @@ import { KeycloakService } from 'keycloak-angular';
 import { UserDataService } from './user-data.service';
 
 describe('AuthService', () => {
-  let service: AuthService;
+    let service: AuthService;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [
-        {
-          provide: KeycloakService,
-          useValue: {
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [
+                {
+                    provide: KeycloakService,
+                    useValue: {
 
-          }
-        },
-        {
-          provide: UserDataService,
-          useValue: {
-            invalidateCurrentUser: jasmine.createSpy('invalidateCurrentUser'),
-          },
-        },
-      ],
+                    }
+                },
+                {
+                    provide: UserDataService,
+                    useValue: {
+                        invalidateCurrentUser: vi.fn().mockName('invalidateCurrentUser'),
+                    },
+                },
+            ],
+        });
+        service = TestBed.inject(AuthService);
     });
-    service = TestBed.inject(AuthService);
-  });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
+    it('should be created', () => {
+        expect(service).toBeTruthy();
+    });
 });

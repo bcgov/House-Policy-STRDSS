@@ -2,22 +2,22 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AggregatedListingsTableComponent } from './aggregated-listings-table.component';
 
-xdescribe('AggregatedListingsTableComponent', () => {
-  let component: AggregatedListingsTableComponent;
-  let fixture: ComponentFixture<AggregatedListingsTableComponent>;
+describe.skip('AggregatedListingsTableComponent', () => {
+    let component: AggregatedListingsTableComponent;
+    let fixture: ComponentFixture<AggregatedListingsTableComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [AggregatedListingsTableComponent]
-    })
-      .compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [AggregatedListingsTableComponent]
+        })
+            .compileComponents();
 
-    fixture = TestBed.createComponent(AggregatedListingsTableComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+        fixture = TestBed.createComponent(AggregatedListingsTableComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

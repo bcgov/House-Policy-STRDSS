@@ -18,7 +18,7 @@ describe('ComplianceNoticeComponent', () => {
     fixture = TestBed.createComponent(ComplianceNoticeComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }, 30000); // Quill editor load under jsdom exceeds the 10s default when the full suite runs in parallel.
 
   it('should create', () => {
     expect(component).toBeTruthy();

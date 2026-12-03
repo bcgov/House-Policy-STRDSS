@@ -4,26 +4,26 @@ import { UploadBusinessLicenseComponent } from './upload-business-license.compon
 import { BusinessLicenceService } from '../../../common/services/business-licence.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
-xdescribe('UploadBusinessLicenseComponent', () => {
-  let component: UploadBusinessLicenseComponent;
-  let fixture: ComponentFixture<UploadBusinessLicenseComponent>;
+describe.skip('UploadBusinessLicenseComponent', () => {
+    let component: UploadBusinessLicenseComponent;
+    let fixture: ComponentFixture<UploadBusinessLicenseComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [
-        UploadBusinessLicenseComponent,
-        HttpClientTestingModule,
-      ],
-      providers: [BusinessLicenceService]
-    })
-      .compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [
+                UploadBusinessLicenseComponent,
+                HttpClientTestingModule,
+            ],
+            providers: [BusinessLicenceService]
+        })
+            .compileComponents();
 
-    fixture = TestBed.createComponent(UploadBusinessLicenseComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+        fixture = TestBed.createComponent(UploadBusinessLicenseComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

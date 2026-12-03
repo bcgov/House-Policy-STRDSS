@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
@@ -24,6 +24,7 @@ import { Router } from '@angular/router';
     RadioButtonModule,
   ],
   templateUrl: './add-new-platform.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './add-new-platform.component.scss'
 })
 export class AddNewPlatformComponent implements OnInit {

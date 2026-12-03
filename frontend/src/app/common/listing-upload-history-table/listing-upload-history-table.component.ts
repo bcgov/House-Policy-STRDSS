@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { PaginatorModule } from 'primeng/paginator';
 import { TableModule } from 'primeng/table';
@@ -32,6 +32,7 @@ import { GlobalLoaderService } from '../services/global-loader.service';
     FormsModule,
   ],
   templateUrl: './listing-upload-history-table.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './listing-upload-history-table.component.scss'
 })
 export class ListingUploadHistoryTableComponent implements OnInit {

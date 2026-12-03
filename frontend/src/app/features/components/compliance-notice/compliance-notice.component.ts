@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
 import { InputTextModule } from 'primeng/inputtext';
@@ -44,6 +44,7 @@ import { ToastMessageOptions } from 'primeng/api';
     EditorModule,
   ],
   templateUrl: './compliance-notice.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./compliance-notice.component.scss', '../../../common/styles/editor-quill.scss']
 })
 export class ComplianceNoticeComponent implements OnInit {

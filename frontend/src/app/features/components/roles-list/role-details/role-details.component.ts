@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UserPermission, UserPermissionSelectable, UserRole } from '../../../../common/models/user-role';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -27,6 +27,7 @@ import { ErrorHandlingService } from '../../../../common/services/error-handling
   ],
   providers: [ConfirmationService],
   templateUrl: './role-details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './role-details.component.scss'
 })
 export class RoleDetailsComponent implements OnInit {

@@ -6,7 +6,7 @@ import { KeycloakService } from 'keycloak-angular';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../environments/environment';
 import { provideAnimations } from '@angular/platform-browser/animations';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { authInterceptor } from './common/services/auth.interceptor';
 import { MessageService } from 'primeng/api';
 import { errorInterceptor } from './common/consts/error-interceptor.const';
@@ -20,7 +20,7 @@ const cspNonce = document.querySelector('meta[name="csp-nonce"]')?.getAttribute(
 export const appConfig: ApplicationConfig = {
     providers: [
         provideAnimations(),
-        provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
+        provideHttpClient(withXhr(), withInterceptors([authInterceptor, errorInterceptor])),
         provideRouter(routes),
         providePrimeNG({
             theme: {

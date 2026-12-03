@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy } from '@angular/core';
 import { DropdownOption } from '../../../common/models/dropdown-option';
 import { User } from '../../../common/models/user';
 import { PagingResponsePageInfo } from '../../../common/models/paging-response';
@@ -31,6 +31,7 @@ import { TableModule } from 'primeng/table';
     FormsModule,
   ],
   templateUrl: './registration-validation-history.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './registration-validation-history.component.scss'
 })
 export class RegistrationValidationHistoryComponent {

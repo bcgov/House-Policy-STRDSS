@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { ErrorHandlingService } from '../../services/error-handling.service';
 
@@ -11,6 +11,7 @@ import { ErrorHandlingService } from '../../services/error-handling.service';
     ButtonModule,
   ],
   templateUrl: './upload-file.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './upload-file.component.scss'
 })
 export class UploadFileComponent {

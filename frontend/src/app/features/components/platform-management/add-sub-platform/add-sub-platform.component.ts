@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { OrganizationService } from '../../../../common/services/organization.service';
 import { GlobalLoaderService } from '../../../../common/services/global-loader.service';
@@ -24,6 +24,7 @@ import { ActivatedRoute, Router } from '@angular/router';
     RadioButtonModule,
   ],
   templateUrl: './add-sub-platform.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './add-sub-platform.component.scss'
 })
 export class AddSubPlatformComponent implements OnInit {

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { environment } from '../../../../environments/environment';
 import { TableModule } from 'primeng/table';
@@ -35,6 +35,7 @@ import { ListingTableRow } from '../../../common/models/listing-table-row';
     ReactiveFormsModule,
   ],
   templateUrl: './bulk-takedown-request.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './bulk-takedown-request.component.scss'
 })
 export class BulkTakedownRequestComponent implements OnInit {

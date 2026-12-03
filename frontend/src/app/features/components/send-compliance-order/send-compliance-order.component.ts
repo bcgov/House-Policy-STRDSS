@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -42,6 +42,7 @@ import { EditorModule, EditorTextChangeEvent } from 'primeng/editor';
     EditorModule,
   ],
   templateUrl: './send-compliance-order.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./send-compliance-order.component.scss', '../../../common/styles/editor-quill.scss']
 })
 export class SendComplianceOrderComponent implements OnInit {

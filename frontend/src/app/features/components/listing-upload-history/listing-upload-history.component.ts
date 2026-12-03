@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ListingUploadHistoryTableComponent } from '../../../common/listing-upload-history-table/listing-upload-history-table.component';
 
 @Component({
@@ -6,6 +6,7 @@ import { ListingUploadHistoryTableComponent } from '../../../common/listing-uplo
   standalone: true,
   imports: [ListingUploadHistoryTableComponent],
   templateUrl: './listing-upload-history.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './listing-upload-history.component.scss'
 })
 export class ListingUploadHistoryComponent {

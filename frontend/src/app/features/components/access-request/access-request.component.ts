@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { SelectModule } from 'primeng/select';
@@ -28,6 +28,7 @@ import { ToastMessageOptions } from 'primeng/api';
     InputTextModule,
   ],
   templateUrl: './access-request.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './access-request.component.scss'
 })
 export class AccessRequestComponent implements OnInit {

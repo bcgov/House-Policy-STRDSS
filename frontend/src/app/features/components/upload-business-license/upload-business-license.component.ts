@@ -10,7 +10,7 @@ import { BusinessLicenceService } from '../../../common/services/business-licenc
 import { DialogModule } from 'primeng/dialog';
 import { UserDataService } from '../../../common/services/user-data.service';
 import { User } from '../../../common/models/user';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { DropdownOptionOrganization } from '../../../common/models/dropdown-option';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
@@ -24,7 +24,7 @@ import { OrganizationService } from '../../../common/services/organization.servi
   imports: [
     UploadFileComponent,
     ButtonModule,
-    DropdownModule,
+    SelectModule,
     CommonModule,
     FormsModule,
     ToastModule,

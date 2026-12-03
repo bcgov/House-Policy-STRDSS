@@ -52,9 +52,9 @@
                         <label for="localGovernmentType">Local Government Type</label>
                     </div>
                     <div class="form-group-row-col">
-                        <p-dropdown [options]="lgTypes" formControlName="localGovernmentType"
+                        <p-select [options]="lgTypes" formControlName="localGovernmentType"
                             placeholder="Please Select" id="localGovernmentType" name="localGovernmentType"
-                            [required]="true" [ngClass]="'full-width-text-field'"></p-dropdown>
+                            [required]="true" [ngClass]="'full-width-text-field'"></p-select>
                     </div>
                     <div class="validation-errors" *ngIf="!localGovernmentTypeControl.pristine">
 

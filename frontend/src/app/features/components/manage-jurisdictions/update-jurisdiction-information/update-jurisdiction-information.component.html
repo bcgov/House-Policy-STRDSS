@@ -39,14 +39,14 @@
                         <label for="localGovernmentType">Local Government Name</label>
                     </div>
                     <div class="form-group-row-col">
-                        <p-dropdown placeholder="Please Select" appendTo="body" panelStyleClass="select-community"
+                        <p-select placeholder="Please Select" appendTo="body" panelStyleClass="select-community"
                             [inputId]="'community-filter-dropdown'" [filter]="true" [filterBy]="'label'"
                             class="auto-width" [options]="groupedCommunities" [group]="true"
                             formControlName="managingOrganizationId">
                             <ng-template let-group pTemplate="group">
                                 <strong>{{group.label}}</strong>
                             </ng-template>
-                        </p-dropdown>
+                        </p-select>
                     </div>
                     <div class="validation-errors" *ngIf="!managingOrganizationIdControl.pristine">
                         <small id="requiredmanagingOrganizationId"
@@ -180,9 +180,9 @@
                         <label for="economicRegionDsc">Economic Region</label>
                     </div>
                     <div class="form-group-row-col">
-                        <p-dropdown [options]="economicRegions" formControlName="economicRegionDsc"
+                        <p-select [options]="economicRegions" formControlName="economicRegionDsc"
                             placeholder="Please Select" id="economicRegionDsc" name="economicRegionDsc"
-                            [required]="true" [ngClass]="'full-width-text-field'"></p-dropdown>
+                            [required]="true" [ngClass]="'full-width-text-field'"></p-select>
                     </div>
                     <div class="validation-errors" *ngIf="!economicRegionDscControl.pristine">
 

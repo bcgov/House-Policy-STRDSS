@@ -131,9 +131,9 @@
                         <label for="platformType">Platform Type</label>
                     </div>
                     <div class="form-group-row-col">
-                        <p-dropdown [options]="platformTypes" formControlName="platformType" placeholder="Please Select"
+                        <p-select [options]="platformTypes" formControlName="platformType" placeholder="Please Select"
                             id="platformType" name="platformType" [required]="true"
-                            [ngClass]="'full-width-text-field'"></p-dropdown>
+                            [ngClass]="'full-width-text-field'"></p-select>
                     </div>
                     <div class="validation-errors" *ngIf="!platformTypeControl.pristine">
 

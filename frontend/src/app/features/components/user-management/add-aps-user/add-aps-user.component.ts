@@ -3,7 +3,7 @@ import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { TagModule } from 'primeng/tag';
@@ -24,7 +24,7 @@ import { OrganizationService } from '../../../../common/services/organization.se
     CommonModule,
     TagModule,
     ButtonModule,
-    DropdownModule,
+    SelectModule,
     FormsModule,
     RouterModule,
     MultiSelectModule,

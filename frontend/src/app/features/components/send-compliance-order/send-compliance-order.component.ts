@@ -3,7 +3,6 @@ import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
-import { ChipsModule } from 'primeng/chips';
 import { DialogModule } from 'primeng/dialog';
 import { TextareaModule } from 'primeng/textarea';
 import { PopoverModule } from 'primeng/popover';
@@ -35,7 +34,6 @@ import { EditorModule, EditorTextChangeEvent } from 'primeng/editor';
     CheckboxModule,
     TextareaModule,
     DialogModule,
-    ChipsModule,
     ReactiveFormsModule,
     FormsModule,
     PopoverModule,

@@ -6,7 +6,7 @@ import { UserDetails } from '../../../../common/models/user';
 import { CommonModule } from '@angular/common';
 import { TagModule } from 'primeng/tag';
 import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { RolesService } from '../../../../common/services/roles.service';
 import { forkJoin } from 'rxjs';
 import { DropdownOption, DropdownOptionSelectable } from '../../../../common/models/dropdown-option';
@@ -23,7 +23,7 @@ import { OrganizationService } from '../../../../common/services/organization.se
     CommonModule,
     TagModule,
     ButtonModule,
-    DropdownModule,
+    SelectModule,
     FormsModule,
     RouterModule,
     MultiSelectModule,

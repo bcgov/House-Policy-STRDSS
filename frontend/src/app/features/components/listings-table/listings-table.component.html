@@ -175,7 +175,7 @@
                     </td>
                     <td class="listing-row-pass-through">
                         <div class="align-center status-col">
-                            <span>{{ (row.latestReportPeriodYm|date:'MMM-YY') || '-' }}</span>
+                            <span>{{ (row.latestReportPeriodYm|date:'MMM-yy') || '-' }}</span>
                             <div *ngIf="row.isLgTransferred" class="status-flag status-reassigned"
                                 pTooltip="Reassigned">
                             </div>

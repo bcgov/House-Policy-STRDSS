@@ -2,7 +2,7 @@
 # against the same nginx version as the runtime image; one ARG guarantees that.
 ARG NGINX_TAG=1.30.8-alpine3.24
 
-FROM node:24.23.0 as builder-app
+FROM node:26.14.0 as builder-app
 
 ARG generate_sourcemap=false
 WORKDIR /app

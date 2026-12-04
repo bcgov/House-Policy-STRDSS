@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { Platform } from '../../../common/models/platform';
@@ -22,6 +22,7 @@ import { GlobalLoaderService } from '../../../common/services/global-loader.serv
     RouterModule,
   ],
   templateUrl: './platform-management.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './platform-management.component.scss'
 })
 export class PlatformManagementComponent implements OnInit {

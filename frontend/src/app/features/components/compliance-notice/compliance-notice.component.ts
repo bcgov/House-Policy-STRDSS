@@ -1,11 +1,10 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { CheckboxChangeEvent, CheckboxModule } from 'primeng/checkbox';
 import { CommonModule } from '@angular/common';
-import { ChipsModule } from 'primeng/chips';
 import { DelistingService } from '../../../common/services/delisting.service';
 import { DropdownOption } from '../../../common/models/dropdown-option';
 import { DialogModule } from 'primeng/dialog';
@@ -30,13 +29,12 @@ import { ToastMessageOptions } from 'primeng/api';
     ReactiveFormsModule,
     FormsModule,
     CommonModule,
-    DropdownModule,
+    SelectModule,
     InputTextModule,
     InputNumberModule,
     TextareaModule,
     MessageModule,
     CheckboxModule,
-    ChipsModule,
     DialogModule,
     TooltipModule,
     InputMaskModule,
@@ -44,6 +42,7 @@ import { ToastMessageOptions } from 'primeng/api';
     EditorModule,
   ],
   templateUrl: './compliance-notice.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./compliance-notice.component.scss', '../../../common/styles/editor-quill.scss']
 })
 export class ComplianceNoticeComponent implements OnInit {

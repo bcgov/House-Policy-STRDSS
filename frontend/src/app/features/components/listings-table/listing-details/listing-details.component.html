@@ -62,7 +62,7 @@
                     <strong class="panel-header-text">Platform Information</strong>
                     <p-tag class="tag-blue">
                         <strong class="tag-text">Last Reported:</strong>{{(listing.latestReportPeriodYm
-                        |date:'YYYY-MM') || '-'}}
+                        |date:'yyyy-MM') || '-'}}
                     </p-tag>
                 </div>
             </ng-template>
@@ -417,9 +417,9 @@
                 <div *ngIf="blInfo?.propertyZoneTxt ||
                 blInfo?.availableBedroomsQty ||
                 blInfo?.maxGuestsAllowedQty ||
-                isBoolDefined(blInfo?.isPrincipalResidence) ||
-                isBoolDefined(blInfo?.isOwnerLivingOnsite) ||
-                isBoolDefined(blInfo?.isOwnerPropertyTenant) ||
+                isBoolDefined($safeNavigationMigration(blInfo?.isPrincipalResidence)) ||
+                isBoolDefined($safeNavigationMigration(blInfo?.isOwnerLivingOnsite)) ||
+                isBoolDefined($safeNavigationMigration(blInfo?.isOwnerPropertyTenant)) ||
                 blInfo?.infractionTxt ||
                 blInfo?.infractionDt " class="spacer-hr"></div>
 
@@ -435,14 +435,14 @@
                         class="value">{{blInfo.maxGuestsAllowedQty
                         ||'-'}}</span>
                 </div>
-                <div *ngIf="isBoolDefined(blInfo?.isPrincipalResidence)" class="row">
+                <div *ngIf="isBoolDefined($safeNavigationMigration(blInfo?.isPrincipalResidence))" class="row">
                     <strong>Principal Residence: </strong> <span
                         class="value">{{blInfo.isPrincipalResidence?'Yes':'No'}}</span>
                 </div>
-                <div *ngIf="isBoolDefined(blInfo?.isOwnerLivingOnsite)" class="row">
+                <div *ngIf="isBoolDefined($safeNavigationMigration(blInfo?.isOwnerLivingOnsite))" class="row">
                     <strong>Onsite Owner:</strong> <span class="value">{{blInfo.isOwnerLivingOnsite?'Yes':'No'}}</span>
                 </div>
-                <div *ngIf="isBoolDefined(blInfo?.isOwnerPropertyTenant)" class="row">
+                <div *ngIf="isBoolDefined($safeNavigationMigration(blInfo?.isOwnerPropertyTenant))" class="row">
                     <strong>Building Rented: </strong> <span
                         class="value">{{blInfo.isOwnerPropertyTenant?'Yes':'No'}}</span>
                 </div>

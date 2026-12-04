@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { OrganizationService } from '../../../../common/services/organization.service';
 import { GlobalLoaderService } from '../../../../common/services/global-loader.service';
@@ -6,7 +6,7 @@ import { ErrorHandlingService } from '../../../../common/services/error-handling
 import { DropdownOption } from '../../../../common/models/dropdown-option';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -17,13 +17,14 @@ import { ActivatedRoute, Router } from '@angular/router';
   imports: [
     CommonModule,
     InputTextModule,
-    DropdownModule,
+    SelectModule,
     FormsModule,
     ReactiveFormsModule,
     ButtonModule,
     RadioButtonModule,
   ],
   templateUrl: './add-sub-platform.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './add-sub-platform.component.scss'
 })
 export class AddSubPlatformComponent implements OnInit {

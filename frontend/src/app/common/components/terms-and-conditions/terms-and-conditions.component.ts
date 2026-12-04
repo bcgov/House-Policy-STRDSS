@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UserDataService } from '../../services/user-data.service';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
@@ -12,6 +12,7 @@ import { GlobalLoaderService } from '../../services/global-loader.service';
   standalone: true,
   imports: [ButtonModule, CardModule, FormsModule, CommonModule, CheckboxModule],
   templateUrl: './terms-and-conditions.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './terms-and-conditions.component.scss'
 })
 export class TermsAndConditionsComponent implements OnInit {

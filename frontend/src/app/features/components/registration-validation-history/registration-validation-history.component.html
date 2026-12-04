@@ -5,9 +5,9 @@
             <label for="platformId">Select Platform</label>
         </div>
         <div class="form-group-row-col">
-            <p-dropdown [options]=" platformOptions" [(ngModel)]="selectedPlatformId"
+            <p-select [options]=" platformOptions" [(ngModel)]="selectedPlatformId"
                 (onChange)="onPlatformSelected($event.value)" placeholder="Select platform" id="platformId"
-                name="platformId" [required]="true" [filter]="true" filterBy="label"></p-dropdown>
+                name="platformId" [required]="true" [filter]="true" filterBy="label"></p-select>
         </div>
     </div>
     <p-table [value]="registrationValidationHistory" size="small" [tableStyle]="{ 'min-width': '50rem' }">

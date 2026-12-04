@@ -155,7 +155,7 @@
                             <i class="pi" [ngClass]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"></i>
                         </button>
                     </td>
-                    <td>{{ (row.latestReportPeriodYm|date:'MMM-YY') || '-' }}</td>
+                    <td>{{ (row.latestReportPeriodYm|date:'MMM-yy') || '-' }}</td>
                     <td>
                         <div class="host-name">
                             {{ row.primaryHostNm || '-' }}
@@ -236,7 +236,7 @@
                     </td>
                     <td class="listing-row-pass-through">
                         <div class="align-center status-col">
-                            <span>{{ (listing.latestReportPeriodYm|date:'MMM-YY') || '-' }}</span>
+                            <span>{{ (listing.latestReportPeriodYm|date:'MMM-yy') || '-' }}</span>
                             <div *ngIf="listing.isLgTransferred" class="status-flag status-reassigned"
                                 pTooltip="Reassigned">
                             </div>

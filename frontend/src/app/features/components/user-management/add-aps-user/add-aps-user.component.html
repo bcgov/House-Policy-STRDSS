@@ -12,15 +12,15 @@
         </div>
         <div class="value-block">
             <div class="label"><strong>Organization Type</strong> </div>
-            <p-dropdown class="full-width-text-field" appendTo="body" [options]="orgTypes" [(ngModel)]="selectedOrgType"
+            <p-select class="full-width-text-field" appendTo="body" [options]="orgTypes" [(ngModel)]="selectedOrgType"
                 placeholder="Please Select" (onChange)="onOrgTypeChanged($event)">
-            </p-dropdown>
+            </p-select>
         </div>
         <div class="value-block">
             <div class="label"><strong>Organization Name</strong> </div>
-            <p-dropdown [filter]="true" class="full-width-text-field" appendTo="body" [options]="organizations"
+            <p-select [filter]="true" class="full-width-text-field" appendTo="body" [options]="organizations"
                 [(ngModel)]="selectedOrg" placeholder="Please Select">
-            </p-dropdown>
+            </p-select>
         </div>
         <div class="value-block">
             <div class="label"><strong>Current Status</strong> </div>

@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
-import { Dropdown, DropdownModule } from 'primeng/dropdown';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Select, SelectModule } from 'primeng/select';
 import { DropdownOption } from '../../../common/models/dropdown-option';
 import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
@@ -28,7 +28,7 @@ import { OrganizationService } from '../../../common/services/organization.servi
     ReactiveFormsModule,
     FormsModule,
     CommonModule,
-    DropdownModule,
+    SelectModule,
     TableModule,
     ButtonModule,
     DialogModule,
@@ -42,6 +42,7 @@ import { OrganizationService } from '../../../common/services/organization.servi
   ],
   providers: [ConfirmationService, MessageService],
   templateUrl: './user-management.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './user-management.component.scss'
 })
 export class UserManagementComponent implements OnInit {
@@ -119,7 +120,7 @@ export class UserManagementComponent implements OnInit {
     this.filteredOrganizations = this.organizations.filter(org => (org as any)['organizationType'] === orgType);
   }
 
-  onApprove(_orgTypeIdElem: Dropdown, orgId: Dropdown): void {
+  onApprove(_orgTypeIdElem: Select, orgId: Select): void {
     this.disableApproveButton = true;
 
     const model = {

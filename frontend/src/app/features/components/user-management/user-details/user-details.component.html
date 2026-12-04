@@ -50,16 +50,16 @@
         <div class="value-block">
             <div class="label"><strong>Organization Type</strong> </div>
             <div class="value" *ngIf="!isEdit">{{user.representedByOrganization.organizationType || '-'}}</div>
-            <p-dropdown class="full-width-text-field" appendTo="body" *ngIf="isEdit" [options]="orgTypes"
+            <p-select class="full-width-text-field" appendTo="body" *ngIf="isEdit" [options]="orgTypes"
                 [(ngModel)]="selectedOrgType" placeholder="Select a type" (onChange)="onOrgTypeChanged($event)">
-            </p-dropdown>
+            </p-select>
         </div>
         <div class="value-block">
             <div class="label"><strong>Organization Name</strong> </div>
             <div class="value" *ngIf="!isEdit">{{user.representedByOrganization.organizationCd || '-'}}</div>
-            <p-dropdown [filter]="true" class="full-width-text-field" appendTo="body" *ngIf="isEdit"
+            <p-select [filter]="true" class="full-width-text-field" appendTo="body" *ngIf="isEdit"
                 [options]="organizations" [(ngModel)]="selectedOrg" placeholder="Select a type">
-            </p-dropdown>
+            </p-select>
         </div>
         <div class="value-block">
             <div class="label"><strong>Current Status</strong> </div>

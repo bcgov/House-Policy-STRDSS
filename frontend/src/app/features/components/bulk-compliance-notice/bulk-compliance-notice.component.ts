@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { environment } from '../../../../environments/environment';
 import { TableModule } from 'primeng/table';
@@ -12,7 +12,6 @@ import { DialogModule } from 'primeng/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SelectedListingsStateService } from '../../../common/services/selected-listings-state.service';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ChipsModule } from 'primeng/chips';
 import { DelistingService } from '../../../common/services/delisting.service';
 import { validateEmailListString } from '../../../common/consts/validators.const';
 import { ErrorHandlingService } from '../../../common/services/error-handling.service';
@@ -34,13 +33,13 @@ import { EditorModule, EditorTextChangeEvent } from 'primeng/editor';
     CheckboxModule,
     TextareaModule,
     DialogModule,
-    ChipsModule,
     ReactiveFormsModule,
     FormsModule,
     PopoverModule,
     EditorModule,
   ],
   templateUrl: './bulk-compliance-notice.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./bulk-compliance-notice.component.scss', '../../../common/styles/editor-quill.scss']
 })
 export class BulkComplianceNoticeComponent implements OnInit {

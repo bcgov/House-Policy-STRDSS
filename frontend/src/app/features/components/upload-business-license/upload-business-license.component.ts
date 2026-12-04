@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UploadFileComponent } from '../../../common/components/upload-file/upload-file.component';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
@@ -10,7 +10,7 @@ import { BusinessLicenceService } from '../../../common/services/business-licenc
 import { DialogModule } from 'primeng/dialog';
 import { UserDataService } from '../../../common/services/user-data.service';
 import { User } from '../../../common/models/user';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { DropdownOptionOrganization } from '../../../common/models/dropdown-option';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
@@ -24,7 +24,7 @@ import { OrganizationService } from '../../../common/services/organization.servi
   imports: [
     UploadFileComponent,
     ButtonModule,
-    DropdownModule,
+    SelectModule,
     CommonModule,
     FormsModule,
     ToastModule,
@@ -34,6 +34,7 @@ import { OrganizationService } from '../../../common/services/organization.servi
     DialogModule,
   ],
   templateUrl: './upload-business-license.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './upload-business-license.component.scss'
 })
 export class UploadBusinessLicenseComponent implements OnInit {

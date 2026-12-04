@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { TagModule } from 'primeng/tag';
@@ -24,7 +24,7 @@ import { OrganizationService } from '../../../../common/services/organization.se
     CommonModule,
     TagModule,
     ButtonModule,
-    DropdownModule,
+    SelectModule,
     FormsModule,
     RouterModule,
     MultiSelectModule,
@@ -32,6 +32,7 @@ import { OrganizationService } from '../../../../common/services/organization.se
     InputTextModule,
   ],
   templateUrl: './add-aps-user.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './add-aps-user.component.scss'
 })
 export class AddApsUserComponent implements OnInit {

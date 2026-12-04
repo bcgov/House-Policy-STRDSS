@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
 import { DropdownOption } from '../../../../common/models/dropdown-option';
 import { ErrorHandlingService } from '../../../../common/services/error-handling.service';
@@ -17,12 +17,13 @@ import { LocalGovernment, LocalGovernmentUpdate } from '../../../../common/model
   imports: [
     CommonModule,
     InputTextModule,
-    DropdownModule,
+    SelectModule,
     FormsModule,
     ReactiveFormsModule,
     ButtonModule,
   ],
   templateUrl: './update-local-gvernment-information.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './update-local-gvernment-information.component.scss'
 })
 export class UpdateLocalGovernmentInformationComponent implements OnInit {

@@ -7,14 +7,14 @@
     </div>
     <ng-template #jurisdiction_block>
         <div class="row">
-            <p-dropdown placeholder="Select Jurisdiction" appendTo="body" panelStyleClass="select-jurisdiction-panel"
+            <p-select placeholder="Select Jurisdiction" appendTo="body" panelStyleClass="select-jurisdiction-panel"
                 [inputId]="'jurisdiction-filter-dropdown'" [filter]="true" [filterBy]="'label'"
                 class="select-jurisdiction-dropdown" [options]="groupedCommunities" [group]="true"
                 [(ngModel)]="jurisdictionId" (onChange)="onJurisdictionChanged($event)">
                 <ng-template let-group pTemplate="group">
                     <strong>{{ group.label }}</strong>
                 </ng-template>
-            </p-dropdown>
+            </p-select>
         </div>
     </ng-template>
     <div class="row table-row">

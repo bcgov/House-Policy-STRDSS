@@ -1,11 +1,10 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { ErrorHandlingService } from '../../../common/services/error-handling.service';
 import { GlobalLoaderService } from '../../../common/services/global-loader.service';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MessagesModule } from 'primeng/messages';
 import { ListingDataService } from '../../../common/services/listing-data.service';
 import { ExportJurisdiction } from '../../../common/models/export-listing';
 import { formatDate } from '@angular/common';
@@ -18,9 +17,9 @@ import { formatDate } from '@angular/common';
     ButtonModule,
     CommonModule,
     FormsModule,
-    MessagesModule,
   ],
   templateUrl: './export-listings.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './export-listings.component.scss'
 })
 export class ExportListingsComponent implements OnInit {

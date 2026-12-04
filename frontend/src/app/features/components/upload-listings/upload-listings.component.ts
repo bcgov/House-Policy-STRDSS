@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { DropdownOption } from '../../../common/models/dropdown-option';
 import { CommonModule } from '@angular/common';
 import { DelistingService } from '../../../common/services/delisting.service';
@@ -21,13 +21,14 @@ import { UploadFileComponent } from '../../../common/components/upload-file/uplo
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    DropdownModule,
+    SelectModule,
     ButtonModule,
     CommonModule,
     ToastModule,
     UploadFileComponent,
   ],
   templateUrl: './upload-listings.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './upload-listings.component.scss'
 })
 export class UploadListingsComponent implements OnInit {

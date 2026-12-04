@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy } from '@angular/core';
 import { DropdownOption } from '../../../common/models/dropdown-option';
 import { User } from '../../../common/models/user';
 import { PagingResponsePageInfo } from '../../../common/models/paging-response';
@@ -12,7 +12,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { PaginatorModule } from 'primeng/paginator';
 import { TableModule } from 'primeng/table';
 
@@ -23,7 +23,7 @@ import { TableModule } from 'primeng/table';
     TableModule,
     ButtonModule,
     PaginatorModule,
-    DropdownModule,
+    SelectModule,
     CommonModule,
     RouterModule,
     CardModule,
@@ -31,6 +31,7 @@ import { TableModule } from 'primeng/table';
     FormsModule,
   ],
   templateUrl: './registration-validation-history.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './registration-validation-history.component.scss'
 })
 export class RegistrationValidationHistoryComponent {

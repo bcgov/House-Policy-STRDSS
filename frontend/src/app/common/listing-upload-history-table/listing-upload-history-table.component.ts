@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { PaginatorModule } from 'primeng/paginator';
 import { TableModule } from 'primeng/table';
@@ -9,7 +9,7 @@ import { RouterModule } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { DropdownOption } from '../models/dropdown-option';
 import { DelistingService } from '../services/delisting.service';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { PagingResponse, PagingResponsePageInfo } from '../models/paging-response';
 import { UserDataService } from '../services/user-data.service';
@@ -24,7 +24,7 @@ import { GlobalLoaderService } from '../services/global-loader.service';
     TableModule,
     ButtonModule,
     PaginatorModule,
-    DropdownModule,
+    SelectModule,
     CommonModule,
     RouterModule,
     CardModule,
@@ -32,6 +32,7 @@ import { GlobalLoaderService } from '../services/global-loader.service';
     FormsModule,
   ],
   templateUrl: './listing-upload-history-table.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './listing-upload-history-table.component.scss'
 })
 export class ListingUploadHistoryTableComponent implements OnInit {

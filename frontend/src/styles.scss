@@ -597,8 +597,12 @@ body {
         border: none;
         padding: 0;
 
+        // `.p-menubar-item-active > .p-menubar-item-content` keeps the parent
+        // tab highlighted
+        // while its dropdown is open, even after focus moves to a child.
         .p-select-option-selected.p-menubar-item-link,
-        .p-focus {
+        .p-focus,
+        .p-menubar-item-active > .p-menubar-item-content {
             background-color: #FFFFFF;
             border-radius: 4px;
 
@@ -620,6 +624,20 @@ body {
                 .p-submenu-icon {
                     color: #053662;
                 }
+            }
+        }
+
+        // Desktop dropdown children: dark text on the white panel; hover/focus
+        // gets a light-grey row instead of turning fully white.
+        .p-menubar-submenu {
+            .p-menubar-item-label,
+            .p-menubar-item-icon {
+                color: #053662;
+            }
+
+            .p-menubar-item:not(.p-disabled) > .p-menubar-item-content:hover,
+            .p-menubar-item.p-focus > .p-menubar-item-content {
+                background-color: #F1F5F9;
             }
         }
 

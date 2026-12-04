@@ -1,5 +1,5 @@
 import { CommonModule, Location } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AccordionModule } from 'primeng/accordion';
 import { ButtonModule } from 'primeng/button';
@@ -64,6 +64,7 @@ import { FormsModule } from '@angular/forms';
         ToggleSwitchModule,
     ],
     templateUrl: './aggregated-listings-table.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './aggregated-listings-table.component.scss',
 })
 export class AggregatedListingsTableComponent implements OnInit {

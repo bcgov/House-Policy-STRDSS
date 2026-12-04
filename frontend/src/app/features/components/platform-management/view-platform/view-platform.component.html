@@ -14,7 +14,7 @@
                         Parent Platform Information
                     </strong>
                     <p-tag class="tag-blue">
-                        <strong class="tag-text">Last Update Date: </strong>{{(platform.updDtm|date:'YYYY-MM-dd') ??
+                        <strong class="tag-text">Last Update Date: </strong>{{(platform.updDtm|date:'yyyy-MM-dd') ??
                         '-'}}
                     </p-tag>
                 </div>
@@ -105,7 +105,7 @@
                         Subsidiary Platform Information
                     </strong>
                     <p-tag class="tag-dark-gray">
-                        <strong class="tag-text">Last Update Date:</strong>{{(sub.updDtm|date:'YYYY-MM-dd') ?? '-'}}
+                        <strong class="tag-text">Last Update Date:</strong>{{(sub.updDtm|date:'yyyy-MM-dd') ?? '-'}}
                     </p-tag>
                 </div>
             </ng-template>

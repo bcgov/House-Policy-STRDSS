@@ -2,9 +2,11 @@ import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/com
 import { inject } from '@angular/core';
 import { EMPTY, catchError, throwError } from 'rxjs';
 import { ErrorHandlingService } from '../services/error-handling.service';
+import { GlobalLoaderService } from '../services/global-loader.service';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     const errorService = inject(ErrorHandlingService);
+    const loaderService = inject(GlobalLoaderService);
 
     return next(req).pipe(
         catchError((err: any) => {
@@ -16,7 +18,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                         return EMPTY;
                     case 500:
                         errorService.showErrorFromBackend(err as any);
-                        return throwError(() => err);
+                        break;
 
                     default:
                         break;
@@ -26,6 +28,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                 console.error('An error occurred:', err);
             }
 
+            loaderService.loadingEnd();
             return throwError(() => err);
         })
     );;

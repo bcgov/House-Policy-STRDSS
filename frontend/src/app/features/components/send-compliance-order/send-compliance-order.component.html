@@ -19,28 +19,34 @@
                     [class.sorted]="this.sort && this.sort.prop === 'offeringOrganizationNm'"
                     (click)="onSort('offeringOrganizationNm')">
                     Platform
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'offeringOrganizationNm' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'offeringOrganizationNm' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'offeringOrganizationNm' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'offeringOrganizationNm' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
                 <th class="sortable-header" id="platformListingNo_header"
                     [class.sorted]="this.sort && this.sort.prop === 'platformListingNo'"
                     (click)="onSort('platformListingNo')">
                     Listing ID
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'platformListingNo' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'platformListingNo' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'platformListingNo' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'platformListingNo' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
                 <th class="sortable-header" id="matchAddressTxt_header"
                     [class.sorted]="this.sort && this.sort.prop === 'matchAddressTxt'"
                     (click)="onSort('matchAddressTxt')">
                     Address (Best Match)
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'matchAddressTxt' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'matchAddressTxt' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'matchAddressTxt' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'matchAddressTxt' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
 
                 <th class="limit-width">
@@ -72,87 +78,100 @@
                         <i class="pi pi-info-circle"></i>
                     </span>
                     <p-popover #op>
-                        <span class="host-data" *ngFor="let hostData of listing.hosts"
-                            [class.invalid-email]="!hostData.hasValidEmail">{{hostData.fullNm}}
-                            {{hostData.emailAddressDsc}}<br></span>
+                        @for (hostData of listing.hosts; track hostData.rentalListingContactId) {
+                            <span class="host-data"
+                                [class.invalid-email]="!hostData.hasValidEmail">{{hostData.fullNm}}
+                                {{hostData.emailAddressDsc}}<br></span>
+                        }
                     </p-popover>
-                    <span class="host-data" *ngFor="let hostData of listing.hosts">
-                        {{hostData.emailAddressDsc}};</span>
+                    @for (hostData of listing.hosts; track hostData.rentalListingContactId) {
+                        <span class="host-data">
+                            {{hostData.emailAddressDsc}};</span>
+                    }
                 </td>
             </tr>
         </ng-template>
     </p-table>
 </p-panel>
 
-<form *ngIf="myForm" [formGroup]="myForm">
-    <p-panel class="message-panel">
-        <ng-template pTemplate="header">
-            <div class="header-panel">
-                <strong>Message to Host</strong>
+@if (myForm) {
+    <form [formGroup]="myForm">
+        <p-panel class="message-panel">
+            <ng-template pTemplate="header">
+                <div class="header-panel">
+                    <strong>Message to Host</strong>
+                </div>
+            </ng-template>
+            <div class="form-group-row">
+                <div class="form-group-row-col">
+                    <label for="comment">Compose a Message That Will Be Sent to All Hosts</label>
+                </div>
+                <div class="form-group-row-col">
+                    <p-editor (onTextChange)="onEditorChanged($event)" appendTo="body" id="comment" name="comment"
+                        placeholder="Enter Messages here..." formControlName="comment" [style]="{ height: '320px' }">
+                        <ng-template pTemplate="header">
+                            <span class="ql-formats">
+                                <button type="button" class="ql-bold" aria-label="Bold"></button>
+                                <button type="button" class="ql-italic" aria-label="Italic"></button>
+                                <button type="button" class="ql-underline" aria-label="Underline"></button>
+                                <button type="button" class="ql-link" aria-label="Link"></button>
+                                <button class="ql-list" value="ordered" aria-label="List Ordered"></button>
+                            </span>
+                        </ng-template>
+                    </p-editor>
+                    <span class="limit-text" [class.almost-limit-text]="(commentControl.getRawValue() || '').length > 3750"
+                        [class.limited-text]="(commentControl.getRawValue() || '').length > 3799">{{(commentControl.getRawValue()
+                            || '').length}}/3800</span>
+                </div>
+                @if (!commentControl.pristine && commentControl.errors) {
+                    <div class="form-group-row-col validation-errors">
+                        @if (commentControl.errors?.['required']) {
+                            <small id="invalidcomment">
+                                Please make sure the email format you have entered is correct
+                            </small>
+                        }
+                    </div>
+                }
             </div>
-        </ng-template>
-
-        <div class="form-group-row">
-            <div class="form-group-row-col">
-                <label for="comment">Compose a Message That Will Be Sent to All Hosts</label>
-            </div>
-            <div class="form-group-row-col">
-                <p-editor (onTextChange)="onEditorChanged($event)" appendTo="body" id="comment" name="comment"
-                    placeholder="Enter Messages here..." formControlName="comment" [style]="{ height: '320px' }">
-                    <ng-template pTemplate="header">
-                        <span class="ql-formats">
-                            <button type="button" class="ql-bold" aria-label="Bold"></button>
-                            <button type="button" class="ql-italic" aria-label="Italic"></button>
-                            <button type="button" class="ql-underline" aria-label="Underline"></button>
-                            <button type="button" class="ql-link" aria-label="Link"></button>
-                            <button class="ql-list" value="ordered" aria-label="List Ordered"></button>
-                        </span>
-                    </ng-template>
-                </p-editor>
-                <span class="limit-text" [class.almost-limit-text]="(commentControl.getRawValue() || '').length > 3750"
-                    [class.limited-text]="(commentControl.getRawValue() || '').length > 3799">{{(commentControl.getRawValue()
-                    || '').length}}/3800</span>
-            </div>
-            <div class="form-group-row-col validation-errors" *ngIf="!commentControl.pristine && commentControl.errors">
-                <small id="invalidcomment" *ngIf="commentControl.errors?.['required']">
-                    Please make sure the email format you have entered is correct
-                </small>
-            </div>
-        </div>
-    </p-panel>
-
-    <p-panel class="extras-panel">
-        <ng-template pTemplate="header">
-            <div class="header-panel">
-                <strong>Add Additional Information</strong>
-            </div>
-        </ng-template>
-
-        <div class="form-group-row">
-            <div class="form-group-row-col">
-                <span class="info-tooltip" [tooltipOptions]="tooltipOptions" pTooltip="Enter additional email addresses in the BCC field
+        </p-panel>
+        <p-panel class="extras-panel">
+            <ng-template pTemplate="header">
+                <div class="header-panel">
+                    <strong>Add Additional Information</strong>
+                </div>
+            </ng-template>
+            <div class="form-group-row">
+                <div class="form-group-row-col">
+                    <span class="info-tooltip" [tooltipOptions]="tooltipOptions" pTooltip="Enter additional email addresses in the BCC field
                     separated by commas—this will be copied on all
                     emails to selected listings" tooltipPosition="top" placeholder="Top"></span>
-                <label for="ccList">Add BCCs (Optional)</label>
+                    <label for="ccList">Add BCCs (Optional)</label>
+                </div>
+                <div class="form-group-row-col">
+                    <textarea formControlName="ccList" placeholder="Enter Emails Here..." rows="1" cols="20" pTextarea
+                        id="ccList" name="ccList" class="full-width-text-field"></textarea>
+                </div>
+                @if (!ccListControl.pristine && ccListControl.errors) {
+                    <div class="form-group-row-col validation-errors">
+                        @if (ccListControl.errors?.['invalidEmailList']) {
+                            <small id="invalidCcList">
+                                Please make sure the email format you have entered is correct
+                            </small>
+                        }
+                    </div>
+                }
             </div>
-            <div class="form-group-row-col">
-                <textarea formControlName="ccList" placeholder="Enter Emails Here..." rows="1" cols="20" pTextarea
-                    id="ccList" name="ccList" class="full-width-text-field"></textarea>
-            </div>
-            <div class="form-group-row-col validation-errors" *ngIf="!ccListControl.pristine && ccListControl.errors">
-                <small id="invalidCcList" *ngIf="ccListControl.errors?.['invalidEmailList']">
-                    Please make sure the email format you have entered is correct
-                </small>
-            </div>
-        </div>
-    </p-panel>
-</form>
-<div class="actions" *ngIf="selectedListings">
-    <button pButton id="submit-btn"
-        [disabled]="!extendedListings.length || !myForm.valid || (commentControl.getRawValue() || '').length >= 3800"
-        class="" (click)="submitPreview()">Review</button>
-    <button pButton id="cancel-btn" class="outline-btn" (click)="cancel()">Cancel</button>
-</div>
+        </p-panel>
+    </form>
+}
+@if (selectedListings) {
+    <div class="actions">
+        <button pButton id="submit-btn"
+            [disabled]="!extendedListings.length || !myForm.valid || (commentControl.getRawValue() || '').length >= 3800"
+            class="" (click)="submitPreview()">Review</button>
+        <button pButton id="cancel-btn" class="outline-btn" (click)="cancel()">Cancel</button>
+    </div>
+}
 
 <p-dialog class="preview-dialog" header="Message to Hosts" [(visible)]="showPreviewDialog" [modal]="true"
     [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">

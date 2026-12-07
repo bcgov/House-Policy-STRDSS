@@ -19,8 +19,9 @@ describe('ListingDetailsComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             snapshot: {
-              params: of({ id: 123 })
-            }
+              params: { id: 123 }
+            },
+            queryParams: of({})
           }
         }
       ],

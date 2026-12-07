@@ -11,7 +11,7 @@ import { UserRole } from '../../../common/models/user-role';
     ButtonModule
   ],
   templateUrl: './roles-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './roles-list.component.scss'
 })
 export class RolesListComponent implements OnInit {

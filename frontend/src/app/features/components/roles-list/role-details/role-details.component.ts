@@ -25,7 +25,7 @@ import { ErrorHandlingService } from '../../../../common/services/error-handling
   ],
   providers: [ConfirmationService],
   templateUrl: './role-details.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './role-details.component.scss'
 })
 export class RoleDetailsComponent implements OnInit {

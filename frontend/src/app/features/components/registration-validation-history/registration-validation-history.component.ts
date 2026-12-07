@@ -31,7 +31,7 @@ import { TableModule } from 'primeng/table';
     FormsModule,
   ],
   templateUrl: './registration-validation-history.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './registration-validation-history.component.scss'
 })
 export class RegistrationValidationHistoryComponent {
@@ -70,6 +70,7 @@ export class RegistrationValidationHistoryComponent {
     this.delistingService.getPlatforms().subscribe((platformOptions) => {
       const options: Array<DropdownOption> = [{ label: 'All', value: 0 }, ...platformOptions]
       this.platformOptions = options;
+      this.cd.markForCheck();
     });
 
     this.getRegistrationValidationHistory(1);

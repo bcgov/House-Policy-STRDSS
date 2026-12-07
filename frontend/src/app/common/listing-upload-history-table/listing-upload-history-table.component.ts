@@ -32,7 +32,7 @@ import { GlobalLoaderService } from '../services/global-loader.service';
     FormsModule,
   ],
   templateUrl: './listing-upload-history-table.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './listing-upload-history-table.component.scss'
 })
 export class ListingUploadHistoryTableComponent implements OnInit {
@@ -74,6 +74,7 @@ export class ListingUploadHistoryTableComponent implements OnInit {
     this.delistingService.getPlatforms().subscribe((platformOptions) => {
       const options: Array<DropdownOption> = [{ label: 'All', value: 0 }, ...platformOptions]
       this.platformOptions = options;
+      this.cd.markForCheck();
     });
 
     this.getHistoryUploadRecords(1);

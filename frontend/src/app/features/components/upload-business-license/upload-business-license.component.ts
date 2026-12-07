@@ -34,7 +34,7 @@ import { OrganizationService } from '../../../common/services/organization.servi
     DialogModule,
   ],
   templateUrl: './upload-business-license.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './upload-business-license.component.scss'
 })
 export class UploadBusinessLicenseComponent implements OnInit {
@@ -233,6 +233,7 @@ export class UploadBusinessLicenseComponent implements OnInit {
           sorted.push(...uncategorized);
 
         this.groupedCommunities = sorted;
+        this.cd.markForCheck();
       }
     });
   }

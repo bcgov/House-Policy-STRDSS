@@ -25,7 +25,7 @@ import { RegistrationService } from '../../../common/services/registration.servi
     UploadFileComponent,
   ],
   templateUrl: './validate-registration-data.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './validate-registration-data.component.scss'
 })
 export class ValidateRegistrationDataComponent implements OnInit {
@@ -123,6 +123,7 @@ export class ValidateRegistrationDataComponent implements OnInit {
         this.loaderService.loadingEnd();
         setTimeout(() => {
           this.isUploadStarted = false;
+          this.cd.markForCheck();
         }, 300);
       }
     });

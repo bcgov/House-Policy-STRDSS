@@ -19,7 +19,7 @@ import { listing_read } from '../consts/permissions.const';
   standalone: true,
   imports: [RouterOutlet, ButtonModule, MenubarModule, TooltipModule, PopoverModule, ToastModule],
   templateUrl: './layout.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './layout.component.scss'
 })
 export class LayoutComponent {

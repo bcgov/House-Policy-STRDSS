@@ -9,7 +9,7 @@ import { ErrorHandlingService } from '../../services/error-handling.service';
     ButtonModule,
   ],
   templateUrl: './upload-file.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './upload-file.component.scss'
 })
 export class UploadFileComponent {

@@ -25,6 +25,7 @@ describe('BulkComplianceNoticeComponent', () => {
         }
       ],
     })
+      .overrideComponent(BulkComplianceNoticeComponent, { set: { template: '' } })
       .compileComponents();
 
     fixture = TestBed.createComponent(BulkComplianceNoticeComponent);

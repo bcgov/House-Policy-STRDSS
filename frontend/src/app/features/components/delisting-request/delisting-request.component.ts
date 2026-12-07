@@ -38,7 +38,7 @@ import { ToastMessageOptions } from 'primeng/api';
     ToastModule,
   ],
   templateUrl: './delisting-request.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './delisting-request.component.scss'
 })
 export class DelistingRequestComponent implements OnInit {
@@ -112,9 +112,11 @@ export class DelistingRequestComponent implements OnInit {
             },
             error: error => {
               this.showErrors(error);
+              this.cd.markForCheck();
             },
             complete: () => {
               this.loaderService.loadingEnd();
+              this.cd.markForCheck();
             }
           }
         );
@@ -137,12 +139,14 @@ export class DelistingRequestComponent implements OnInit {
           },
           error: (error) => {
             this.showErrors(error);
+            this.cd.markForCheck();
           },
           complete: () => {
             this.myForm.reset();
             this.initForm();
             this.onPreviewClose();
             this.loaderService.loadingEnd();
+            this.cd.markForCheck();
           }
         });
     }

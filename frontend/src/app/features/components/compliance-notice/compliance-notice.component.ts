@@ -40,7 +40,7 @@ import { ToastMessageOptions } from 'primeng/api';
     EditorModule,
   ],
   templateUrl: './compliance-notice.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./compliance-notice.component.scss', '../../../common/styles/editor-quill.scss']
 })
 export class ComplianceNoticeComponent implements OnInit {
@@ -115,6 +115,7 @@ export class ComplianceNoticeComponent implements OnInit {
             },
             error: error => {
               this.showErrors(error);
+              this.cd.markForCheck();
             },
             complete: () => {
               this.loaderService.loadingEnd();
@@ -143,6 +144,7 @@ export class ComplianceNoticeComponent implements OnInit {
           },
           error: (error) => {
             this.showErrors(error);
+            this.cd.markForCheck();
           },
           complete: () => {
             this.myForm.reset();

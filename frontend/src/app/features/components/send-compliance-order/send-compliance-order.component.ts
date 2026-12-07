@@ -38,7 +38,7 @@ import { EditorModule, EditorTextChangeEvent } from 'primeng/editor';
     EditorModule,
   ],
   templateUrl: './send-compliance-order.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./send-compliance-order.component.scss', '../../../common/styles/editor-quill.scss']
 })
 export class SendComplianceOrderComponent implements OnInit {

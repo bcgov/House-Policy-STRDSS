@@ -25,7 +25,7 @@ import { ActivatedRoute, Router } from '@angular/router';
     RadioButtonModule,
   ],
   templateUrl: './edit-platform.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './edit-platform.component.scss'
 })
 export class EditPlatformComponent implements OnInit {
@@ -109,6 +109,7 @@ export class EditPlatformComponent implements OnInit {
 
     this.orgService.getPlatformTypes().subscribe((types) => {
       this.platformTypes = types;
+      this.cd.markForCheck();
     });
 
     this.orgService.getPlatform(this.id)

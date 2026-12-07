@@ -19,7 +19,7 @@ import { Platform } from '../../../../common/models/platform';
     DatePipe,
   ],
   templateUrl: './view-platform.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './view-platform.component.scss'
 })
 export class ViewPlatformComponent implements OnInit {

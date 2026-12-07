@@ -22,7 +22,7 @@ import { GlobalLoaderService } from '../../../common/services/global-loader.serv
     RouterModule,
   ],
   templateUrl: './platform-management.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './platform-management.component.scss'
 })
 export class PlatformManagementComponent implements OnInit {

@@ -1,32 +1,36 @@
-import { HttpErrorResponse, HttpEvent, HttpHandlerFn, HttpHeaders, HttpInterceptorFn, HttpRequest, HttpResponse } from "@angular/common/http";
+import { HttpErrorResponse, HttpEvent, HttpHandlerFn, HttpInterceptorFn, HttpRequest } from "@angular/common/http";
 import { inject } from "@angular/core";
 import { Router } from "@angular/router";
-import { KeycloakService } from "keycloak-angular";
-import { EMPTY, Observable, catchError, mergeMap, throwError } from "rxjs";
+import { IncludeBearerTokenCondition, createInterceptorCondition } from "keycloak-angular";
+import Keycloak from "keycloak-js";
+import { EMPTY, Observable, catchError, throwError } from "rxjs";
+import { environment } from "../../../environments/environment";
+
+export const apiBearerTokenCondition = createInterceptorCondition<IncludeBearerTokenCondition>({
+    urlPattern: new RegExp(`^${environment.API_HOST}(/|\\?|$)`),
+    shouldUpdateToken: () => false,
+});
 
 export const authInterceptor: HttpInterceptorFn = (req: HttpRequest<any>, next: HttpHandlerFn): Observable<HttpEvent<any>> => {
-    const keykloakService = inject(KeycloakService);
+    const keycloak = inject(Keycloak);
     const router = inject(Router);
 
-    return keykloakService.addTokenToHeader(req.headers).pipe(
-        mergeMap((headers: HttpHeaders) => {
-            return next(req.clone({ headers: headers })).pipe(
-                catchError((error: HttpErrorResponse) => {
-                    if (error.status === 401) {
-                        if (error.error?.title === 'Unauthorized' || error.statusText === 'Unauthorized') {
-                            if (keykloakService.isTokenExpired()) {
-                                window.location.reload();
-                            } else {
-                                router.navigateByUrl('/401');
-                            }
-                        }
-
-                        return EMPTY;
+    return next(req).pipe(
+        catchError((error: HttpErrorResponse) => {
+            if (error.status === 401) {
+                if (error.error?.title === 'Unauthorized' || error.statusText === 'Unauthorized') {
+                    // A failed refresh clears the token, after which isTokenExpired() throws.
+                    if (!keycloak.authenticated || keycloak.isTokenExpired()) {
+                        window.location.reload();
                     } else {
-                        return throwError(() => error);
+                        router.navigateByUrl('/401');
                     }
-                }),
-            )
-        })
+                }
+
+                return EMPTY;
+            } else {
+                return throwError(() => error);
+            }
+        }),
     );
 }

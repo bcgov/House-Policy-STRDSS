@@ -2,14 +2,13 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@
 
 import { LayoutComponent } from './common/layout/layout.component';
 import { CommonModule } from '@angular/common';
-import { KeycloakAngularModule } from 'keycloak-angular';
 import { UserDataService } from './common/services/user-data.service';
 import { GlobalLoaderService } from './common/services/global-loader.service';
 
 @Component({
     selector: 'app-root',
     standalone: true,
-    imports: [CommonModule, KeycloakAngularModule, LayoutComponent],
+    imports: [CommonModule, LayoutComponent],
     templateUrl: './app.component.html',
     styleUrl: './app.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush

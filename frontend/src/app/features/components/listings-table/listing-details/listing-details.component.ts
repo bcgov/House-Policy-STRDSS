@@ -48,7 +48,7 @@ import { tap } from 'rxjs';
     RouterModule,
   ],
   templateUrl: './listing-details.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './listing-details.component.scss'
 })
 export class ListingDetailsComponent implements OnInit {
@@ -192,6 +192,7 @@ export class ListingDetailsComponent implements OnInit {
       next: (result) => {
         this.blSearchResults = result;
         this.noBlsFound = !result.length;
+        this.cd.markForCheck();
       },
       complete: () => {
         this.loaderService.loadingEnd();
@@ -207,6 +208,7 @@ export class ListingDetailsComponent implements OnInit {
           this.errorService.showSuccess('The Business Licence was Successfully Updated.');
           this.cleanupBl();
           this.isMatchBlShown = false;
+          this.cd.markForCheck();
           this.getListingDetailsById(this.id);
         },
         complete: () => {
@@ -223,6 +225,7 @@ export class ListingDetailsComponent implements OnInit {
         this.errorService.showSuccess('The Business Licence was Successfully Unlinked.');
         this.cleanupBl();
         this.isUnlinkBlShow = false;
+        this.cd.markForCheck();
         this.getListingDetailsById(this.id);
       },
       complete: () => {

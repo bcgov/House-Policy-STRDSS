@@ -65,7 +65,7 @@ import { FormsModule } from '@angular/forms';
         ToggleSwitchModule,
     ],
     templateUrl: './aggregated-listings-table.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './aggregated-listings-table.component.scss',
 })
 export class AggregatedListingsTableComponent implements OnInit {
@@ -282,6 +282,7 @@ export class AggregatedListingsTableComponent implements OnInit {
                 error: () => {
                     row.expandLoadError = true;
                     row.listings = [];
+                    this.cd.markForCheck();
                 },
                 complete: () => {
                     this.expandingRows.delete(rowId);
@@ -779,6 +780,7 @@ export class AggregatedListingsTableComponent implements OnInit {
                 if (uncategorized.length) sorted.push(...uncategorized);
 
                 this.groupedCommunities = sorted;
+                this.cd.markForCheck();
             },
         });
     }

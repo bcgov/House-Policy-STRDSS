@@ -19,7 +19,7 @@ import { formatDate } from '@angular/common';
     FormsModule,
   ],
   templateUrl: './export-listings.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './export-listings.component.scss'
 })
 export class ExportListingsComponent implements OnInit {

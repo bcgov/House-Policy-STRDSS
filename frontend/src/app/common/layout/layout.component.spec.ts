@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LayoutComponent } from './layout.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { KeycloakService } from 'keycloak-angular';
+import Keycloak from 'keycloak-js';
 import { MessageService } from 'primeng/api';
 import { TopMenuService } from '../services/top-menu.service';
 
@@ -19,7 +19,7 @@ describe.skip('LayoutComponent', () => {
             providers: [
                 MessageService,
                 {
-                    provide: KeycloakService,
+                    provide: Keycloak,
                     useValue: {
 
                     }

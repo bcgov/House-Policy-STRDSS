@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { AuthService } from './auth.service';
-import { KeycloakService } from 'keycloak-angular';
+import Keycloak from 'keycloak-js';
 import { UserDataService } from './user-data.service';
 
 describe('AuthService', () => {
@@ -11,7 +11,7 @@ describe('AuthService', () => {
         TestBed.configureTestingModule({
             providers: [
                 {
-                    provide: KeycloakService,
+                    provide: Keycloak,
                     useValue: {
 
                     }

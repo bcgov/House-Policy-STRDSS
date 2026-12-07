@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { UserDataService } from '../../../common/services/user-data.service';
-import { CommonModule } from '@angular/common';
 import { User } from '../../../common/models/user';
 import { DashboardService } from '../../../common/services/dashboard.service';
 import { DashboardCard, DashboardCardSections } from '../../../common/models/dashboard-card';
@@ -15,7 +14,6 @@ import { DashboardCard, DashboardCardSections } from '../../../common/models/das
   imports: [
     CardModule,
     ButtonModule,
-    CommonModule,
   ],
   templateUrl: './dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

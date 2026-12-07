@@ -3,7 +3,6 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { DropdownOption } from '../../../common/models/dropdown-option';
-import { CommonModule } from '@angular/common';
 import { DelistingService } from '../../../common/services/delisting.service';
 import { ToastModule } from 'primeng/toast';
 import { ListingDataService } from '../../../common/services/listing-data.service';
@@ -23,7 +22,6 @@ import { UploadFileComponent } from '../../../common/components/upload-file/uplo
     ReactiveFormsModule,
     SelectModule,
     ButtonModule,
-    CommonModule,
     ToastModule,
     UploadFileComponent,
   ],

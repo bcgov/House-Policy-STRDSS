@@ -40,7 +40,7 @@ import { OrganizationService } from '../../../common/services/organization.servi
     ToastModule,
     RouterModule,
   ],
-  providers: [ConfirmationService, MessageService],
+  providers: [ConfirmationService],
   templateUrl: './user-management.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './user-management.component.scss'

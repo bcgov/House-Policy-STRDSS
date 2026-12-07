@@ -64,8 +64,6 @@ jobs:
           npm ci
           npm run build -- --configuration production
           npm test -- --no-watch --coverage
-        # TODO(DSS-1453): remove continue-on-error once the upgraded frontend build/tests are stable on main.
-        continue-on-error: true
 
   docker-build-backend:
     runs-on: ubuntu-22.04

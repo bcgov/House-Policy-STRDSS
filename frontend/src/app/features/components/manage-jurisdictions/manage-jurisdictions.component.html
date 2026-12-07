@@ -11,36 +11,46 @@
                 <th style="width: 24rem" class="sortable-header" id="organizationNm_header"
                     [class.sorted]="this.sort && this.sort.prop === 'organizationNm'"
                     (click)="onSort('organizationNm')">Local Government Name
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'organizationNm' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'organizationNm' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'organizationNm' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'organizationNm' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
                 <th class="sortable-header" id="localGovernmentTypeNm_header"
                     [class.sorted]="this.sort && this.sort.prop === 'localGovernmentTypeNm'"
                     (click)="onSort('localGovernmentTypeNm')">Local Government Type
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'localGovernmentTypeNm' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'localGovernmentTypeNm' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'localGovernmentTypeNm' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'localGovernmentTypeNm' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
                 <th class="sortable-header" id="organizationCd_header"
                     [class.sorted]="this.sort && this.sort.prop === 'organizationCd'"
                     (click)="onSort('organizationCd')">Local Government Code
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'organizationCd' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'organizationCd' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'organizationCd' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'organizationCd' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
                 <th class="sortable-header" id="businessLicenceFormatTxt_header"
                     [class.sorted]="this.sort && this.sort.prop === 'businessLicenceFormatTxt'"
                     (click)="onSort('businessLicenceFormatTxt')">BL Format
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'businessLicenceFormatTxt' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'businessLicenceFormatTxt' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'businessLicenceFormatTxt' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'businessLicenceFormatTxt' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
-                <th *ngIf="canEdit" style="width: 19rem">Update Local Government Information</th>
+                @if (canEdit) {
+                    <th style="width: 19rem">Update Local Government Information</th>
+                }
             </tr>
         </ng-template>
 
@@ -58,12 +68,14 @@
                 <td>{{jurisdiction.localGovernmentTypeNm || '-'}}</td>
                 <td>{{jurisdiction.organizationCd || '-'}}</td>
                 <td>{{jurisdiction.businessLicenceFormatTxt || '-'}} </td>
-                <td *ngIf="canEdit" style="text-align: center">
-                    <a id="lg-edit-{{index}}-icon"
-                        [routerLink]="'/update-local-government-information/'+jurisdiction.organizationId">
-                        <span class="edit-icon"></span>
-                    </a>
-                </td>
+                @if (canEdit) {
+                    <td style="text-align: center">
+                        <a id="lg-edit-{{index}}-icon"
+                            [routerLink]="'/update-local-government-information/'+jurisdiction.organizationId">
+                            <span class="edit-icon"></span>
+                        </a>
+                    </td>
+                }
             </tr>
         </ng-template>
 
@@ -72,94 +84,113 @@
                 <td colspan="9">
                     <p-table [value]="lg.jurisdictions" id="jurisdiction-{{lg.organizationId}}-table">
                         <ng-template pTemplate="header">
-            <tr>
-                <th class="sortable-header" id="organizationNm_header"
-                    [class.sorted]="this.sortSub && this.sortSub.prop === 'organizationNm'"
-                    (click)="onSortSub('organizationNm')">Jurisdiction Name
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'organizationNm' && this.sortSub.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'organizationNm' && this.sortSub.dir === 'asc'"></i>
-                </th>
-                <th class="sortable-header" id="shapeFileId_header"
-                    [class.sorted]="this.sortSub && this.sortSub.prop === 'shapeFileId'"
-                    (click)="onSortSub('shapeFileId')">Shape File ID
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'shapeFileId' && this.sortSub.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'shapeFileId' && this.sortSub.dir === 'asc'"></i>
-                </th>
-                <th class="sortable-header" id="isPrincipalResidenceRequired_header"
-                    [class.sorted]="this.sortSub && this.sortSub.prop === 'isPrincipalResidenceRequired'"
-                    (click)="onSortSub('isPrincipalResidenceRequired')">PR Requirement
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'isPrincipalResidenceRequired' && this.sortSub.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'isPrincipalResidenceRequired' && this.sortSub.dir === 'asc'"></i>
-                </th>
+                            <tr>
+                                <th class="sortable-header" id="organizationNm_header"
+                                    [class.sorted]="this.sortSub && this.sortSub.prop === 'organizationNm'"
+                                    (click)="onSortSub('organizationNm')">Jurisdiction Name
+                                    @if (this.sortSub && this.sortSub.prop === 'organizationNm' && this.sortSub.dir === 'desc') {
+                                        <i class="pi pi-angle-down"></i>
+                                    }
+                                    @if (this.sortSub && this.sortSub.prop === 'organizationNm' && this.sortSub.dir === 'asc') {
+                                        <i class="pi pi-angle-up"></i>
+                                    }
+                                </th>
+                                <th class="sortable-header" id="shapeFileId_header"
+                                    [class.sorted]="this.sortSub && this.sortSub.prop === 'shapeFileId'"
+                                    (click)="onSortSub('shapeFileId')">Shape File ID
+                                    @if (this.sortSub && this.sortSub.prop === 'shapeFileId' && this.sortSub.dir === 'desc') {
+                                        <i class="pi pi-angle-down"></i>
+                                    }
+                                    @if (this.sortSub && this.sortSub.prop === 'shapeFileId' && this.sortSub.dir === 'asc') {
+                                        <i class="pi pi-angle-up"></i>
+                                    }
+                                </th>
+                                <th class="sortable-header" id="isPrincipalResidenceRequired_header"
+                                    [class.sorted]="this.sortSub && this.sortSub.prop === 'isPrincipalResidenceRequired'"
+                                    (click)="onSortSub('isPrincipalResidenceRequired')">PR Requirement
+                                    @if (this.sortSub && this.sortSub.prop === 'isPrincipalResidenceRequired' && this.sortSub.dir === 'desc') {
+                                        <i class="pi pi-angle-down"></i>
+                                    }
+                                    @if (this.sortSub && this.sortSub.prop === 'isPrincipalResidenceRequired' && this.sortSub.dir === 'asc') {
+                                        <i class="pi pi-angle-up"></i>
+                                    }
+                                </th>
 
-                <th class="sortable-header" id="isStrProhibited_header"
-                    [class.sorted]="this.sortSub && this.sortSub.prop === 'isStrProhibited'"
-                    (click)="onSortSub('isStrProhibited')">STR Prohibited
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'isStrProhibited' && this.sortSub.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'isStrProhibited' && this.sortSub.dir === 'asc'"></i>
-                </th>
-                <th class="sortable-header" id="isStraaExempt_header"
-                    [class.sorted]="this.sortSub && this.sortSub.prop === 'isStraaExempt'"
-                    (click)="onSortSub('isStraaExempt')">STRAA Exempt
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'isStraaExempt' && this.sortSub.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'isStraaExempt' && this.sortSub.dir === 'asc'"></i>
-                </th>
-                <th class="sortable-header" id="isBusinessLicenceRequired_header"
-                    [class.sorted]="this.sortSub && this.sortSub.prop === 'isBusinessLicenceRequired'"
-                    (click)="onSortSub('isBusinessLicenceRequired')"> BL Requirement
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'isBusinessLicenceRequired' && this.sortSub.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'isBusinessLicenceRequired' && this.sortSub.dir === 'asc'"></i>
-                </th>
-                <th class="sortable-header" id="isActive_header"
-                    [class.sorted]="this.sortSub && this.sortSub.prop === 'isActive'" (click)="onSortSub('isActive')">
-                    Active
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'isActive' && this.sortSub.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'isActive' && this.sortSub.dir === 'asc'"></i>
-                </th>
-                <th *ngIf="canEdit"> Update Jurisdiction Info </th>
-            </tr>
-        </ng-template>
+                                <th class="sortable-header" id="isStrProhibited_header"
+                                    [class.sorted]="this.sortSub && this.sortSub.prop === 'isStrProhibited'"
+                                    (click)="onSortSub('isStrProhibited')">STR Prohibited
+                                    @if (this.sortSub && this.sortSub.prop === 'isStrProhibited' && this.sortSub.dir === 'desc') {
+                                        <i class="pi pi-angle-down"></i>
+                                    }
+                                    @if (this.sortSub && this.sortSub.prop === 'isStrProhibited' && this.sortSub.dir === 'asc') {
+                                        <i class="pi pi-angle-up"></i>
+                                    }
+                                </th>
+                                <th class="sortable-header" id="isStraaExempt_header"
+                                    [class.sorted]="this.sortSub && this.sortSub.prop === 'isStraaExempt'"
+                                    (click)="onSortSub('isStraaExempt')">STRAA Exempt
+                                    @if (this.sortSub && this.sortSub.prop === 'isStraaExempt' && this.sortSub.dir === 'desc') {
+                                        <i class="pi pi-angle-down"></i>
+                                    }
+                                    @if (this.sortSub && this.sortSub.prop === 'isStraaExempt' && this.sortSub.dir === 'asc') {
+                                        <i class="pi pi-angle-up"></i>
+                                    }
+                                </th>
+                                <th class="sortable-header" id="isBusinessLicenceRequired_header"
+                                    [class.sorted]="this.sortSub && this.sortSub.prop === 'isBusinessLicenceRequired'"
+                                    (click)="onSortSub('isBusinessLicenceRequired')"> BL Requirement
+                                    @if (this.sortSub && this.sortSub.prop === 'isBusinessLicenceRequired' && this.sortSub.dir === 'desc') {
+                                        <i class="pi pi-angle-down"></i>
+                                    }
+                                    @if (this.sortSub && this.sortSub.prop === 'isBusinessLicenceRequired' && this.sortSub.dir === 'asc') {
+                                        <i class="pi pi-angle-up"></i>
+                                    }
+                                </th>
+                                <th class="sortable-header" id="isActive_header"
+                                    [class.sorted]="this.sortSub && this.sortSub.prop === 'isActive'" (click)="onSortSub('isActive')">
+                                    Active
+                                    @if (this.sortSub && this.sortSub.prop === 'isActive' && this.sortSub.dir === 'desc') {
+                                        <i class="pi pi-angle-down"></i>
+                                    }
+                                    @if (this.sortSub && this.sortSub.prop === 'isActive' && this.sortSub.dir === 'asc') {
+                                        <i class="pi pi-angle-up"></i>
+                                    }
+                                </th>
+                                @if (canEdit) {
+                                    <th> Update Jurisdiction Info </th>
+                                }
+                            </tr>
+                        </ng-template>
 
-        <ng-template pTemplate="body" let-jurisdiction let-index>
-            <tr [class.inactive-jurisdiction]="!jurisdiction.isActive">
-                <td>{{jurisdiction.organizationNm || '-'}}</td>
-                <td>{{jurisdiction.shapeFileId || '-'}}</td>
-                <td>{{jurisdiction.isPrincipalResidenceRequired?'Yes':'No'}} </td>
-                <td>{{jurisdiction.isStrProhibited?'Yes':'No'}} </td>
-                <td>{{jurisdiction.isStraaExempt?'Yes':'No'}} </td>
-                <td>{{jurisdiction.isBusinessLicenceRequired?'Yes':'No'}} </td>
-                <td>{{jurisdiction.isActive?'Yes':'No'}} </td>
-                <td *ngIf="canEdit" style="text-align: center">
-                    <a id="jurisdiction-edit-{{index}}-icon"
-                        [routerLink]="'/update-jurisdiction-information/'+jurisdiction.organizationId">
-                        <span class="edit-icon"></span>
-
-                    </a>
+                        <ng-template pTemplate="body" let-jurisdiction let-index>
+                            <tr [class.inactive-jurisdiction]="!jurisdiction.isActive">
+                                <td>{{jurisdiction.organizationNm || '-'}}</td>
+                                <td>{{jurisdiction.shapeFileId || '-'}}</td>
+                                <td>{{jurisdiction.isPrincipalResidenceRequired?'Yes':'No'}} </td>
+                                <td>{{jurisdiction.isStrProhibited?'Yes':'No'}} </td>
+                                <td>{{jurisdiction.isStraaExempt?'Yes':'No'}} </td>
+                                <td>{{jurisdiction.isBusinessLicenceRequired?'Yes':'No'}} </td>
+                                <td>{{jurisdiction.isActive?'Yes':'No'}} </td>
+                                @if (canEdit) {
+                                    <td style="text-align: center">
+                                        <a id="jurisdiction-edit-{{index}}-icon"
+                                            [routerLink]="'/update-jurisdiction-information/'+jurisdiction.organizationId">
+                                            <span class="edit-icon"></span>
+                                        </a>
+                                    </td>
+                                }
+                            </tr>
+                        </ng-template>
+                    </p-table>
                 </td>
             </tr>
         </ng-template>
     </p-table>
-    </td>
-    </tr>
-    </ng-template>
-    </p-table>
-    <p-paginator #paginator class="jurisdiction-paginator" *ngIf="currentPage" id="paging"
-        (onPageChange)="onPageChange($event)" [rows]="currentPage.pageSize || 25"
-        [totalRecords]="currentPage.totalCount || 0" [showPageLinks]="false" [showCurrentPageReport]="true"
-        [showFirstLastIcon]="true" [rowsPerPageOptions]="[10, 25, 50, 100]"
-        [currentPageReportTemplate]="'Rows per page: {rows} &nbsp; {first}-{last} of {totalRecords}'"></p-paginator>
+    @if (currentPage) {
+        <p-paginator #paginator class="jurisdiction-paginator" id="paging"
+            (onPageChange)="onPageChange($event)" [rows]="currentPage.pageSize || 25"
+            [totalRecords]="currentPage.totalCount || 0" [showPageLinks]="false" [showCurrentPageReport]="true"
+            [showFirstLastIcon]="true" [rowsPerPageOptions]="[10, 25, 50, 100]"
+            [currentPageReportTemplate]="'Rows per page: {rows} &nbsp; {first}-{last} of {totalRecords}'"></p-paginator>
+    }
 </div>

@@ -5,7 +5,6 @@ import { TooltipModule } from 'primeng/tooltip';
 import { Paginator, PaginatorModule } from 'primeng/paginator';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
-import { CommonModule } from '@angular/common';
 import { LocalGovernment } from '../../../common/models/jurisdiction';
 import { PagingResponse, PagingResponsePageInfo } from '../../../common/models/paging-response';
 import { GlobalLoaderService } from '../../../common/services/global-loader.service';
@@ -17,7 +16,6 @@ import { jurisdiction_write } from '../../../common/consts/permissions.const';
   standalone: true,
   imports: [
     TableModule,
-    CommonModule,
     ButtonModule,
     PaginatorModule,
     TooltipModule,

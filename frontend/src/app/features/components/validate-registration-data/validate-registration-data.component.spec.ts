@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ValidateRegistrationDataComponent } from './validate-registration-data.component';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { MessageService } from 'primeng/api';
 
 describe('ValidateRegistrationDataComponent', () => {
   let component: ValidateRegistrationDataComponent;
@@ -8,7 +11,12 @@ describe('ValidateRegistrationDataComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ValidateRegistrationDataComponent]
+      imports: [ValidateRegistrationDataComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        MessageService,
+      ]
     })
     .compileComponents();
 

@@ -51,7 +51,7 @@ export class ViewPlatformComponent implements OnInit {
   }
 
   private init(): void {
-    this.loaderService.loadingStart
+    this.loaderService.loadingStart();
     this.orgService.getPlatform(this.id).subscribe({
       next: (x) => {
         this.platform = x as Platform;

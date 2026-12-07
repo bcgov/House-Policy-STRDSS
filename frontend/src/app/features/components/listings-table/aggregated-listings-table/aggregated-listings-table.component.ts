@@ -282,6 +282,7 @@ export class AggregatedListingsTableComponent implements OnInit {
                 error: () => {
                     row.expandLoadError = true;
                     row.listings = [];
+                    this.expandingRows.delete(rowId);
                     this.cd.markForCheck();
                 },
                 complete: () => {

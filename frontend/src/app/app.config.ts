@@ -1,4 +1,4 @@
-import { APP_INITIALIZER, ApplicationConfig, CSP_NONCE } from '@angular/core';
+import { ApplicationConfig, CSP_NONCE, inject, provideAppInitializer } from '@angular/core';
 import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
@@ -47,18 +47,8 @@ export const appConfig: ApplicationConfig = {
                 clientId: environment.SSO_CLIENT,
             },
         }),
-        {
-            provide: APP_INITIALIZER,
-            useFactory: initializeKeycloak,
-            multi: true,
-            deps: [Keycloak],
-        },
-        {
-            provide: APP_INITIALIZER,
-            useFactory: prefetchCurrentUser,
-            multi: true,
-            deps: [Keycloak, UserDataService],
-        },
+        provideAppInitializer(() => initializeKeycloak(inject(Keycloak))),
+        provideAppInitializer(() => prefetchCurrentUser(inject(Keycloak), inject(UserDataService))),
         MessageService,
         {
             provide: CSP_NONCE,
@@ -68,28 +58,25 @@ export const appConfig: ApplicationConfig = {
 }
 
 function initializeKeycloak(keycloak: Keycloak) {
-    return () =>
-        keycloak.init({
-            onLoad: 'login-required',
-            pkceMethod: 'S256',
-            // Avoid hanging when third-party iframe / cookies are blocked (common with strict CSP).
-            checkLoginIframe: false,
-            silentCheckSsoRedirectUri: window.location.origin + '/assets/silent-check-sso.html',
-        }).then(() => {
-            setupTokenRefresh(keycloak);
-        });
+    return keycloak.init({
+        onLoad: 'login-required',
+        pkceMethod: 'S256',
+        // Avoid hanging when third-party iframe / cookies are blocked (common with strict CSP).
+        checkLoginIframe: false,
+        silentCheckSsoRedirectUri: window.location.origin + '/assets/silent-check-sso.html',
+    }).then(() => {
+        setupTokenRefresh(keycloak);
+    });
 }
 
 function prefetchCurrentUser(keycloak: Keycloak, userData: UserDataService) {
-    return () => {
-        if (!keycloak.authenticated) {
-            return Promise.resolve();
-        }
-        return firstValueFrom(userData.getCurrentUser()).then(
-            () => undefined,
-            () => undefined,
-        );
-    };
+    if (!keycloak.authenticated) {
+        return Promise.resolve();
+    }
+    return firstValueFrom(userData.getCurrentUser()).then(
+        () => undefined,
+        () => undefined,
+    );
 }
 
 function setupTokenRefresh(keycloak: Keycloak) {

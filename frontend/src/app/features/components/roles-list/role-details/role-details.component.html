@@ -1,54 +1,72 @@
-<h2 class="header" *ngIf="role && !isEdit && !isCreate">Short Term Rental Platform {{role.userRoleCd}}
-    <div class="actions">
-        <button pButton (click)="onEdit()">Edit</button>
-    </div>
-</h2>
-<div class="header edit" *ngIf="(role && isEdit) || isCreate">
-    <div class="header-edit">
-        <label for="headerInput">Role Name</label>
-        <input #input pInputText [disabled]="isEdit" id="headerInput" [(ngModel)]="editRoleName" [maxlength]="25"
-            type="text">
-        <span class="limit-text" [class.almost-limit-text]="input.value.length > 20"
-            [class.limited-text]="input.value.length > 24">{{input.value.length}}/25</span>
-    </div>
-    <div *ngIf="isEdit" class="actions">
-        <button pButton [disabled]="!editRoleDescription || !editRoleName" (click)="onEditSave()">Save</button>
-        <button pButton class="outline-btn" (click)="onEditCancel()">Cancel</button>
-    </div>
-    <div *ngIf="isCreate" class="actions">
-        <button pButton [disabled]="!editRoleDescription || !editRoleName" (click)="onCreate()">Save</button>
-        <button pButton class="outline-btn" (click)="onCreateCancel()">Cancel</button>
-    </div>
-</div>
-<div class="sub-header" *ngIf="role && !isEdit">
-    <strong>
-        {{role.userRoleNm}}
-    </strong>
-</div>
-<div class="sub-header edit" *ngIf="(role && isEdit) || isCreate">
-    <div class="header-edit">
-        <label for="subHeaderInput">Role Description</label>
-        <input #input pInputText class="wide" id="subHeaderInput" [(ngModel)]="editRoleDescription" [maxlength]="200"
-            type="text">
-        <span class="limit-text" [class.almost-limit-text]="input.value.length > 175"
-            [class.limited-text]="input.value.length > 199">{{input.value.length}}/200</span>
-    </div>
-</div>
-
-<div class="permissions-container" [class.edit]="isEdit || isCreate" *ngIf="permissions">
-    <div class="permissions-header">Permissions</div>
-    <div class="permissions">
-        <div class="row" *ngFor="let permission of permissions" id="{{permission.userPrivilegeCd}}">
-            <div class="checkbox-container"><p-checkbox [disabled]="!isEdit && !isCreate"
-                    [(ngModel)]="permission.selected" [binary]="true" inputId="binary"></p-checkbox>
+@if (role && !isEdit && !isCreate) {
+    <h2 class="header">Short Term Rental Platform {{role.userRoleCd}}
+        <div class="actions">
+            <button pButton (click)="onEdit()">Edit</button>
+        </div>
+    </h2>
+}
+@if ((role && isEdit) || isCreate) {
+    <div class="header edit">
+        <div class="header-edit">
+            <label for="headerInput">Role Name</label>
+            <input #input pInputText [disabled]="isEdit" id="headerInput" [(ngModel)]="editRoleName" [maxlength]="25"
+                type="text">
+            <span class="limit-text" [class.almost-limit-text]="input.value.length > 20"
+                [class.limited-text]="input.value.length > 24">{{input.value.length}}/25</span>
+        </div>
+        @if (isEdit) {
+            <div class="actions">
+                <button pButton [disabled]="!editRoleDescription || !editRoleName" (click)="onEditSave()">Save</button>
+                <button pButton class="outline-btn" (click)="onEditCancel()">Cancel</button>
             </div>
-            <div class="permission-container">{{permission.userPrivilegeNm}}</div>
+        }
+        @if (isCreate) {
+            <div class="actions">
+                <button pButton [disabled]="!editRoleDescription || !editRoleName" (click)="onCreate()">Save</button>
+                <button pButton class="outline-btn" (click)="onCreateCancel()">Cancel</button>
+            </div>
+        }
+    </div>
+}
+@if (role && !isEdit) {
+    <div class="sub-header">
+        <strong>
+            {{role.userRoleNm}}
+        </strong>
+    </div>
+}
+@if ((role && isEdit) || isCreate) {
+    <div class="sub-header edit">
+        <div class="header-edit">
+            <label for="subHeaderInput">Role Description</label>
+            <input #input pInputText class="wide" id="subHeaderInput" [(ngModel)]="editRoleDescription" [maxlength]="200"
+                type="text">
+            <span class="limit-text" [class.almost-limit-text]="input.value.length > 175"
+                [class.limited-text]="input.value.length > 199">{{input.value.length}}/200</span>
         </div>
     </div>
-</div>
-<div class="delete-container" *ngIf="!isEdit && role && !isCreate">
-    <button pButton class="outline-btn red" [disabled]="role.isReferenced" (click)=" onDeleteRole()">Delete This
-        Role</button>
-</div>
+}
+
+@if (permissions) {
+    <div class="permissions-container" [class.edit]="isEdit || isCreate">
+        <div class="permissions-header">Permissions</div>
+        <div class="permissions">
+            @for (permission of permissions; track permission.userPrivilegeCd) {
+                <div class="row" id="{{permission.userPrivilegeCd}}">
+                    <div class="checkbox-container"><p-checkbox [disabled]="!isEdit && !isCreate"
+                        [(ngModel)]="permission.selected" [binary]="true" inputId="binary"></p-checkbox>
+                    </div>
+                    <div class="permission-container">{{permission.userPrivilegeNm}}</div>
+                </div>
+            }
+        </div>
+    </div>
+}
+@if (!isEdit && role && !isCreate) {
+    <div class="delete-container">
+        <button pButton class="outline-btn red" [disabled]="role.isReferenced" (click)=" onDeleteRole()">Delete This
+            Role</button>
+    </div>
+}
 
 <p-confirmDialog [style]="{width: '50vw'}"></p-confirmDialog>

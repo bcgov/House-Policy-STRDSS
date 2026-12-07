@@ -1,79 +1,95 @@
-<p-card *ngIf="currentUser">
-    <ng-template pTemplate="header">
-        <div class="header-container bold-text">
-            Request Access
-        </div>
-    </ng-template>
-
-    <div class="content-header">
-        <div class="text-header bold-text">Hello, {{currentUser.firstName}}</div>
-        <div *ngIf="!hideForm" class="sub-header">Please identify yourself and your reason for requesting access</div>
-        <div *ngIf="hideForm" class="sub-header">Thank you for submitting your request</div>
-    </div>
-
-    <form *ngIf="!hideForm" [formGroup]="myForm">
-        <div class="form-group-row">
-            <div class="form-group-row-col">
-                <label for="organizationType">What role best describes you?</label>
-            </div>
-            <div class="form-group-row-col">
-                <p-select [options]="roles" formControlName="organizationType" placeholder="Please Select..."
-                    id="organizationType" name="organizationType" [ngClass]="'full-width-text-field'"
-                    [required]="true"></p-select>
-            </div>
-            <div class="validation-errors" *ngIf="!organizationTypeControl.pristine">
-
-                <small id="requiredOrganizationType" *ngIf="organizationTypeControl.errors?.['required']">Local
-                    Role is required
-                </small>
-            </div>
-        </div>
-
-        <div class="form-group-row">
-            <div class="form-group-row-col">
-                <label for="organizationName">Your Organization</label>
-            </div>
-            <div class="form-group-row-col">
-                <input placeholder="Enter Name..." [ngClass]="'full-width-text-field'" type="text" pInputText
-                    formControlName="organizationName" id="organizationName" name="organizationName" />
-            </div>
-            <div class="validation-errors" *ngIf="!organizationNameControl.pristine">
-
-                <small id="requiredOrganizationName" *ngIf="organizationNameControl.errors?.['required']">Local
-                    Organization name is
-                    required</small>
-            </div>
-        </div>
-    </form>
-
-    <p-message *ngIf="showRequestedSuccessfullyMessage" severity="success">
-        <ng-template pTemplate>
-            <div class="message-icon-block">
-                <img src="../../../../assets/images/circle-check.svg" alt="Success icon" width="20" />
-            </div>
-            <div class="ml-2 message">
-                <strong class="bold-text">Request sent successfully!</strong>
-                <p> Your request has been successfully submitted and is waiting for approval.</p>
-                <strong class="bold-text">What happens next</strong>
-                <p> You will receive an email with further details once your request has been processed.</p>
+@if (currentUser) {
+    <p-card>
+        <ng-template pTemplate="header">
+            <div class="header-container bold-text">
+                Request Access
             </div>
         </ng-template>
-    </p-message>
-
-    <p-message *ngIf="showRequestedFailedMessage" severity="error">
-        <ng-template pTemplate>
-            <div class="message-icon-block">
-                <img src="../../../../assets/images/circle-failed.svg" alt="Error icon" width="20" />
-            </div>
-            <div class="ml-2 message">
-                <div *ngFor="let error of messages">
-                    <strong class="bold-text">{{error.summary}}</strong>
-                    <p> {{error.detail}}</p>
+        <div class="content-header">
+            <div class="text-header bold-text">Hello, {{currentUser.firstName}}</div>
+            @if (!hideForm) {
+                <div class="sub-header">Please identify yourself and your reason for requesting access</div>
+            }
+            @if (hideForm) {
+                <div class="sub-header">Thank you for submitting your request</div>
+            }
+        </div>
+        @if (!hideForm) {
+            <form [formGroup]="myForm">
+                <div class="form-group-row">
+                    <div class="form-group-row-col">
+                        <label for="organizationType">What role best describes you?</label>
+                    </div>
+                    <div class="form-group-row-col">
+                        <p-select [options]="roles" formControlName="organizationType" placeholder="Please Select..."
+                            id="organizationType" name="organizationType" [ngClass]="'full-width-text-field'"
+                            [required]="true"></p-select>
+                    </div>
+                    @if (!organizationTypeControl.pristine) {
+                        <div class="validation-errors">
+                            @if (organizationTypeControl.errors?.['required']) {
+                                <small id="requiredOrganizationType">Local
+                                    Role is required
+                                </small>
+                            }
+                        </div>
+                    }
                 </div>
-            </div>
-        </ng-template>
-    </p-message>
-
-    <button *ngIf="!hideForm" pButton (click)="onRequest()" id="form-submit-btn"
-        [disabled]="!myForm.valid || alreadyClicked">Submit</button>
-</p-card>
+                <div class="form-group-row">
+                    <div class="form-group-row-col">
+                        <label for="organizationName">Your Organization</label>
+                    </div>
+                    <div class="form-group-row-col">
+                        <input placeholder="Enter Name..." [ngClass]="'full-width-text-field'" type="text" pInputText
+                            formControlName="organizationName" id="organizationName" name="organizationName" />
+                    </div>
+                    @if (!organizationNameControl.pristine) {
+                        <div class="validation-errors">
+                            @if (organizationNameControl.errors?.['required']) {
+                                <small id="requiredOrganizationName">Local
+                                    Organization name is
+                                    required</small>
+                            }
+                        </div>
+                    }
+                </div>
+            </form>
+        }
+        @if (showRequestedSuccessfullyMessage) {
+            <p-message severity="success">
+                <ng-template pTemplate>
+                    <div class="message-icon-block">
+                        <img src="../../../../assets/images/circle-check.svg" alt="Success icon" width="20" />
+                    </div>
+                    <div class="ml-2 message">
+                        <strong class="bold-text">Request sent successfully!</strong>
+                        <p> Your request has been successfully submitted and is waiting for approval.</p>
+                        <strong class="bold-text">What happens next</strong>
+                        <p> You will receive an email with further details once your request has been processed.</p>
+                    </div>
+                </ng-template>
+            </p-message>
+        }
+        @if (showRequestedFailedMessage) {
+            <p-message severity="error">
+                <ng-template pTemplate>
+                    <div class="message-icon-block">
+                        <img src="../../../../assets/images/circle-failed.svg" alt="Error icon" width="20" />
+                    </div>
+                    <div class="ml-2 message">
+                        @for (error of messages; track $index) {
+                            <div>
+                                <strong class="bold-text">{{error.summary}}</strong>
+                                <p> {{error.detail}}</p>
+                            </div>
+                        }
+                    </div>
+                </ng-template>
+            </p-message>
+        }
+        @if (!hideForm) {
+            <button pButton (click)="onRequest()" id="form-submit-btn"
+                [disabled]="!myForm.valid || alreadyClicked">Submit</button>
+        }
+    </p-card>
+}

@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -21,7 +20,6 @@ import { OrganizationService } from '../../../../common/services/organization.se
   selector: 'app-add-aps-user',
   standalone: true,
   imports: [
-    CommonModule,
     TagModule,
     ButtonModule,
     SelectModule,

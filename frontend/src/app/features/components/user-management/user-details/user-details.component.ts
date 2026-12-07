@@ -3,7 +3,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { GlobalLoaderService } from '../../../../common/services/global-loader.service';
 import { UserDataService } from '../../../../common/services/user-data.service';
 import { UserDetails } from '../../../../common/models/user';
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { TagModule } from 'primeng/tag';
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
@@ -20,7 +20,7 @@ import { OrganizationService } from '../../../../common/services/organization.se
   selector: 'app-user-details',
   standalone: true,
   imports: [
-    CommonModule,
+    DatePipe,
     TagModule,
     ButtonModule,
     SelectModule,

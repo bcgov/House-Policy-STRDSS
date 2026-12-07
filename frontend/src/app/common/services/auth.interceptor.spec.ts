@@ -97,6 +97,24 @@ describe('authInterceptor', () => {
         expect(complete).toHaveBeenCalled();
     });
 
+    it('does not navigate and completes empty on 401 after the session ends', async () => {
+        keycloak.authenticated = false;
+        keycloak.isTokenExpired.mockImplementation(() => { throw new Error('Not authenticated'); });
+        const next = vi.fn();
+        const error = vi.fn();
+        const complete = vi.fn();
+        http.get('/api/users').subscribe({ next, error, complete });
+        await flushBearerToken();
+
+        httpMock.expectOne('/api/users').flush(null, { status: 401, statusText: 'Unauthorized' });
+
+        expect(keycloak.isTokenExpired).not.toHaveBeenCalled();
+        expect(router.navigateByUrl).not.toHaveBeenCalled();
+        expect(next).not.toHaveBeenCalled();
+        expect(error).not.toHaveBeenCalled();
+        expect(complete).toHaveBeenCalled();
+    });
+
     it('rethrows non-401 errors', async () => {
         const error = vi.fn();
         http.get('/api/users').subscribe({ error });

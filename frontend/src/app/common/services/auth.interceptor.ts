@@ -19,7 +19,8 @@ export const authInterceptor: HttpInterceptorFn = (req: HttpRequest<any>, next: 
         catchError((error: HttpErrorResponse) => {
             if (error.status === 401) {
                 if (error.error?.title === 'Unauthorized' || error.statusText === 'Unauthorized') {
-                    if (keycloak.isTokenExpired()) {
+                    // A failed refresh clears the token, after which isTokenExpired() throws.
+                    if (!keycloak.authenticated || keycloak.isTokenExpired()) {
                         window.location.reload();
                     } else {
                         router.navigateByUrl('/401');

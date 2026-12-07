@@ -4,7 +4,6 @@ import { BulkComplianceNoticeComponent } from './bulk-compliance-notice.componen
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 
 describe('BulkComplianceNoticeComponent', () => {
   let component: BulkComplianceNoticeComponent;
@@ -15,7 +14,6 @@ describe('BulkComplianceNoticeComponent', () => {
       imports: [
         BulkComplianceNoticeComponent,
         HttpClientTestingModule,
-        NoopAnimationsModule,
       ], providers: [
         {
           provide: ActivatedRoute,

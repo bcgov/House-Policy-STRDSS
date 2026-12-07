@@ -4,7 +4,6 @@ import { ListingsTableComponent } from './listings-table.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 
 describe('ListingsTableComponent', () => {
   let component: ListingsTableComponent;
@@ -15,7 +14,6 @@ describe('ListingsTableComponent', () => {
       imports: [
         ListingsTableComponent,
         HttpClientTestingModule,
-        NoopAnimationsModule,
       ], providers: [
         {
           provide: ActivatedRoute,

@@ -6,7 +6,6 @@ import { INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG, includeBearerTokenInterceptor,
 import Keycloak from 'keycloak-js';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../environments/environment';
-import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { apiBearerTokenCondition, authInterceptor } from './common/services/auth.interceptor';
 import { MessageService } from 'primeng/api';
@@ -20,7 +19,6 @@ const cspNonce = document.querySelector('meta[name="csp-nonce"]')?.getAttribute(
 
 export const appConfig: ApplicationConfig = {
     providers: [
-        provideAnimations(),
         provideHttpClient(withXhr(), withInterceptors([includeBearerTokenInterceptor, authInterceptor, errorInterceptor])),
         {
             provide: INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG,

@@ -4,7 +4,6 @@ import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG, includeBearerTokenInterceptor, provideKeycloak } from 'keycloak-angular';
 import Keycloak from 'keycloak-js';
-import { firstValueFrom } from 'rxjs';
 import { environment } from '../environments/environment';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { apiBearerTokenCondition, authInterceptor } from './common/services/auth.interceptor';
@@ -12,7 +11,6 @@ import { MessageService } from 'primeng/api';
 import { errorInterceptor } from './common/consts/error-interceptor.const';
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeuix/themes/aura';
-import { UserDataService } from './common/services/user-data.service';
 
 // Get the nonce value once and reuse it
 const cspNonce = document.querySelector('meta[name="csp-nonce"]')?.getAttribute('content') || undefined;
@@ -46,7 +44,6 @@ export const appConfig: ApplicationConfig = {
             },
         }),
         provideAppInitializer(() => initializeKeycloak(inject(Keycloak))),
-        provideAppInitializer(() => prefetchCurrentUser(inject(Keycloak), inject(UserDataService))),
         MessageService,
         {
             provide: CSP_NONCE,
@@ -65,16 +62,6 @@ function initializeKeycloak(keycloak: Keycloak) {
     }).then(() => {
         setupTokenRefresh(keycloak);
     });
-}
-
-function prefetchCurrentUser(keycloak: Keycloak, userData: UserDataService) {
-    if (!keycloak.authenticated) {
-        return Promise.resolve();
-    }
-    return firstValueFrom(userData.getCurrentUser()).then(
-        () => undefined,
-        () => undefined,
-    );
 }
 
 function setupTokenRefresh(keycloak: Keycloak) {

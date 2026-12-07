@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { ErrorHandlingService } from '../../services/error-handling.service';
@@ -7,7 +6,6 @@ import { ErrorHandlingService } from '../../services/error-handling.service';
   selector: 'app-upload-file',
   standalone: true,
   imports: [
-    CommonModule,
     ButtonModule,
   ],
   templateUrl: './upload-file.component.html',

@@ -3,14 +3,13 @@ import { UserDataService } from '../../services/user-data.service';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
 import { CheckboxModule } from 'primeng/checkbox';
 import { GlobalLoaderService } from '../../services/global-loader.service';
 
 @Component({
   selector: 'app-terms-and-conditions',
   standalone: true,
-  imports: [ButtonModule, CardModule, FormsModule, CommonModule, CheckboxModule],
+  imports: [ButtonModule, CardModule, FormsModule, CheckboxModule],
   templateUrl: './terms-and-conditions.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './terms-and-conditions.component.scss'

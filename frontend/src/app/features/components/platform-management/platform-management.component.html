@@ -14,49 +14,61 @@
                 <th class="sortable-header" id="organizationNm_header"
                     [class.sorted]="this.sort && this.sort.prop === 'organizationNm'"
                     (click)="onSort('organizationNm')">Platform Name
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'organizationNm' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'organizationNm' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'organizationNm' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'organizationNm' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
                 <th class="sortable-header" id="organizationCd_header"
                     [class.sorted]="this.sort && this.sort.prop === 'organizationCd'"
                     (click)="onSort('organizationCd')">Platform ID
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'organizationCd' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'organizationCd' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'organizationCd' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'organizationCd' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
                 <th>Platform Type</th>
                 <th class="sortable-header" id="primaryNoticeOfTakedownContactEmail_header"
                     [class.sorted]="this.sort && this.sort.prop === 'primaryNoticeOfTakedownContactEmail'"
                     (click)="onSort('primaryNoticeOfTakedownContactEmail')">Notice of Non-compliance Email
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'primaryNoticeOfTakedownContactEmail' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'primaryNoticeOfTakedownContactEmail' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'primaryNoticeOfTakedownContactEmail' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'primaryNoticeOfTakedownContactEmail' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
                 <th class="sortable-header" id="primaryTakedownRequestContactEmail_header"
                     [class.sorted]="this.sort && this.sort.prop === 'primaryTakedownRequestContactEmail'"
                     (click)="onSort('primaryTakedownRequestContactEmail')">Takedown Request Email
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'primaryTakedownRequestContactEmail' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'primaryTakedownRequestContactEmail' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'primaryTakedownRequestContactEmail' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'primaryTakedownRequestContactEmail' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
                 <th class="sortable-header" id="isActive_header"
                     [class.sorted]="this.sort && this.sort.prop === 'isActive'" (click)="onSort('isActive')">Status
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'isActive' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'isActive' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'isActive' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'isActive' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
                 <th class="sortable-header" id="updDtm_header" [class.sorted]="this.sort && this.sort.prop === 'updDtm'"
                     (click)="onSort('updDtm')">Last Update Date
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'updDtm' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'updDtm' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'updDtm' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'updDtm' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
                 <th style="width: 4rem">Edit</th>
             </tr>
@@ -96,81 +108,95 @@
                 <td colspan="9">
                     <p-table id="manage-subsidiary-platform-{{platform.id}}-table" [value]="platform.subsidiaries">
                         <ng-template pTemplate="header">
-            <tr>
-                <th class="sortable-header" id="organizationNm_header"
-                    [class.sorted]="this.sortSub && this.sortSub.prop === 'organizationNm'"
-                    (click)="onSortSub('organizationNm')">Platform Name
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'organizationNm' && this.sortSub.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'organizationNm' && this.sortSub.dir === 'asc'"></i>
-                </th>
-                <th class="sortable-header" id="organizationCd_header"
-                    [class.sorted]="this.sortSub && this.sortSub.prop === 'organizationCd'"
-                    (click)="onSortSub('organizationCd')">Platform ID
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'organizationCd' && this.sortSub.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'organizationCd' && this.sortSub.dir === 'asc'"></i>
-                </th>
-                <th class="sortable-header" id="primaryNoticeOfTakedownContactEmail_header"
-                    [class.sorted]="this.sortSub && this.sortSub.prop === 'primaryNoticeOfTakedownContactEmail'"
-                    (click)="onSortSub('primaryNoticeOfTakedownContactEmail')">Notice of Non-compliance Email
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'primaryNoticeOfTakedownContactEmail' && this.sortSub.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'primaryNoticeOfTakedownContactEmail' && this.sortSub.dir === 'asc'"></i>
-                </th>
-                <th class="sortable-header" id="primaryTakedownRequestContactEmail_header"
-                    [class.sorted]="this.sortSub && this.sortSub.prop === 'primaryTakedownRequestContactEmail'"
-                    (click)="onSortSub('primaryTakedownRequestContactEmail')">Takedown Request Email
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'primaryTakedownRequestContactEmail' && this.sortSub.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'primaryTakedownRequestContactEmail' && this.sortSub.dir === 'asc'"></i>
-                </th>
-                <th class="sortable-header" id="isActive_header"
-                    [class.sorted]="this.sortSub && this.sortSub.prop === 'isActive'" (click)="onSortSub('isActive')">
-                    Status
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'isActive' && this.sortSub.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'isActive' && this.sortSub.dir === 'asc'"></i>
-                </th>
-                <th class="sortable-header" id="updDtm_header"
-                    [class.sorted]="this.sortSub && this.sortSub.prop === 'updDtm'" (click)="onSortSub('updDtm')">
-                    Last
-                    Update
-                    Date
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'updDtm' && this.sortSub.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sortSub && this.sortSub.prop === 'updDtm' && this.sortSub.dir === 'asc'"></i>
-                </th>
+                            <tr>
+                                <th class="sortable-header" id="organizationNm_header"
+                                    [class.sorted]="this.sortSub && this.sortSub.prop === 'organizationNm'"
+                                    (click)="onSortSub('organizationNm')">Platform Name
+                                    @if (this.sortSub && this.sortSub.prop === 'organizationNm' && this.sortSub.dir === 'desc') {
+                                        <i class="pi pi-angle-down"></i>
+                                    }
+                                    @if (this.sortSub && this.sortSub.prop === 'organizationNm' && this.sortSub.dir === 'asc') {
+                                        <i class="pi pi-angle-up"></i>
+                                    }
+                                </th>
+                                <th class="sortable-header" id="organizationCd_header"
+                                    [class.sorted]="this.sortSub && this.sortSub.prop === 'organizationCd'"
+                                    (click)="onSortSub('organizationCd')">Platform ID
+                                    @if (this.sortSub && this.sortSub.prop === 'organizationCd' && this.sortSub.dir === 'desc') {
+                                        <i class="pi pi-angle-down"></i>
+                                    }
+                                    @if (this.sortSub && this.sortSub.prop === 'organizationCd' && this.sortSub.dir === 'asc') {
+                                        <i class="pi pi-angle-up"></i>
+                                    }
+                                </th>
+                                <th class="sortable-header" id="primaryNoticeOfTakedownContactEmail_header"
+                                    [class.sorted]="this.sortSub && this.sortSub.prop === 'primaryNoticeOfTakedownContactEmail'"
+                                    (click)="onSortSub('primaryNoticeOfTakedownContactEmail')">Notice of Non-compliance Email
+                                    @if (this.sortSub && this.sortSub.prop === 'primaryNoticeOfTakedownContactEmail' && this.sortSub.dir === 'desc') {
+                                        <i class="pi pi-angle-down"></i>
+                                    }
+                                    @if (this.sortSub && this.sortSub.prop === 'primaryNoticeOfTakedownContactEmail' && this.sortSub.dir === 'asc') {
+                                        <i class="pi pi-angle-up"></i>
+                                    }
+                                </th>
+                                <th class="sortable-header" id="primaryTakedownRequestContactEmail_header"
+                                    [class.sorted]="this.sortSub && this.sortSub.prop === 'primaryTakedownRequestContactEmail'"
+                                    (click)="onSortSub('primaryTakedownRequestContactEmail')">Takedown Request Email
+                                    @if (this.sortSub && this.sortSub.prop === 'primaryTakedownRequestContactEmail' && this.sortSub.dir === 'desc') {
+                                        <i class="pi pi-angle-down"></i>
+                                    }
+                                    @if (this.sortSub && this.sortSub.prop === 'primaryTakedownRequestContactEmail' && this.sortSub.dir === 'asc') {
+                                        <i class="pi pi-angle-up"></i>
+                                    }
+                                </th>
+                                <th class="sortable-header" id="isActive_header"
+                                    [class.sorted]="this.sortSub && this.sortSub.prop === 'isActive'" (click)="onSortSub('isActive')">
+                                    Status
+                                    @if (this.sortSub && this.sortSub.prop === 'isActive' && this.sortSub.dir === 'desc') {
+                                        <i class="pi pi-angle-down"></i>
+                                    }
+                                    @if (this.sortSub && this.sortSub.prop === 'isActive' && this.sortSub.dir === 'asc') {
+                                        <i class="pi pi-angle-up"></i>
+                                    }
+                                </th>
+                                <th class="sortable-header" id="updDtm_header"
+                                    [class.sorted]="this.sortSub && this.sortSub.prop === 'updDtm'" (click)="onSortSub('updDtm')">
+                                    Last
+                                    Update
+                                    Date
+                                    @if (this.sortSub && this.sortSub.prop === 'updDtm' && this.sortSub.dir === 'desc') {
+                                        <i class="pi pi-angle-down"></i>
+                                    }
+                                    @if (this.sortSub && this.sortSub.prop === 'updDtm' && this.sortSub.dir === 'asc') {
+                                        <i class="pi pi-angle-up"></i>
+                                    }
+                                </th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-subPlatform let-index>
+                            <tr>
+                                <td>{{subPlatform.organizationNm || '-'}}</td>
+                                <td>{{subPlatform.organizationCd || '-'}}</td>
+                                <td>{{subPlatform.primaryNoticeOfTakedownContactEmail || '-'}}
+                                </td>
+                                <td>{{subPlatform.primaryTakedownRequestContactEmail || '-'}}
+                                </td>
+                                <td class="status" [class.active]="!!subPlatform.isActive">
+                                    {{subPlatform.isActive?'Active':'Disabled'}}</td>
+                                <td>{{subPlatform.updDtm |date:'yyyy-MM-dd'}}</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </td>
             </tr>
         </ng-template>
-        <ng-template pTemplate="body" let-subPlatform let-index>
-            <tr>
-                <td>{{subPlatform.organizationNm || '-'}}</td>
-                <td>{{subPlatform.organizationCd || '-'}}</td>
-                <td>{{subPlatform.primaryNoticeOfTakedownContactEmail || '-'}}
-                </td>
-                <td>{{subPlatform.primaryTakedownRequestContactEmail || '-'}}
-                </td>
-                <td class="status" [class.active]="!!subPlatform.isActive">
-                    {{subPlatform.isActive?'Active':'Disabled'}}</td>
-                <td>{{subPlatform.updDtm |date:'yyyy-MM-dd'}}</td>
-            </tr>
-        </ng-template>
-    </p-table>
-    </td>
-    </tr>
-    </ng-template>
 
     </p-table>
-    <p-paginator #paginator class="platform-paginator" *ngIf="currentPage" id="platform-paginator"
-        (onPageChange)="onPageChange($event)" [rows]="currentPage.pageSize || 25"
-        [totalRecords]="currentPage.totalCount || 0" [showPageLinks]="false" [showCurrentPageReport]="true"
-        [showFirstLastIcon]="true" [rowsPerPageOptions]="[10, 25, 50, 100]"
-        [currentPageReportTemplate]="'Rows per page: {rows} &nbsp; {first}-{last} of {totalRecords}'"></p-paginator>
+    @if (currentPage) {
+        <p-paginator #paginator class="platform-paginator" id="platform-paginator"
+            (onPageChange)="onPageChange($event)" [rows]="currentPage.pageSize || 25"
+            [totalRecords]="currentPage.totalCount || 0" [showPageLinks]="false" [showCurrentPageReport]="true"
+            [showFirstLastIcon]="true" [rowsPerPageOptions]="[10, 25, 50, 100]"
+            [currentPageReportTemplate]="'Rows per page: {rows} &nbsp; {first}-{last} of {totalRecords}'"></p-paginator>
+    }
 </div>

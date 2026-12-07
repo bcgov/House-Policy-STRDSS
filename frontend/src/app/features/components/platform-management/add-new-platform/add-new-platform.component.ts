@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -15,7 +15,7 @@ import { Router } from '@angular/router';
   selector: 'app-add-new-platform',
   standalone: true,
   imports: [
-    CommonModule,
+    NgClass,
     InputTextModule,
     SelectModule,
     FormsModule,

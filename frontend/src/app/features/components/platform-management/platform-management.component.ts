@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
@@ -15,7 +15,7 @@ import { GlobalLoaderService } from '../../../common/services/global-loader.serv
   standalone: true,
   imports: [
     TableModule,
-    CommonModule,
+    DatePipe,
     ButtonModule,
     PaginatorModule,
     TooltipModule,

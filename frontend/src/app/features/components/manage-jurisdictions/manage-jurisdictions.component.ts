@@ -22,7 +22,7 @@ import { jurisdiction_write } from '../../../common/consts/permissions.const';
     RouterModule,
   ],
   templateUrl: './manage-jurisdictions.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './manage-jurisdictions.component.scss'
 })
 export class ManageJurisdictionsComponent implements OnInit {

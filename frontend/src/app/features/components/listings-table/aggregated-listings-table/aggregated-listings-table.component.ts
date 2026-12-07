@@ -1,4 +1,4 @@
-import { CommonModule, Location } from '@angular/common';
+import { DatePipe, Location, NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AccordionModule } from 'primeng/accordion';
@@ -44,7 +44,8 @@ import { FormsModule } from '@angular/forms';
     selector: 'app-aggregated-listings-table',
     standalone: true,
     imports: [
-        CommonModule,
+        DatePipe,
+        NgClass,
         TableModule,
         ButtonModule,
         SelectModule,

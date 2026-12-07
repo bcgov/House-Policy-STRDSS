@@ -1,7 +1,9 @@
 <div class="top-block">
     <h2 class="title">Aggregated Listings</h2>
     <div class="search-container">
-        <span class="vertical-spacer" *ngIf="isFilterSet"></span>
+        @if (isFilterSet) {
+            <span class="vertical-spacer"></span>
+        }
         <label for="search-by-drd" class="sr-only">Search by</label>
         <p-select [options]="searchColumns" [showClear]="searchColumn !== 'all'" (onClear)="clearSearchBy($event)"
             inputId="search-by-drd" [(ngModel)]="searchColumn" class="search-by-select"></p-select>
@@ -9,20 +11,26 @@
             <label for="search-term-inp" class="sr-only">Search term</label>
             <button type="button" pButton class="search-submit-btn" id="search-submit-btn" (click)="onSearch()" aria-label="Search">
                 <i class="pi pi-search"></i></button>
-            <button pButton *ngIf="!!searchTerm" id="clear-search-btn" class="colorless p-button-link search-clear-btn"
-                icon="pi pi-times" (click)="onClearSearchBox()" aria-label="Clear search"></button>
+            @if (!!searchTerm) {
+                <button pButton id="clear-search-btn" class="colorless p-button-link search-clear-btn"
+                    icon="pi pi-times" (click)="onClearSearchBox()" aria-label="Clear search"></button>
+            }
             <input type="text" id="search-term-inp" (keydown.enter)="$event.preventDefault(); onSearch()" class="search-input"
                 placeholder="Search" pInputText [(ngModel)]="searchTerm" />
         </span>
-        <button *ngIf="isCEU" pButton id="filter-open-btn" class="filter-open-btn p-button-link" [class.colorless]="!isFilterSet"
-            icon="pi {{isFilterSet?'pi-filter-fill':'pi-filter'}}" (click)="openFilterSidebar()">
-            Filter Listings
-        </button>
+        @if (isCEU) {
+            <button pButton id="filter-open-btn" class="filter-open-btn p-button-link" [class.colorless]="!isFilterSet"
+                icon="pi {{isFilterSet?'pi-filter-fill':'pi-filter'}}" (click)="openFilterSidebar()">
+                Filter Listings
+            </button>
+        }
 
-        <button *ngIf="isCEU && isFilterSet" pButton id="filter-clear-btn" icon="pi pi-filter-slash"
-            class="filter-clear-btn p-button-link red" (click)="onClearFilters()">
-            Clear Filters
-        </button>
+        @if (isCEU && isFilterSet) {
+            <button pButton id="filter-clear-btn" icon="pi pi-filter-slash"
+                class="filter-clear-btn p-button-link red" (click)="onClearFilters()">
+                Clear Filters
+            </button>
+        }
     </div>
     <div class="legend-container">
         <button pButton id="view-more-history-btn" class="p-button-link legend-open-btn" (click)="showLegend()">
@@ -30,20 +38,24 @@
         </button>
     </div>
 </div>
-<div class="actions" *ngIf="!isCEU">
-    <button pButton [disabled]="!listingsSelected" id="send_delisting_notice_btn" (click)="onNoticeOpen()">
-        Send Notice of Non-Compliance
-    </button>
-    <button pButton [disabled]="!listingsSelected" id="send_takedown_request_btn" (click)="onTakedownOpen()">
-        Send Takedown Request
-    </button>
-</div>
-<div class="actions left-alignment" *ngIf="isCEU">
-    <button pButton icon="pi pi-envelope" [disabled]="!listingsSelected" id="send_compliance_order_btn"
-        (click)="onContactHost()">
-        &nbsp;Contact Host
-    </button>
-</div>
+@if (!isCEU) {
+    <div class="actions">
+        <button pButton [disabled]="!listingsSelected" id="send_delisting_notice_btn" (click)="onNoticeOpen()">
+            Send Notice of Non-Compliance
+        </button>
+        <button pButton [disabled]="!listingsSelected" id="send_takedown_request_btn" (click)="onTakedownOpen()">
+            Send Takedown Request
+        </button>
+    </div>
+}
+@if (isCEU) {
+    <div class="actions left-alignment">
+        <button pButton icon="pi pi-envelope" [disabled]="!listingsSelected" id="send_compliance_order_btn"
+            (click)="onContactHost()">
+            &nbsp;Contact Host
+        </button>
+    </div>
+}
 <div class="content">
     <p-panel class="listing-table-panel">
         <ng-template pTemplate="header">
@@ -61,8 +73,10 @@
                             (click)="unselectAll()" aria-label="Unselect all items in the table">Unselect All</button>
                     </span>
                 </div>
-                <span class="panel-header-small" *ngIf="currentPage">Showing {{ currentPage.itemCount}} of
-                    {{currentPage.totalCount || 0}} groups</span>
+                @if (currentPage) {
+                    <span class="panel-header-small">Showing {{ currentPage.itemCount}} of
+                        {{currentPage.totalCount || 0}} groups</span>
+                }
             </div>
         </ng-template>
 
@@ -79,10 +93,12 @@
                         [class.sorted]="this.sort && this.sort.prop === 'latestReportPeriodYm'">
                         <button type="button" class="sortable-header-btn" (click)="onSort('latestReportPeriodYm')">
                             Last Reported
-                            <i class="pi pi-angle-down"
-                                *ngIf="this.sort && this.sort.prop === 'latestReportPeriodYm' && this.sort.dir === 'desc'"></i>
-                            <i class="pi pi-angle-up"
-                                *ngIf="this.sort && this.sort.prop === 'latestReportPeriodYm' && this.sort.dir === 'asc'"></i>
+                            @if (this.sort && this.sort.prop === 'latestReportPeriodYm' && this.sort.dir === 'desc') {
+                                <i class="pi pi-angle-down"></i>
+                            }
+                            @if (this.sort && this.sort.prop === 'latestReportPeriodYm' && this.sort.dir === 'asc') {
+                                <i class="pi pi-angle-up"></i>
+                            }
                         </button>
                     </th>
 
@@ -90,10 +106,12 @@
                         [class.sorted]="this.sort && this.sort.prop === 'effectiveHostNm'">
                         <button type="button" class="sortable-header-btn" (click)="onSort('effectiveHostNm')">
                             Host
-                            <i class="pi pi-angle-down"
-                                *ngIf="this.sort && this.sort.prop === 'effectiveHostNm' && this.sort.dir === 'desc'"></i>
-                            <i class="pi pi-angle-up"
-                                *ngIf="this.sort && this.sort.prop === 'effectiveHostNm' && this.sort.dir === 'asc'"></i>
+                            @if (this.sort && this.sort.prop === 'effectiveHostNm' && this.sort.dir === 'desc') {
+                                <i class="pi pi-angle-down"></i>
+                            }
+                            @if (this.sort && this.sort.prop === 'effectiveHostNm' && this.sort.dir === 'asc') {
+                                <i class="pi pi-angle-up"></i>
+                            }
                         </button>
                     </th>
 
@@ -101,10 +119,12 @@
                         [class.sorted]="this.sort && this.sort.prop === 'matchAddressTxt'">
                         <button type="button" class="sortable-header-btn" (click)="onSort('matchAddressTxt')">
                             Best Match Address
-                            <i class="pi pi-angle-down"
-                                *ngIf="this.sort && this.sort.prop === 'matchAddressTxt' && this.sort.dir === 'desc'"></i>
-                            <i class="pi pi-angle-up"
-                                *ngIf="this.sort && this.sort.prop === 'matchAddressTxt' && this.sort.dir === 'asc'"></i>
+                            @if (this.sort && this.sort.prop === 'matchAddressTxt' && this.sort.dir === 'desc') {
+                                <i class="pi pi-angle-down"></i>
+                            }
+                            @if (this.sort && this.sort.prop === 'matchAddressTxt' && this.sort.dir === 'asc') {
+                                <i class="pi pi-angle-up"></i>
+                            }
                         </button>
                     </th>
 
@@ -114,10 +134,12 @@
                         [class.sorted]="this.sort && this.sort.prop === 'effectiveBusinessLicenceNo'">
                         <button type="button" class="sortable-header-btn" (click)="onSort('effectiveBusinessLicenceNo')">
                             Business Licence
-                            <i class="pi pi-angle-down"
-                                *ngIf="this.sort && this.sort.prop === 'effectiveBusinessLicenceNo' && this.sort.dir === 'desc'"></i>
-                            <i class="pi pi-angle-up"
-                                *ngIf="this.sort && this.sort.prop === 'effectiveBusinessLicenceNo' && this.sort.dir === 'asc'"></i>
+                            @if (this.sort && this.sort.prop === 'effectiveBusinessLicenceNo' && this.sort.dir === 'desc') {
+                                <i class="pi pi-angle-down"></i>
+                            }
+                            @if (this.sort && this.sort.prop === 'effectiveBusinessLicenceNo' && this.sort.dir === 'asc') {
+                                <i class="pi pi-angle-up"></i>
+                            }
                         </button>
                     </th>
 
@@ -125,10 +147,12 @@
                         [class.sorted]="this.sort && this.sort.prop === 'lastActionNm'">
                         <button type="button" class="sortable-header-btn" (click)="onSort('lastActionNm')">
                             Last Action
-                            <i class="pi pi-angle-down"
-                                *ngIf="this.sort && this.sort.prop === 'lastActionNm' && this.sort.dir === 'desc'"></i>
-                            <i class="pi pi-angle-up"
-                                *ngIf="this.sort && this.sort.prop === 'lastActionNm' && this.sort.dir === 'asc'"></i>
+                            @if (this.sort && this.sort.prop === 'lastActionNm' && this.sort.dir === 'desc') {
+                                <i class="pi pi-angle-down"></i>
+                            }
+                            @if (this.sort && this.sort.prop === 'lastActionNm' && this.sort.dir === 'asc') {
+                                <i class="pi pi-angle-up"></i>
+                            }
                         </button>
                     </th>
 
@@ -136,10 +160,12 @@
                         [class.sorted]="this.sort && this.sort.prop === 'lastActionDtm'">
                         <button type="button" class="sortable-header-btn" (click)="onSort('lastActionDtm')">
                             Last Action Date
-                            <i class="pi pi-angle-down"
-                                *ngIf="this.sort && this.sort.prop === 'lastActionDtm' && this.sort.dir === 'desc'"></i>
-                            <i class="pi pi-angle-up"
-                                *ngIf="this.sort && this.sort.prop === 'lastActionDtm' && this.sort.dir === 'asc'"></i>
+                            @if (this.sort && this.sort.prop === 'lastActionDtm' && this.sort.dir === 'desc') {
+                                <i class="pi pi-angle-down"></i>
+                            }
+                            @if (this.sort && this.sort.prop === 'lastActionDtm' && this.sort.dir === 'asc') {
+                                <i class="pi pi-angle-up"></i>
+                            }
                         </button>
                     </th>
 
@@ -159,24 +185,28 @@
                     <td>
                         <div class="host-name">
                             {{ row.primaryHostNm || '-' }}
-                            <i *ngIf="row.hasMultipleProperties" (click)="onMultihostClicked(row)"
-                                pTooltip="This Host May have Multiple Properties."
-                                class="multi-host multihost-icon"></i>
+                            @if (row.hasMultipleProperties) {
+                                <i (click)="onMultihostClicked(row)"
+                                    pTooltip="This Host May have Multiple Properties."
+                                    class="multi-host multihost-icon"></i>
+                            }
                         </div>
                     </td>
                     <td>{{ row.matchAddressTxt }} </td>
                     <td>
                         <span [class.night-stayed-exceeded]="row.nightsBookedYtdQty>=90">
                             {{ row.nightsBookedYtdQty }}
-                            <i class="pi pi-info-circle" pTooltip="Over 90 nights stayed"
-                                *ngIf="row.nightsBookedYtdQty>=90"></i>
+                            @if (row.nightsBookedYtdQty>=90) {
+                                <i class="pi pi-info-circle" pTooltip="Over 90 nights stayed"></i>
+                            }
                         </span>
                     </td>
                     <td>
                         <span [class.invalid-bl]="row.licenceStatusType !== 'ISSUED'">
                             {{ row.businessLicenceNo }}
-                            <i class="pi pi-info-circle" pTooltip="May Not Have a Valid Business Licence"
-                                *ngIf="row.licenceStatusType !== 'ISSUED'"></i>
+                            @if (row.licenceStatusType !== 'ISSUED') {
+                                <i class="pi pi-info-circle" pTooltip="May Not Have a Valid Business Licence"></i>
+                            }
                         </span>
                     </td>
                     <td>{{ row.lastActionNm }}</td>
@@ -189,272 +219,290 @@
                 <tr>
                     <td colspan="9">
                         <div class="expand">
-                            <div *ngIf="isRowExpanding(row)" class="loading-container">
-                                <i class="pi pi-spinner pi-spin text-2xl"></i>
-                                <p>Loading listings...</p>
-                            </div>
-                            <p *ngIf="row.expandLoadError && !isRowExpanding(row)" class="p-error px-3">Could not load listings for this group.</p>
+                            @if (isRowExpanding(row)) {
+                                <div class="loading-container">
+                                    <i class="pi pi-spinner pi-spin text-2xl"></i>
+                                    <p>Loading listings...</p>
+                                </div>
+                            }
+                            @if (row.expandLoadError && !isRowExpanding(row)) {
+                                <p class="p-error px-3">Could not load listings for this group.</p>
+                            }
                             <!-- Native scroll only: virtual scroll used a fixed 50px row height while these rows are taller
-                                 (address wrap, tags), which mis-sized the viewport and caused flicker at the scroll end. -->
-                            <p-table [value]="row.listings" dataKey="rentalListingId"
-                                [scrollable]="true"
-                                scrollHeight="400px"
-                                *ngIf="!isRowExpanding(row) && !row.expandLoadError">
-                                <ng-template pTemplate="header" let-listing>
-                <tr>
-                    <th [ariaLabel]="'select-listing'">
-                        <p-checkbox [(ngModel)]="row.selected" [inputId]="'group-select-' + row.id" [binary]="true"
-                            (onChange)="onGroupRowSelected($event,row)"
-                            [ariaLabel]="'Select or Deselect listing'"></p-checkbox>
-
-                    </th>
-                    <th>Last Reported</th>
-                    <th>Registration</th>
-                    <th>Best Match Address</th>
-                    <th>Nights stayed (12M)</th>
-                    <th>Business Licence</th>
-                    <th>Matched BL</th>
-                    <th>Last Action</th>
-                    <th>Last Action Date</th>
-                    <th>Listing</th>
+                (address wrap, tags), which mis-sized the viewport and caused flicker at the scroll end. -->
+                            @if (!isRowExpanding(row) && !row.expandLoadError) {
+                                <p-table [value]="row.listings" dataKey="rentalListingId"
+                                    [scrollable]="true"
+                                    scrollHeight="400px">
+                                    <ng-template pTemplate="header" let-listing>
+                                        <tr>
+                                            <th [ariaLabel]="'select-listing'">
+                                                <p-checkbox [(ngModel)]="row.selected" [inputId]="'group-select-' + row.id" [binary]="true"
+                                                    (onChange)="onGroupRowSelected($event,row)"
+                                                    [ariaLabel]="'Select or Deselect listing'"></p-checkbox>
+                                            </th>
+                                            <th>Last Reported</th>
+                                            <th>Registration</th>
+                                            <th>Best Match Address</th>
+                                            <th>Nights stayed (12M)</th>
+                                            <th>Business Licence</th>
+                                            <th>Matched BL</th>
+                                            <th>Last Action</th>
+                                            <th>Last Action Date</th>
+                                            <th>Listing</th>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template pTemplate="body" let-listing let-index="rowIndex">
+                                        <tr [class.filtered-out]="!listing.filtered" [class.row-selected]="listing.selected"
+                                            [class.row-visited]="visitedListings.isVisited(listing.rentalListingId)"
+                                            class="clickable-row">
+                                            <td class="listing-row-select-cell">
+                                                <a [href]="listingDetailsHref(listing)" target="_blank" rel="noopener noreferrer" tabindex="-1"
+                                                    class="listing-row-primary-link" aria-label="Open listing details in a new tab"
+                                                    (click)="onListingDetailsLinkInteraction($event, listing)"
+                                                    (auxclick)="onListingDetailsLinkInteraction($event, listing)"
+                                                    (contextmenu)="onListingDetailsLinkInteraction($event, listing)"></a>
+                                                <p-checkbox class="listing-row-interactive-control" [(ngModel)]="listing.selected"
+                                                    [binary]="true"
+                                                    [inputId]="'listing-select-' + row.id + '-' + listing.rentalListingId"
+                                                    (onChange)="onListingRowSelected($event,listing)" ariaLabel="Select listing"></p-checkbox>
+                                            </td>
+                                            <td class="listing-row-pass-through">
+                                                <div class="align-center status-col">
+                                                    <span>{{ (listing.latestReportPeriodYm|date:'MMM-yy') || '-' }}</span>
+                                                    @if (listing.isLgTransferred) {
+                                                        <div class="status-flag status-reassigned"
+                                                            pTooltip="Reassigned">
+                                                        </div>
+                                                    }
+                                                    @if (listing.isTakenDown) {
+                                                        <div class="status-flag status-takedown-complete"
+                                                            pTooltip="Takedown Reported">
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td class="listing-row-pass-through">
+                                                <span [class.no-reg-number]="!listing.bcRegistryNo">
+                                                    {{ listing.bcRegistryNo || 'No Reg Number' }}
+                                                </span>
+                                            </td>
+                                            <td class="listing-row-pass-through"
+                                                [class.low-address-score-match]="listing.matchScoreAmt<=addressLowScore && (!listing.isMatchVerified && !listing.isMatchCorrected)">
+                                                <div class="address-col">
+                                                    <div class="address-text">{{ listing.matchAddressTxt
+                                                            }}@if (listing.matchScoreAmt<=addressLowScore && (!listing.isMatchVerified && !listing.isMatchCorrected)) {
+                                                            <i class="pi pi-info-circle address-confidence-icon"
+                                                                pTooltip="Low Address Match Confidence"></i>
+                                                    }</div>
+                                                    <div class="cell-affordances address-affordances">
+                                                        @if (listing.isChangedAddress) {
+                                                            <p-tag value="Updated" class="updated-tag"></p-tag>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="listing-row-pass-through"> {{ listing.nightsBookedYtdQty }}</td>
+                                            <td class="listing-row-pass-through"><span>
+                                                    {{ listing.businessLicenceNo || '-' }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="bl-matched-col">
+                                                    <span [class.invalid-bl]="listing.licenceStatusType !== 'ISSUED'">
+                                                        {{ listing.businessLicenceNoMatched || '-' }}
+                                                        @if (listing.licenceStatusType !== 'ISSUED') {
+                                                            <i class="pi pi-info-circle"
+                                                                [pTooltip]="listing.businessLicenceId?'Business Licence May Be Expired, Suspended or Cancelled':'No Business Licence Match Found'"></i>
+                                                        }
+                                                        @if (listing.isChangedBusinessLicence) {
+                                                            <p-tag value="Updated"
+                                                                class="updated-tag"></p-tag>
+                                                        }
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td class="listing-row-pass-through">{{ listing.lastActionNm }}</td>
+                                            <td class="listing-row-pass-through">{{ listing.lastActionDtm | date:'yyyy-MM-dd':'America/Vancouver' }}</td>
+                                            <td class="listing-row-pass-through"> <a [ariaLabel]="'platform-listing-url'" target="_blank"
+                                                class="listing-id-link"
+                                                [href]="listing.platformListingUrl | urlProtocol" (click)="$event.stopPropagation()">{{
+                                                        listing.platformListingNo || '-' }}<i class="pi pi-external-link"></i></a>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            }
+                        </div>
+                    </td>
                 </tr>
             </ng-template>
-            <ng-template pTemplate="body" let-listing let-index="rowIndex">
-                <tr [class.filtered-out]="!listing.filtered" [class.row-selected]="listing.selected"
-                    [class.row-visited]="visitedListings.isVisited(listing.rentalListingId)"
-                    class="clickable-row">
-                    <td class="listing-row-select-cell">
-                        <a [href]="listingDetailsHref(listing)" target="_blank" rel="noopener noreferrer" tabindex="-1"
-                            class="listing-row-primary-link" aria-label="Open listing details in a new tab"
-                            (click)="onListingDetailsLinkInteraction($event, listing)"
-                            (auxclick)="onListingDetailsLinkInteraction($event, listing)"
-                            (contextmenu)="onListingDetailsLinkInteraction($event, listing)"></a>
-                        <p-checkbox class="listing-row-interactive-control" [(ngModel)]="listing.selected"
-                            [binary]="true"
-                            [inputId]="'listing-select-' + row.id + '-' + listing.rentalListingId"
-                            (onChange)="onListingRowSelected($event,listing)" ariaLabel="Select listing"></p-checkbox>
-                    </td>
-                    <td class="listing-row-pass-through">
-                        <div class="align-center status-col">
-                            <span>{{ (listing.latestReportPeriodYm|date:'MMM-yy') || '-' }}</span>
-                            <div *ngIf="listing.isLgTransferred" class="status-flag status-reassigned"
-                                pTooltip="Reassigned">
-                            </div>
-                            <div *ngIf="listing.isTakenDown" class="status-flag status-takedown-complete"
-                                pTooltip="Takedown Reported">
-                            </div>
-                        </div>
-                    </td>
-                    <td class="listing-row-pass-through">
-                        <span [class.no-reg-number]="!listing.bcRegistryNo">
-                            {{ listing.bcRegistryNo || 'No Reg Number' }}
-                        </span>
-                    </td>
-                    <td class="listing-row-pass-through"
-                        [class.low-address-score-match]="listing.matchScoreAmt<=addressLowScore && (!listing.isMatchVerified && !listing.isMatchCorrected)">
-                        <div class="address-col">
-                            <div class="address-text">{{ listing.matchAddressTxt
-                                }}<i class="pi pi-info-circle address-confidence-icon"
-                                    pTooltip="Low Address Match Confidence"
-                                    *ngIf="listing.matchScoreAmt<=addressLowScore && (!listing.isMatchVerified && !listing.isMatchCorrected)"></i></div>
-                            <div class="cell-affordances address-affordances">
-                                <p-tag *ngIf="listing.isChangedAddress" value="Updated" class="updated-tag"></p-tag>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="listing-row-pass-through"> {{ listing.nightsBookedYtdQty }}</td>
-                    <td class="listing-row-pass-through"><span>
-                            {{ listing.businessLicenceNo || '-' }}
-                        </span>
-                    </td>
-                    <td>
-                        <div class="bl-matched-col">
-                            <span [class.invalid-bl]="listing.licenceStatusType !== 'ISSUED'">
-                                {{ listing.businessLicenceNoMatched || '-' }}
-                                <i class="pi pi-info-circle"
-                                    [pTooltip]="listing.businessLicenceId?'Business Licence May Be Expired, Suspended or Cancelled':'No Business Licence Match Found'"
-                                    *ngIf="listing.licenceStatusType !== 'ISSUED'"></i>
-                                <p-tag *ngIf="listing.isChangedBusinessLicence" value="Updated"
-                                    class="updated-tag"></p-tag>
-                            </span>
 
-                        </div>
-                    </td>
-                    <td class="listing-row-pass-through">{{ listing.lastActionNm }}</td>
-                    <td class="listing-row-pass-through">{{ listing.lastActionDtm | date:'yyyy-MM-dd':'America/Vancouver' }}</td>
-                    <td class="listing-row-pass-through"> <a [ariaLabel]="'platform-listing-url'" target="_blank"
-                            class="listing-id-link"
-                            [href]="listing.platformListingUrl | urlProtocol" (click)="$event.stopPropagation()">{{
-                            listing.platformListingNo || '-' }}<i class="pi pi-external-link"></i></a>
-                    </td>
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td></td>
+                    <td colspan="9">No listings matched your search. Please try again. </td>
                 </tr>
             </ng-template>
         </p-table>
-</div>
-</td>
-</tr>
-</ng-template>
 
-<ng-template pTemplate="emptymessage">
-    <tr>
-        <td></td>
-        <td colspan="9">No listings matched your search. Please try again. </td>
-    </tr>
-</ng-template>
-</p-table>
-
-<div class="paginator-wrapper">
-    <p-paginator #paginator class="listings-paginator" *ngIf="currentPage" (onPageChange)="onPageChange($event)"
-        [rows]="currentPage.pageSize || 25" [totalRecords]="currentPage.totalCount || 0" [showCurrentPageReport]="true"
-        [showJumpToPageInput]="true" [showPageLinks]="true" [showFirstLastIcon]="true"
-        [rowsPerPageOptions]="[10, 25, 50, 100]"
-        [currentPageReportTemplate]="'Rows per page: {rows} &nbsp; {first}-{last} of {totalRecords}'">
-    </p-paginator>
-</div>
-</p-panel>
-
-<p-dialog header="Legend" [modal]="true" [(visible)]="isLegendShown" [style]="{width: '50vw'}">
-    <p>
-        <strong>Best Match Address:</strong> Best physical address match provided by the BC Address Geocoder based
-        on the address from the platform listing (accuracy of {{addressLowScore}}% or above).
-    </p>
-    <span>
-        <strong>Business licence:</strong> Business licence number of the short-term rental.
-        <ul>
-            <li><strong>Listing BL:</strong> Business Licence (BL) number self-reported by the host on their platform listing.</li>
-            <li><strong>Matched BL:</strong> Business Licence (BL) number linked to local government business licence records. 
-                Matches can be automated or manually performed by the local government if they have uploaded their 
-                licensing data to the Portal.</li>
-        </ul>
-    </span>
-    <p>
-        <strong>Host:</strong> Person who acts as the STR operator, including the property host and any other 
-        persons who act on their behalf to arrange the short-term rental services 
-        (e.g., host, co-host, property manager).
-    </p>
-    <span>
-        <strong>Last Action:</strong> The most recent local government or platform activity recorded for this listing.
-        <ul>
-            <li>
-                <strong>Notice of Non-compliance:</strong> A Notice of Non-compliance with a business licence 
-                requirement was sent to the host and platform. 
-            </li>
-            <li>
-                <strong>Takedown Request:</strong> A Takedown Request was sent to the platform to 
-                cease providing platform services.
-            </li>
-            <li>
-                <strong>Takedown Reported - LG Request:</strong> The platform reported the listing was 
-                removed following a local government takedown request.
-            </li>
-            <li>
-                <strong>Takedown Reported - Registration Check Failed:</strong> The platform reported 
-                the listing was removed because it failed mandatory validation of the registration number.
-            </li>
-        </ul>
-    </span>
-    <p>
-        <strong>Last Reported:</strong> The most recent month the platform reported the listing to the Province.
-    </p>
-    <span>
-        <strong>Listing Status:</strong>
-        <ul class="statuses">                
-            <li><span class="status-flag status-takedown-complete"></span>&nbsp;Takedown Reported: Platform reported
-                takedown of the listing</li>
-            <li><span class="status-flag status-reassigned"></span>&nbsp;Reassigned: Address (best
-                match) was updated to a new jurisdiction</li>
-        </ul>
-    </span>
-    <p>
-        <strong>Nights Stayed (12M):</strong> Total nights short-term rental services were provided in the last 12 months.
-    </p>
-    <p>
-        <strong>Registration:</strong> Provincial short-term rental registration number.
-    </p>
-</p-dialog>
-</div>
-
-<p-drawer *ngIf="isCEU" ngClass="listing-filter p-drawer-lg" [title]="'Filter Listings'" [(visible)]="isFilterOpened"
-    [closeOnEscape]="false" position="right" [modal]="false">
-    <ng-template pTemplate="header">
-        <strong class="h2-big"> Filter Listings</strong>
-    </ng-template>
-    <ng-template pTemplate="content">
-        <p-accordion *ngIf="cancelableFilter" class="borderless filter-sidebar" [multiple]="true"
-            [value]="['0','1']">
-            <p-accordion-panel value="0">
-                <p-accordion-header>By Location</p-accordion-header>
-                <p-accordion-content>
-                    <div class="row"><strong>Principal Residence Requirement Applies?</strong></div>
-                    <div class="row radio-row">
-                        <div class="radio-checkbox-item">
-                            <p-radioButton name="principalResidenceRequired" value="Yes"
-                                [(ngModel)]="cancelableFilter.byLocation.isPrincipalResidenceRequired"
-                                inputId="principalResidenceRequired_true"></p-radioButton>
-                            <label for="principalResidenceRequired_true">Yes</label>
-                        </div>
-                        <div class="radio-checkbox-item">
-                            <p-radioButton name="principalResidenceRequired" value="No"
-                                [(ngModel)]="cancelableFilter.byLocation.isPrincipalResidenceRequired"
-                                inputId="principalResidenceRequired_false"></p-radioButton>
-                            <label for="principalResidenceRequired_false">No</label>
-                        </div>
-                        <div class="radio-checkbox-item">
-                            <p-radioButton name="principalResidenceRequired" value=""
-                                [(ngModel)]="cancelableFilter.byLocation.isPrincipalResidenceRequired"
-                                inputId="principalResidenceRequired_null"></p-radioButton>
-                            <label for="principalResidenceRequired_null">Both</label>
-                        </div>
-                    </div>
-                    <div class="row"><strong>Business Licence Required?</strong></div>
-                    <div class="row radio-row">
-                        <div class="radio-checkbox-item">
-                            <p-radioButton name="businessLicenceRequired" value="Yes"
-                                [(ngModel)]="cancelableFilter.byLocation.isBusinessLicenceRequired"
-                                inputId="businessLicenceRequired_true"></p-radioButton>
-                            <label for="businessLicenceRequired_true">Yes</label>
-                        </div>
-                        <div class="radio-checkbox-item">
-                            <p-radioButton name="businessLicenceRequired" value="No"
-                                [(ngModel)]="cancelableFilter.byLocation.isBusinessLicenceRequired"
-                                inputId="businessLicenceRequired_false"></p-radioButton>
-                            <label for="businessLicenceRequired_false">No</label>
-                        </div>
-                        <div class="radio-checkbox-item">
-                            <p-radioButton name="businessLicenceRequired" value=""
-                                [(ngModel)]="cancelableFilter.byLocation.isBusinessLicenceRequired"
-                                inputId="businessLicenceRequired_null"></p-radioButton>
-                            <label for="businessLicenceRequired_null">Both</label>
-                        </div>
-                    </div>
-                </p-accordion-content>
-            </p-accordion-panel>
-            
-            <p-accordion-panel value="1">
-                <p-accordion-header>By Community</p-accordion-header>
-                <p-accordion-content>
-                    <p-select [showClear]="true" placeholder="Select a Community" appendTo="body"
-                        panelStyleClass="select-community" [inputId]="'community-filter-dropdown'" [filter]="true"
-                        [filterBy]="'label'" class="auto-width" [options]="groupedCommunities" [group]="true"
-                        [(ngModel)]="cancelableFilter.community">
-                        <ng-template let-group pTemplate="group">
-                            <strong>{{group.label}}</strong>
-                        </ng-template>
-                    </p-select>
-                </p-accordion-content>
-            </p-accordion-panel>
-        </p-accordion>
-    </ng-template>
-    <ng-template pTemplate="footer">
-        <div class="left-side">
-            <button pButton label="Clear Filters" id="clear-filters-btn" class="p-button-transparent"
-                (click)="onClearFilters()"></button>
+        <div class="paginator-wrapper">
+            @if (currentPage) {
+                <p-paginator #paginator class="listings-paginator" (onPageChange)="onPageChange($event)"
+                    [rows]="currentPage.pageSize || 25" [totalRecords]="currentPage.totalCount || 0" [showCurrentPageReport]="true"
+                    [showJumpToPageInput]="true" [showPageLinks]="true" [showFirstLastIcon]="true"
+                    [rowsPerPageOptions]="[10, 25, 50, 100]"
+                    [currentPageReportTemplate]="'Rows per page: {rows} &nbsp; {first}-{last} of {totalRecords}'">
+                </p-paginator>
+            }
         </div>
-        <div class="right-side">
-            <button pButton label="Submit" id="submit-filters-btn" [disabled]="!isCancelableFilterSet"
-                (click)="onSubmitFilters()"></button>
-            <button pButton label="Cancel" id="cancel-filters-btn" class="outline-btn"
-                (click)="onCancelFilters()"></button>
-        </div>
-    </ng-template>
-</p-drawer>
+    </p-panel>
+
+    <p-dialog header="Legend" [modal]="true" [(visible)]="isLegendShown" [style]="{width: '50vw'}">
+        <p>
+            <strong>Best Match Address:</strong> Best physical address match provided by the BC Address Geocoder based
+            on the address from the platform listing (accuracy of {{addressLowScore}}% or above).
+        </p>
+        <span>
+            <strong>Business licence:</strong> Business licence number of the short-term rental.
+            <ul>
+                <li><strong>Listing BL:</strong> Business Licence (BL) number self-reported by the host on their platform listing.</li>
+                <li><strong>Matched BL:</strong> Business Licence (BL) number linked to local government business licence records.
+                    Matches can be automated or manually performed by the local government if they have uploaded their
+                    licensing data to the Portal.</li>
+            </ul>
+        </span>
+        <p>
+            <strong>Host:</strong> Person who acts as the STR operator, including the property host and any other
+            persons who act on their behalf to arrange the short-term rental services
+            (e.g., host, co-host, property manager).
+        </p>
+        <span>
+            <strong>Last Action:</strong> The most recent local government or platform activity recorded for this listing.
+            <ul>
+                <li>
+                    <strong>Notice of Non-compliance:</strong> A Notice of Non-compliance with a business licence
+                    requirement was sent to the host and platform.
+                </li>
+                <li>
+                    <strong>Takedown Request:</strong> A Takedown Request was sent to the platform to
+                    cease providing platform services.
+                </li>
+                <li>
+                    <strong>Takedown Reported - LG Request:</strong> The platform reported the listing was
+                    removed following a local government takedown request.
+                </li>
+                <li>
+                    <strong>Takedown Reported - Registration Check Failed:</strong> The platform reported
+                    the listing was removed because it failed mandatory validation of the registration number.
+                </li>
+            </ul>
+        </span>
+        <p>
+            <strong>Last Reported:</strong> The most recent month the platform reported the listing to the Province.
+        </p>
+        <span>
+            <strong>Listing Status:</strong>
+            <ul class="statuses">
+                <li><span class="status-flag status-takedown-complete"></span>&nbsp;Takedown Reported: Platform reported
+                    takedown of the listing</li>
+                <li><span class="status-flag status-reassigned"></span>&nbsp;Reassigned: Address (best
+                    match) was updated to a new jurisdiction</li>
+            </ul>
+        </span>
+        <p>
+            <strong>Nights Stayed (12M):</strong> Total nights short-term rental services were provided in the last 12 months.
+        </p>
+        <p>
+            <strong>Registration:</strong> Provincial short-term rental registration number.
+        </p>
+    </p-dialog>
+</div>
+
+@if (isCEU) {
+    <p-drawer ngClass="listing-filter p-drawer-lg" [title]="'Filter Listings'" [(visible)]="isFilterOpened"
+        [closeOnEscape]="false" position="right" [modal]="false">
+        <ng-template pTemplate="header">
+            <strong class="h2-big"> Filter Listings</strong>
+        </ng-template>
+        <ng-template pTemplate="content">
+            @if (cancelableFilter) {
+                <p-accordion class="borderless filter-sidebar" [multiple]="true"
+                    [value]="['0','1']">
+                    <p-accordion-panel value="0">
+                        <p-accordion-header>By Location</p-accordion-header>
+                        <p-accordion-content>
+                            <div class="row"><strong>Principal Residence Requirement Applies?</strong></div>
+                            <div class="row radio-row">
+                                <div class="radio-checkbox-item">
+                                    <p-radioButton name="principalResidenceRequired" value="Yes"
+                                        [(ngModel)]="cancelableFilter.byLocation.isPrincipalResidenceRequired"
+                                        inputId="principalResidenceRequired_true"></p-radioButton>
+                                    <label for="principalResidenceRequired_true">Yes</label>
+                                </div>
+                                <div class="radio-checkbox-item">
+                                    <p-radioButton name="principalResidenceRequired" value="No"
+                                        [(ngModel)]="cancelableFilter.byLocation.isPrincipalResidenceRequired"
+                                        inputId="principalResidenceRequired_false"></p-radioButton>
+                                    <label for="principalResidenceRequired_false">No</label>
+                                </div>
+                                <div class="radio-checkbox-item">
+                                    <p-radioButton name="principalResidenceRequired" value=""
+                                        [(ngModel)]="cancelableFilter.byLocation.isPrincipalResidenceRequired"
+                                        inputId="principalResidenceRequired_null"></p-radioButton>
+                                    <label for="principalResidenceRequired_null">Both</label>
+                                </div>
+                            </div>
+                            <div class="row"><strong>Business Licence Required?</strong></div>
+                            <div class="row radio-row">
+                                <div class="radio-checkbox-item">
+                                    <p-radioButton name="businessLicenceRequired" value="Yes"
+                                        [(ngModel)]="cancelableFilter.byLocation.isBusinessLicenceRequired"
+                                        inputId="businessLicenceRequired_true"></p-radioButton>
+                                    <label for="businessLicenceRequired_true">Yes</label>
+                                </div>
+                                <div class="radio-checkbox-item">
+                                    <p-radioButton name="businessLicenceRequired" value="No"
+                                        [(ngModel)]="cancelableFilter.byLocation.isBusinessLicenceRequired"
+                                        inputId="businessLicenceRequired_false"></p-radioButton>
+                                    <label for="businessLicenceRequired_false">No</label>
+                                </div>
+                                <div class="radio-checkbox-item">
+                                    <p-radioButton name="businessLicenceRequired" value=""
+                                        [(ngModel)]="cancelableFilter.byLocation.isBusinessLicenceRequired"
+                                        inputId="businessLicenceRequired_null"></p-radioButton>
+                                    <label for="businessLicenceRequired_null">Both</label>
+                                </div>
+                            </div>
+                        </p-accordion-content>
+                    </p-accordion-panel>
+                    <p-accordion-panel value="1">
+                        <p-accordion-header>By Community</p-accordion-header>
+                        <p-accordion-content>
+                            <p-select [showClear]="true" placeholder="Select a Community" appendTo="body"
+                                panelStyleClass="select-community" [inputId]="'community-filter-dropdown'" [filter]="true"
+                                [filterBy]="'label'" class="auto-width" [options]="groupedCommunities" [group]="true"
+                                [(ngModel)]="cancelableFilter.community">
+                                <ng-template let-group pTemplate="group">
+                                    <strong>{{group.label}}</strong>
+                                </ng-template>
+                            </p-select>
+                        </p-accordion-content>
+                    </p-accordion-panel>
+                </p-accordion>
+            }
+        </ng-template>
+        <ng-template pTemplate="footer">
+            <div class="left-side">
+                <button pButton label="Clear Filters" id="clear-filters-btn" class="p-button-transparent"
+                    (click)="onClearFilters()"></button>
+            </div>
+            <div class="right-side">
+                <button pButton label="Submit" id="submit-filters-btn" [disabled]="!isCancelableFilterSet"
+                    (click)="onSubmitFilters()"></button>
+                <button pButton label="Cancel" id="cancel-filters-btn" class="outline-btn"
+                    (click)="onCancelFilters()"></button>
+            </div>
+        </ng-template>
+    </p-drawer>
+}

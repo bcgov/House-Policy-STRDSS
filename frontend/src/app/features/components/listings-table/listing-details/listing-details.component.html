@@ -1,264 +1,317 @@
-<div class="deactivated-banner" *ngIf="listing && isDeactivated" role="alert">
-    <i class="pi pi-ban" aria-hidden="true"></i>
-    <div class="deactivated-banner-text">
-        <strong>Listing ID deactivated due to platform data issue - March 2026</strong>
-        Listing has been replaced with corrected listings. Search by the Listing ID to find related listings which will appear as Listing ID - Room ID. Previous local government actions remain on record, but new actions cannot be taken and do not carry forward to corrected listings.
-    </div>
-</div>
-<div class="id-updated-banner" *ngIf="listing && isListingStatusU && !isIdUpdatedBannerDismissed" role="alert">
-    <i class="pi pi-info-circle" aria-hidden="true"></i>
-    <div class="id-updated-banner-text">
-        <strong>Platform updated the listing ID - March 2026</strong>
-        This update reflects a change to the listing ID only. All associated information has been retained.
-    </div>
-    <button type="button" class="id-updated-banner-dismiss do-not-print-it" (click)="dismissIdUpdatedBanner()" aria-label="Dismiss">
-        <i class="pi pi-times"></i>
-    </button>
-</div>
-<div class="header-container" *ngIf="listing">
-    <div class="title">
-        <h2>Detailed Listing Information for</h2>
-
-        <span class="listing-id-row">
-            <a target="_blank" class="listing-url-lnk" [class.disabled]="isDeactivated"
-                [attr.href]="isDeactivated ? null : (listing.platformListingUrl | urlProtocol)"
-                [attr.tabindex]="isDeactivated ? -1 : null">{{listing.platformListingNo}}</a>
-            <i class="pi pi-external-link do-not-print-it"></i>
-            <span *ngIf="isDeactivated" class="id-deactivated-tag">ID deactivated</span>
-            <span *ngIf="isListingStatusU" class="id-updated-tag">ID updated</span>
-        </span>
-    </div>
-    <div class="legend-container">
-        <button pButton id="view-more-history-btn" class="p-button-link do-not-print-it" (click)="showLegend()">
-            <i class="pi pi-question-circle"></i>&nbsp;Legend
-        </button>
-    </div>
-</div>
-<div class="subtitle" *ngIf="listing">
-    <div class="column">
-        <div class="row">
-            <div>
-                <strong>Assigned to: </strong>{{listing.managingOrganizationNm || '-'}}
-            </div>
+@if (listing && isDeactivated) {
+    <div class="deactivated-banner" role="alert">
+        <i class="pi pi-ban" aria-hidden="true"></i>
+        <div class="deactivated-banner-text">
+            <strong>Listing ID deactivated due to platform data issue - March 2026</strong>
+            Listing has been replaced with corrected listings. Search by the Listing ID to find related listings which will appear as Listing ID - Room ID. Previous local government actions remain on record, but new actions cannot be taken and do not carry forward to corrected listings.
         </div>
     </div>
-    <div class="column">
-        <button *ngIf="!isCEU" pButton (click)="sendNoticeOfNonCompliance()" class="p-button-outlined do-not-print-it" [disabled]="isDeactivated">
-            <span class="nonc-icon"></span> Send Notice Of Non-Compliance </button>
-        <button *ngIf="!isCEU" pButton (click)="sendTakedownRequest()" class="p-button-outlined do-not-print-it" [disabled]="isDeactivated"><span
-                class="tdr-icon"></span> Send Takedown Request</button>
-
-        <button pButton *ngIf="isCEU" icon="pi pi-envelope" id="send_compliance_order_btn" (click)="onContactHost()" [disabled]="isDeactivated">
-            &nbsp;Contact Host
+}
+@if (listing && isListingStatusU && !isIdUpdatedBannerDismissed) {
+    <div class="id-updated-banner" role="alert">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <div class="id-updated-banner-text">
+            <strong>Platform updated the listing ID - March 2026</strong>
+            This update reflects a change to the listing ID only. All associated information has been retained.
+        </div>
+        <button type="button" class="id-updated-banner-dismiss do-not-print-it" (click)="dismissIdUpdatedBanner()" aria-label="Dismiss">
+            <i class="pi pi-times"></i>
         </button>
-
     </div>
-</div>
-<div class="content" *ngIf="listing">
-    <div class="main-block">
-        <p-panel class="details-block prop-info">
-            <ng-template pTemplate="header">
-                <div class="property-info-container">
-                    <strong class="panel-header-text">Platform Information</strong>
-                    <p-tag class="tag-blue">
-                        <strong class="tag-text">Last Reported:</strong>{{(listing.latestReportPeriodYm
-                        |date:'yyyy-MM') || '-'}}
-                    </p-tag>
-                </div>
-            </ng-template>
+}
+@if (listing) {
+    <div class="header-container">
+        <div class="title">
+            <h2>Detailed Listing Information for</h2>
+            <span class="listing-id-row">
+                <a target="_blank" class="listing-url-lnk" [class.disabled]="isDeactivated"
+                    [attr.href]="isDeactivated ? null : (listing.platformListingUrl | urlProtocol)"
+                    [attr.tabindex]="isDeactivated ? -1 : null">{{listing.platformListingNo}}</a>
+                <i class="pi pi-external-link do-not-print-it"></i>
+                @if (isDeactivated) {
+                    <span class="id-deactivated-tag">ID deactivated</span>
+                }
+                @if (isListingStatusU) {
+                    <span class="id-updated-tag">ID updated</span>
+                }
+            </span>
+        </div>
+        <div class="legend-container">
+            <button pButton id="view-more-history-btn" class="p-button-link do-not-print-it" (click)="showLegend()">
+                <i class="pi pi-question-circle"></i>&nbsp;Legend
+            </button>
+        </div>
+    </div>
+}
+@if (listing) {
+    <div class="subtitle">
+        <div class="column">
             <div class="row">
-                <span class="label">Platform:</span>
-                <span class="value">{{listing.offeringOrganizationNm || '-'}}</span>
-            </div>
-            <div class="row">
-                <div class="status-container">
-                    <strong>Listing Status: </strong>
-                    <span class="status-item" *ngIf="listing.listingStatusType === 'D'">Deactivated</span>
-                    <span class="status-item" *ngIf="listing.listingStatusType !== 'D' && listing.isLgTransferred">
-                        <span>
-                            Reassigned
-                        </span>
-                        <span class="status-flag status-reassigned">
-                        </span>
-                    </span>
-                    <span class="status-item" *ngIf="listing.listingStatusType !== 'D' && listing.isTakenDown">
-                        <span>
-                            Takedown Reported
-                        </span>
-                        <span class="status-flag status-takedown-complete">
-                        </span>
-                    </span>
-                    <span *ngIf="listing.listingStatusType !== 'D' && !listing.isLgTransferred && !listing.isTakenDown">-</span>
+                <div>
+                    <strong>Assigned to: </strong>{{listing.managingOrganizationNm || '-'}}
                 </div>
             </div>
-
-            <div class="spacer-hr"> </div>
-
-            <div class="row address">
-                <span class="label">Best Match Address:</span>
-                <span class="value"
-                    [class.warning]="listing.matchScoreAmt<=addressWarningScoreLimit && (!listing.isMatchVerified && !listing.isMatchCorrected)">
-                    {{listing.matchAddressTxt}}&nbsp; <i class="pi pi-info-circle"
-                        pTooltip="Low Address Match Confidence"
-                        *ngIf="listing.matchScoreAmt<=addressWarningScoreLimit && (!listing.isMatchVerified && !listing.isMatchCorrected)"></i>
-                </span>
-                <span *ngIf="canUserEditAddress" class="change-address-button-container">
-                    <button pButton class="p-button-transparent" pTooltip="Edit Address" aria-label="Edit Address"
-                        (click)="onAddressChangeClicked()" [disabled]="isDeactivated">
-                        <span class="edit-address-icon"></span>
-                    </button>
-                </span>
-                <p-tag *ngIf="listing.isChangedAddress" value="Updated" class="updated-tag"></p-tag>
-            </div>
-            <div class="row">
-                <span class="label">Address on Listing:</span>
-                <span class="value">{{listing.originalAddressTxt | textCleanup}}</span>
-            </div>
-            <div class="row">
-                <span class="label">Entire Unit:</span>
-                <span class="value">{{listing.isEntireUnit?'Yes':'No'}}</span>
-            </div>
-            <div class="row">
-                <span class="label">Bedrooms:</span>
-                <span class="value">{{listing.availableBedroomsQty}}</span>
-            </div>
-
-            <div class="spacer-hr"> </div>
-
-            <div class="row">
-                <span class="label">Business Licence on Listing:</span>
-                <span class="value" [class.status-red]="!listing.businessLicenceNo">{{listing.businessLicenceNo || '-'}}
-                    <i class="pi pi-info-circle" pTooltip="No Business Licence Match Found"
-                        *ngIf="!listing.businessLicenceNo"></i>
-                </span>
-            </div>
-
-            <div class="spacer-hr"> </div>
-
-            <div class="row">
-                <span class="label">Registration:</span>
-                <span class="value" [class.status-red]="!listing.bcRegistryNo">{{listing.bcRegistryNo || '-'}}
-                    <i class="pi pi-info-circle" pTooltip="Registration exemption claimed"
-                        *ngIf="!listing.bcRegistryNo"></i>
-                </span>
-            </div>
-
-            <div class="spacer-hr"> </div>
-
-            <ng-template ngFor let-host [ngForOf]="listing.hosts" let-i="index">
-                <div class="row">
-                    <span class="label">Host:</span>
-                    <span class="value" [class.has-multiple-properties]="listing.hasMultipleProperties">
-                        @if (host.isPropertyOwner) {
-
-                        @if(listing.hasMultipleProperties){
-                        <button pButton class="p-button-link zero-padding"
-                            (click)="navigateToListingsByHost()">{{host.fullNm}}</button>
-                        <i pTooltip="This host may have multiple properties in B.C. Click the host name to view more listings. Note: you can only view listings within your own jurisdiction."
-                            class="multi-host multihost-icon"></i>
-                        }
-                        @else{
-                        {{host.fullNm}}
-                        }
-
-                        }
-                        @else {
-                        {{host.fullNm}}
-                        }
-                    </span>
-                </div>
-                <div class="row">
-                    <span class="label">Address:</span>
-                    <span class="value">{{host.fullAddressTxt}}</span>
-                </div>
-                <div class="row">
-                    <span class="label">Email:</span>
-                    <span class="value">{{host.emailAddressDsc}}</span>
-                </div>
-                <div class="row">
-                    <span class="label">Phone:</span>
-                    <span class="value">{{host.phoneNo}}</span>
-                </div>
-                <ng-template [ngIf]="i !== (listing.hosts.length-1)">
-                    <div class="spacer-hr"> </div>
+        </div>
+        <div class="column">
+            @if (!isCEU) {
+                <button pButton (click)="sendNoticeOfNonCompliance()" class="p-button-outlined do-not-print-it" [disabled]="isDeactivated">
+                    <span class="nonc-icon"></span> Send Notice Of Non-Compliance </button>
+            }
+            @if (!isCEU) {
+                <button pButton (click)="sendTakedownRequest()" class="p-button-outlined do-not-print-it" [disabled]="isDeactivated"><span
+                    class="tdr-icon"></span> Send Takedown Request</button>
+            }
+            @if (isCEU) {
+                <button pButton icon="pi pi-envelope" id="send_compliance_order_btn" (click)="onContactHost()" [disabled]="isDeactivated">
+                    &nbsp;Contact Host
+                </button>
+            }
+        </div>
+    </div>
+}
+@if (listing) {
+    <div class="content">
+        <div class="main-block">
+            <p-panel class="details-block prop-info">
+                <ng-template pTemplate="header">
+                    <div class="property-info-container">
+                        <strong class="panel-header-text">Platform Information</strong>
+                        <p-tag class="tag-blue">
+                            <strong class="tag-text">Last Reported:</strong>{{(listing.latestReportPeriodYm
+                                |date:'yyyy-MM') || '-'}}
+                        </p-tag>
+                    </div>
                 </ng-template>
-            </ng-template>
-
-            <div class="spacer-hr"> </div>
-
-            <div class="row header-row">
-                Listing History
-            </div>
-            <div class="row night-stayed-row">
-                <span class="label">Night Stayed (12M):</span>
-                <span class="value">{{listing.nightsBookedYtdQty}}</span>
-            </div>
-            <div class="row nights-stayed-warning-row" *ngIf="hasNightsExceedingDaysInAnyMonth">
-                <div class="message info">
-                    <i class="pi pi-info-circle"></i>
-                    <div class="message-info-content">
-                        <strong class="message-info-title">Multiple units under one listing</strong>
-                        <p class="message-info-body">This listing may include more than one physical unit of the same room type, which can cause nights stayed to exceed the days in a month.</p>
+                <div class="row">
+                    <span class="label">Platform:</span>
+                    <span class="value">{{listing.offeringOrganizationNm || '-'}}</span>
+                </div>
+                <div class="row">
+                    <div class="status-container">
+                        <strong>Listing Status: </strong>
+                        @if (listing.listingStatusType === 'D') {
+                            <span class="status-item">Deactivated</span>
+                        }
+                        @if (listing.listingStatusType !== 'D' && listing.isLgTransferred) {
+                            <span class="status-item">
+                                <span>
+                                    Reassigned
+                                </span>
+                                <span class="status-flag status-reassigned">
+                                </span>
+                            </span>
+                        }
+                        @if (listing.listingStatusType !== 'D' && listing.isTakenDown) {
+                            <span class="status-item">
+                                <span>
+                                    Takedown Reported
+                                </span>
+                                <span class="status-flag status-takedown-complete">
+                                </span>
+                            </span>
+                        }
+                        @if (listing.listingStatusType !== 'D' && !listing.isLgTransferred && !listing.isTakenDown) {
+                            <span>-</span>
+                        }
                     </div>
                 </div>
-            </div>
-            <div class="row">
-                <p-table [value]="listing.listingHistory" [paginator]="listing.listingHistory.length>12"
-                    [showPageLinks]="false" currentPageReportTemplate="{first}-{last} of {totalRecords}"
-                    [showFirstLastIcon]="false" [showCurrentPageReport]="true" paginatorStyleClass="paging-right"
-                    [rows]="12" size="small" class="table-paging-right">
-                    <ng-template pTemplate="header">
-                        <tr>
-                            <th>Month</th>
-                            <th>Nights Stayed</th>
-                            <th><i class="pi pi-info-circle"
+                <div class="spacer-hr"> </div>
+                <div class="row address">
+                    <span class="label">Best Match Address:</span>
+                    <span class="value"
+                        [class.warning]="listing.matchScoreAmt<=addressWarningScoreLimit && (!listing.isMatchVerified && !listing.isMatchCorrected)">
+                        {{listing.matchAddressTxt}}&nbsp; @if (listing.matchScoreAmt<=addressWarningScoreLimit && (!listing.isMatchVerified && !listing.isMatchCorrected)) {
+                            <i class="pi pi-info-circle"
+                                pTooltip="Low Address Match Confidence"></i>
+                        }
+                    </span>
+                    @if (canUserEditAddress) {
+                        <span class="change-address-button-container">
+                            <button pButton class="p-button-transparent" pTooltip="Edit Address" aria-label="Edit Address"
+                                (click)="onAddressChangeClicked()" [disabled]="isDeactivated">
+                                <span class="edit-address-icon"></span>
+                            </button>
+                        </span>
+                    }
+                    @if (listing.isChangedAddress) {
+                        <p-tag value="Updated" class="updated-tag"></p-tag>
+                    }
+                </div>
+                <div class="row">
+                    <span class="label">Address on Listing:</span>
+                    <span class="value">{{listing.originalAddressTxt | textCleanup}}</span>
+                </div>
+                <div class="row">
+                    <span class="label">Entire Unit:</span>
+                    <span class="value">{{listing.isEntireUnit?'Yes':'No'}}</span>
+                </div>
+                <div class="row">
+                    <span class="label">Bedrooms:</span>
+                    <span class="value">{{listing.availableBedroomsQty}}</span>
+                </div>
+                <div class="spacer-hr"> </div>
+                <div class="row">
+                    <span class="label">Business Licence on Listing:</span>
+                    <span class="value" [class.status-red]="!listing.businessLicenceNo">{{listing.businessLicenceNo || '-'}}
+                        @if (!listing.businessLicenceNo) {
+                            <i class="pi pi-info-circle" pTooltip="No Business Licence Match Found"></i>
+                        }
+                    </span>
+                </div>
+                <div class="spacer-hr"> </div>
+                <div class="row">
+                    <span class="label">Registration:</span>
+                    <span class="value" [class.status-red]="!listing.bcRegistryNo">{{listing.bcRegistryNo || '-'}}
+                        @if (!listing.bcRegistryNo) {
+                            <i class="pi pi-info-circle" pTooltip="Registration exemption claimed"></i>
+                        }
+                    </span>
+                </div>
+                <div class="spacer-hr"> </div>
+                @for (host of listing.hosts; track host.rentalListingContactId; let i = $index) {
+                    <div class="row">
+                        <span class="label">Host:</span>
+                        <span class="value" [class.has-multiple-properties]="listing.hasMultipleProperties">
+                            @if (host.isPropertyOwner) {
+                                @if(listing.hasMultipleProperties){
+                                    <button pButton class="p-button-link zero-padding"
+                                        (click)="navigateToListingsByHost()">{{host.fullNm}}</button>
+                                    <i pTooltip="This host may have multiple properties in B.C. Click the host name to view more listings. Note: you can only view listings within your own jurisdiction."
+                                        class="multi-host multihost-icon"></i>
+                                }
+                                @else{
+                                    {{host.fullNm}}
+                                }
+                            }
+                            @else {
+                                {{host.fullNm}}
+                            }
+                        </span>
+                    </div>
+                    <div class="row">
+                        <span class="label">Address:</span>
+                        <span class="value">{{host.fullAddressTxt}}</span>
+                    </div>
+                    <div class="row">
+                        <span class="label">Email:</span>
+                        <span class="value">{{host.emailAddressDsc}}</span>
+                    </div>
+                    <div class="row">
+                        <span class="label">Phone:</span>
+                        <span class="value">{{host.phoneNo}}</span>
+                    </div>
+                    @if (i !== (listing.hosts.length-1)) {
+                        <div class="spacer-hr"> </div>
+                    }
+                }
+                <div class="spacer-hr"> </div>
+                <div class="row header-row">
+                    Listing History
+                </div>
+                <div class="row night-stayed-row">
+                    <span class="label">Night Stayed (12M):</span>
+                    <span class="value">{{listing.nightsBookedYtdQty}}</span>
+                </div>
+                @if (hasNightsExceedingDaysInAnyMonth) {
+                    <div class="row nights-stayed-warning-row">
+                        <div class="message info">
+                            <i class="pi pi-info-circle"></i>
+                            <div class="message-info-content">
+                                <strong class="message-info-title">Multiple units under one listing</strong>
+                                <p class="message-info-body">This listing may include more than one physical unit of the same room type, which can cause nights stayed to exceed the days in a month.</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+                <div class="row">
+                    <p-table [value]="listing.listingHistory" [paginator]="listing.listingHistory.length>12"
+                        [showPageLinks]="false" currentPageReportTemplate="{first}-{last} of {totalRecords}"
+                        [showFirstLastIcon]="false" [showCurrentPageReport]="true" paginatorStyleClass="paging-right"
+                        [rows]="12" size="small" class="table-paging-right">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th>Month</th>
+                                <th>Nights Stayed</th>
+                                <th><i class="pi pi-info-circle"
                                     pTooltip="Includes reservations that completed within the month"
                                     tooltipPosition="top"></i> Separate
-                                Reservations
-                            </th>
-                        </tr>
-                    </ng-template>
-                    <ng-template pTemplate="body" let-listingHistory>
-                        <tr>
-                            <td>{{ listingHistory.reportPeriodYM }}</td>
-                            <td>{{ listingHistory.nightsBookedQty | notReported }}</td>
-                            <td>{{ listingHistory.separateReservationsQty | notReported }}</td>
-                        </tr>
-                    </ng-template>
-                    <ng-template pTemplate="emptymessage">
-                        <tr>
-                            <td>-</td>
-                            <td>-</td>
-                            <td>-</td>
-                        </tr>
-                    </ng-template>
-                </p-table>
-            </div>
-
-        </p-panel>
-
-        <p-panel class="details-block address-history" header="Address History">
-            <div class="row">
-                <p-table [value]="listing.addressChangeHistory" [paginator]="listing.addressChangeHistory.length>12"
-                    [showPageLinks]="false" currentPageReportTemplate="{first}-{last} of {totalRecords}"
-                    [showFirstLastIcon]="false" [showCurrentPageReport]="true" paginatorStyleClass="paging-right"
-                    [rows]="12" size="small" class="table-paging-right">
+                                    Reservations
+                                </th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-listingHistory>
+                            <tr>
+                                <td>{{ listingHistory.reportPeriodYM }}</td>
+                                <td>{{ listingHistory.nightsBookedQty | notReported }}</td>
+                                <td>{{ listingHistory.separateReservationsQty | notReported }}</td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage">
+                            <tr>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>-</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </p-panel>
+            <p-panel class="details-block address-history" header="Address History">
+                <div class="row">
+                    <p-table [value]="listing.addressChangeHistory" [paginator]="listing.addressChangeHistory.length>12"
+                        [showPageLinks]="false" currentPageReportTemplate="{first}-{last} of {totalRecords}"
+                        [showFirstLastIcon]="false" [showCurrentPageReport]="true" paginatorStyleClass="paging-right"
+                        [rows]="12" size="small" class="table-paging-right">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th>Type</th>
+                                <th>Platform Address</th>
+                                <th>Best Match Address</th>
+                                <th>Date</th>
+                                <th>User</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-addressChange>
+                            <tr>
+                                <td>{{ addressChange.type }}</td>
+                                <td>{{ addressChange.platformAddress | textCleanup }}</td>
+                                <td>{{ addressChange.bestMatchAddress }}</td>
+                                <td>{{ addressChange.date |date:'yyyy-MM-dd' }}</td>
+                                <td>{{ addressChange.user }}</td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage">
+                            <tr>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>-</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </p-panel>
+        </div>
+        <div class="sidebar">
+            <p-panel class="details-block action-history" header="Action History">
+                <p-table [value]="listing.actionHistory" size="small">
                     <ng-template pTemplate="header">
                         <tr>
-                            <th>Type</th>
-                            <th>Platform Address</th>
-                            <th>Best Match Address</th>
+                            <th>Action</th>
                             <th>Date</th>
                             <th>User</th>
                         </tr>
                     </ng-template>
-                    <ng-template pTemplate="body" let-addressChange>
-                        <tr>
-                            <td>{{ addressChange.type }}</td>
-                            <td>{{ addressChange.platformAddress | textCleanup }}</td>
-                            <td>{{ addressChange.bestMatchAddress }}</td>
-                            <td>{{ addressChange.date |date:'yyyy-MM-dd' }}</td>
-                            <td>{{ addressChange.user }}</td>
+                    <ng-template pTemplate="body" let-actionHistory>
+                        <tr class="small-text">
+                            <td>{{ actionHistory.action }}
+                                @if (actionHistory.action == 'Takedown Reported' && listing.takeDownReason) {
+                                    <span>: {{ listing.takeDownReason === 'Invalid Registration' ? 'Registration Check Failed' : listing.takeDownReason }}</span>
+                                }
+                            </td>
+                            <td>{{ actionHistory.date |date:'yyyy-MM-dd'}}</td>
+                            <td>{{ actionHistory.user }}</td>
                         </tr>
                     </ng-template>
                     <ng-template pTemplate="emptymessage">
@@ -266,221 +319,240 @@
                             <td>-</td>
                             <td>-</td>
                             <td>-</td>
-                            <td>-</td>
-                            <td>-</td>
                         </tr>
                     </ng-template>
                 </p-table>
-            </div>
-        </p-panel>
-    </div>
-    <div class="sidebar">
-        <p-panel class="details-block action-history" header="Action History">
-            <p-table [value]="listing.actionHistory" size="small">
+            </p-panel>
+            <p-panel class="details-block bl-info">
                 <ng-template pTemplate="header">
-                    <tr>
-                        <th>Action</th>
-                        <th>Date</th>
-                        <th>User</th>
-                    </tr>
+                    <div class="property-info-container">
+                        <strong class="panel-header-text">Business Licence Information</strong>
+                        @if (blInfo?.updDtm) {
+                            <p-tag class="tag-dark-gray">
+                                <strong class="tag-text">BL Records Last Uploaded:</strong>{{blInfo.updDtm |date:'yyyy-MM-dd' }}
+                            </p-tag>
+                        }
+                    </div>
                 </ng-template>
-                <ng-template pTemplate="body" let-actionHistory>
-                    <tr class="small-text">
-                        <td>{{ actionHistory.action }} 
-                            <span *ngIf="actionHistory.action == 'Takedown Reported' && listing.takeDownReason">: {{ listing.takeDownReason === 'Invalid Registration' ? 'Registration Check Failed' : listing.takeDownReason }}</span>
-                        </td>
-                        <td>{{ actionHistory.date |date:'yyyy-MM-dd'}}</td>
-                        <td>{{ actionHistory.user }}</td>
-                    </tr>
-                </ng-template>
-                <ng-template pTemplate="emptymessage">
-                    <tr>
-                        <td>-</td>
-                        <td>-</td>
-                        <td>-</td>
-                    </tr>
-                </ng-template>
-            </p-table>
-        </p-panel>
-        <p-panel class="details-block bl-info">
-            <ng-template pTemplate="header">
-                <div class="property-info-container">
-                    <strong class="panel-header-text">Business Licence Information</strong>
-                    <p-tag class="tag-dark-gray" *ngIf="blInfo?.updDtm">
-                        <strong class="tag-text">BL Records Last Uploaded:</strong>{{blInfo.updDtm |date:'yyyy-MM-dd' }}
-                    </p-tag>
-                </div>
-            </ng-template>
-
-            <div *ngIf="!blInfo; else else_block" class="row no-bl-data">
-
-
-                <div *ngIf="!listing.isChangedBusinessLicence; else changed" class="bl-description">
-                    <strong>
-                        This listing could not be matched to a business licence record. Listings may not match
-                        for one of the following reasons:
-                    </strong>
-                    <ul>
-                        <li>Host error—the host may not have entered their business licence number on their listing,
-                            or
-                            may have provided it in a format that could not be automatically matched to a local
-                            government business licence record.</li>
-                        <li>
-                            Up-to-date business licence records have not been uploaded to the Portal. Please check
-                            the
-                            Business licence upload history to confirm when records were last updated.
-                        </li>
-                        <li>Host does not have a business licence.</li>
-                    </ul>
-                </div>
-                <ng-template #changed>
-                    <strong>Business Licence Information was removed from this listing.</strong>
-                </ng-template>
-                <button pButton (click)="showBlMatchPopup()" class="p-button-link do-not-print-it">Click here to link
-                    this listing
-                    to a business licence record</button>
-
-            </div>
-            <ng-template #else_block>
-                <div *ngIf="blInfo?.businessNm" class="row">
-                    <strong>Business Name:</strong> <span>{{blInfo.businessNm ||'-'}}</span>
-                </div>
-                <div *ngIf="blInfo?.physicalRentalAddressTxt" class="row">
-                    <strong>STR Address:</strong> <span>{{blInfo.physicalRentalAddressTxt ||'-'}}</span>
-                </div>
-
-                <div *ngIf="blInfo?.businessLicenceNo ||
-                blInfo?.licenceTypeTxt ||
-                blInfo?.expiryDt ||
-                blInfo?.licenceStatusType ||
-                blInfo?.restrictionTxt
-                " class="spacer-hr"></div>
-
-                <div *ngIf="blInfo?.businessLicenceNo" class="row">
-                    <strong>Business Licence Number:</strong>
-                    <span class="value">{{blInfo.businessLicenceNo ||'-'}}</span>
-                </div>
-                <div *ngIf="blInfo?.licenceTypeTxt" class="row">
-                    <strong>Licence Type:</strong> <span class="value">{{blInfo.licenceTypeTxt ||'-'}}</span>
-                </div>
-                <div *ngIf="blInfo?.expiryDt" class="row">
-                    <strong>Expiry Date: </strong> <span class="value">{{blInfo.expiryDt |date:'yyyy-MM-dd'}}</span>
-                </div>
-                <div *ngIf="blInfo?.licenceStatusType" class="row">
-                    <strong>Status:</strong> <span class="status-name value"
-                        [class.status-red]="blInfo.licenceStatusType!=='ISSUED'">{{blInfo.licenceStatus.licenceStatusTypeNm}}
-                        <i class="pi pi-info-circle" pTooltip="Business Licence Status may be Invalid"
-                            *ngIf="blInfo.licenceStatusType!=='ISSUED' && blInfo.licenceStatusType!=='EXPIRED'"></i>
-                        <i class="pi pi-info-circle" pTooltip="Business Licence is expired"
-                            *ngIf="blInfo.licenceStatusType==='EXPIRED'"></i>
-                    </span>
-                </div>
-                <div *ngIf="blInfo?.restrictionTxt" class="row">
-                    <strong>Restriction Note:</strong> <span class="value">{{blInfo.restrictionTxt || 'N/A'}}</span>
-                </div>
-
-                <div *ngIf="blInfo?.businessOwnerNm ||
-                blInfo?.mailingStreetAddressTxt ||
-                blInfo?.businessOwnerEmailAddressDsc ||
-                blInfo?.businessOwnerPhoneNo" class="spacer-hr"></div>
-
-                <div *ngIf="blInfo?.businessOwnerNm" class="row">
-                    <strong>Owner / Licencee Name:</strong> <span class="value">{{blInfo.businessOwnerNm ||'-'}}</span>
-                </div>
-                <div *ngIf="blInfo?.mailingStreetAddressTxt" class="row">
-                    <strong>Mailing Address: </strong>
-                    <span class="value">{{blInfo.mailingStreetAddressTxt}} {{blInfo.mailingCityNm}}
-                        {{blInfo.mailingProvinceCd}}
-                        {{blInfo.mailingPostalCd}}</span>
-                </div>
-                <div *ngIf="blInfo?.businessOwnerEmailAddressDsc" class="row">
-                    <strong>Email: </strong> <span class="value">{{blInfo.businessOwnerEmailAddressDsc ||'-'}}</span>
-                </div>
-                <div *ngIf="blInfo?.businessOwnerPhoneNo" class="row">
-                    <strong>Phone: </strong> <span class="value">{{blInfo.businessOwnerPhoneNo ||'-'}}</span>
-                </div>
-
-                <div *ngIf="blInfo?.businessOperatorNm ||
-                blInfo?.businessOperatorEmailAddressDsc ||
-                blInfo?.businessOperatorPhoneNo" class="spacer-hr"></div>
-
-                <div *ngIf="blInfo?.businessOperatorNm" class="row">
-                    <strong>Operator Name:</strong> <span class="value">{{blInfo.businessOperatorNm ||'-'}}</span>
-                </div>
-                <div *ngIf="blInfo?.businessOperatorEmailAddressDsc" class="row">
-                    <strong>Email: </strong> <span class="value">{{blInfo.businessOperatorEmailAddressDsc ||'-'}}</span>
-                </div>
-                <div *ngIf="blInfo?.businessOperatorPhoneNo" class="row">
-                    <strong>Phone: </strong> <span class="value">{{blInfo.businessOperatorPhoneNo ||'-'}}</span>
-                </div>
-
-                <div *ngIf="blInfo?.propertyZoneTxt ||
-                blInfo?.availableBedroomsQty ||
-                blInfo?.maxGuestsAllowedQty ||
-                isBoolDefined($safeNavigationMigration(blInfo?.isPrincipalResidence)) ||
-                isBoolDefined($safeNavigationMigration(blInfo?.isOwnerLivingOnsite)) ||
-                isBoolDefined($safeNavigationMigration(blInfo?.isOwnerPropertyTenant)) ||
-                blInfo?.infractionTxt ||
-                blInfo?.infractionDt " class="spacer-hr"></div>
-
-                <div *ngIf="blInfo?.propertyZoneTxt" class="row">
-                    <strong>Property Zoning:</strong> <span class="value">{{blInfo.propertyZoneTxt ||'-'}}</span>
-                </div>
-                <div *ngIf="blInfo?.availableBedroomsQty" class="row">
-                    <strong>Bedrooms Available: </strong> <span class="value">{{blInfo.availableBedroomsQty
-                        ||'-'}}</span>
-                </div>
-                <div *ngIf="blInfo?.maxGuestsAllowedQty" class="row">
-                    <strong>Guest Capacity / Maximum Occupancy: </strong> <span
-                        class="value">{{blInfo.maxGuestsAllowedQty
-                        ||'-'}}</span>
-                </div>
-                <div *ngIf="isBoolDefined($safeNavigationMigration(blInfo?.isPrincipalResidence))" class="row">
-                    <strong>Principal Residence: </strong> <span
-                        class="value">{{blInfo.isPrincipalResidence?'Yes':'No'}}</span>
-                </div>
-                <div *ngIf="isBoolDefined($safeNavigationMigration(blInfo?.isOwnerLivingOnsite))" class="row">
-                    <strong>Onsite Owner:</strong> <span class="value">{{blInfo.isOwnerLivingOnsite?'Yes':'No'}}</span>
-                </div>
-                <div *ngIf="isBoolDefined($safeNavigationMigration(blInfo?.isOwnerPropertyTenant))" class="row">
-                    <strong>Building Rented: </strong> <span
-                        class="value">{{blInfo.isOwnerPropertyTenant?'Yes':'No'}}</span>
-                </div>
-                <div *ngIf="blInfo?.infractionTxt" class="row">
-                    <strong>Infraction: </strong> <span class="value">{{blInfo.infractionTxt ||'-'}}</span>
-                </div>
-                <div *ngIf="blInfo?.infractionDt" class="row">
-                    <strong>Infraction Date: </strong> <span
-                        class="value">{{blInfo.infractionDt|date:'yyyy-MM-dd'}}</span>
-                </div>
-
-                <div *ngIf="blInfo?.propertyFolioNo ||
-                blInfo?.propertyParcelIdentifierNo ||
-                blInfo?.propertyLegalDescriptionTxt" class="spacer-hr"></div>
-
-                <div *ngIf="blInfo?.propertyFolioNo" class="row">
-                    <strong>Folio Number:</strong> <span class="value">{{blInfo.propertyFolioNo ||'-'}}</span>
-                </div>
-                <div *ngIf="blInfo?.propertyParcelIdentifierNo" class="row">
-                    <strong>Parcel Identifier (PID): </strong> <span class="value">{{blInfo.propertyParcelIdentifierNo
-                        ||'-'}}</span>
-                </div>
-                <div *ngIf="blInfo?.propertyLegalDescriptionTxt" class="row">
-                    <strong>Legal Description: </strong> <span class="value">{{blInfo.propertyLegalDescriptionTxt
-                        ||'-'}}</span>
-                </div>
-
-                <div class="spacer-hr">
-                </div>
-                <div class="row">
-                    <button pButton (click)="showBlUnlinkPopup()" class="p-button-link do-not-print-it">Click here to
-                        unlink this
-                        listing from this business licence record</button>
-                </div>
-            </ng-template>
-        </p-panel>
+                @if (!blInfo) {
+                    <div class="row no-bl-data">
+                        @if (!listing.isChangedBusinessLicence) {
+                            <div class="bl-description">
+                                <strong>
+                                    This listing could not be matched to a business licence record. Listings may not match
+                                    for one of the following reasons:
+                                </strong>
+                                <ul>
+                                    <li>Host error—the host may not have entered their business licence number on their listing,
+                                        or
+                                        may have provided it in a format that could not be automatically matched to a local
+                                        government business licence record.</li>
+                                    <li>
+                                        Up-to-date business licence records have not been uploaded to the Portal. Please check
+                                        the
+                                        Business licence upload history to confirm when records were last updated.
+                                    </li>
+                                    <li>Host does not have a business licence.</li>
+                                </ul>
+                            </div>
+                        } @else {
+                            <strong>Business Licence Information was removed from this listing.</strong>
+                        }
+                        <button pButton (click)="showBlMatchPopup()" class="p-button-link do-not-print-it">Click here to link
+                            this listing
+                            to a business licence record</button>
+                    </div>
+                } @else {
+                    @if (blInfo?.businessNm) {
+                        <div class="row">
+                            <strong>Business Name:</strong> <span>{{blInfo.businessNm ||'-'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.physicalRentalAddressTxt) {
+                        <div class="row">
+                            <strong>STR Address:</strong> <span>{{blInfo.physicalRentalAddressTxt ||'-'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.businessLicenceNo ||
+                        blInfo?.licenceTypeTxt ||
+                        blInfo?.expiryDt ||
+                        blInfo?.licenceStatusType ||
+                        blInfo?.restrictionTxt) {
+                        <div class="spacer-hr"></div>
+                    }
+                    @if (blInfo?.businessLicenceNo) {
+                        <div class="row">
+                            <strong>Business Licence Number:</strong>
+                            <span class="value">{{blInfo.businessLicenceNo ||'-'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.licenceTypeTxt) {
+                        <div class="row">
+                            <strong>Licence Type:</strong> <span class="value">{{blInfo.licenceTypeTxt ||'-'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.expiryDt) {
+                        <div class="row">
+                            <strong>Expiry Date: </strong> <span class="value">{{blInfo.expiryDt |date:'yyyy-MM-dd'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.licenceStatusType) {
+                        <div class="row">
+                            <strong>Status:</strong> <span class="status-name value"
+                                [class.status-red]="blInfo.licenceStatusType!=='ISSUED'">{{blInfo.licenceStatus.licenceStatusTypeNm}}
+                                @if (blInfo.licenceStatusType!=='ISSUED' && blInfo.licenceStatusType!=='EXPIRED') {
+                                    <i class="pi pi-info-circle" pTooltip="Business Licence Status may be Invalid"></i>
+                                }
+                                @if (blInfo.licenceStatusType==='EXPIRED') {
+                                    <i class="pi pi-info-circle" pTooltip="Business Licence is expired"></i>
+                                }
+                            </span>
+                        </div>
+                    }
+                    @if (blInfo?.restrictionTxt) {
+                        <div class="row">
+                            <strong>Restriction Note:</strong> <span class="value">{{blInfo.restrictionTxt || 'N/A'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.businessOwnerNm ||
+                        blInfo?.mailingStreetAddressTxt ||
+                        blInfo?.businessOwnerEmailAddressDsc ||
+                        blInfo?.businessOwnerPhoneNo) {
+                        <div class="spacer-hr"></div>
+                    }
+                    @if (blInfo?.businessOwnerNm) {
+                        <div class="row">
+                            <strong>Owner / Licencee Name:</strong> <span class="value">{{blInfo.businessOwnerNm ||'-'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.mailingStreetAddressTxt) {
+                        <div class="row">
+                            <strong>Mailing Address: </strong>
+                            <span class="value">{{blInfo.mailingStreetAddressTxt}} {{blInfo.mailingCityNm}}
+                                {{blInfo.mailingProvinceCd}}
+                                {{blInfo.mailingPostalCd}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.businessOwnerEmailAddressDsc) {
+                        <div class="row">
+                            <strong>Email: </strong> <span class="value">{{blInfo.businessOwnerEmailAddressDsc ||'-'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.businessOwnerPhoneNo) {
+                        <div class="row">
+                            <strong>Phone: </strong> <span class="value">{{blInfo.businessOwnerPhoneNo ||'-'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.businessOperatorNm ||
+                        blInfo?.businessOperatorEmailAddressDsc ||
+                        blInfo?.businessOperatorPhoneNo) {
+                        <div class="spacer-hr"></div>
+                    }
+                    @if (blInfo?.businessOperatorNm) {
+                        <div class="row">
+                            <strong>Operator Name:</strong> <span class="value">{{blInfo.businessOperatorNm ||'-'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.businessOperatorEmailAddressDsc) {
+                        <div class="row">
+                            <strong>Email: </strong> <span class="value">{{blInfo.businessOperatorEmailAddressDsc ||'-'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.businessOperatorPhoneNo) {
+                        <div class="row">
+                            <strong>Phone: </strong> <span class="value">{{blInfo.businessOperatorPhoneNo ||'-'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.propertyZoneTxt ||
+                        blInfo?.availableBedroomsQty ||
+                        blInfo?.maxGuestsAllowedQty ||
+                        isBoolDefined(blInfo?.isPrincipalResidence) ||
+                        isBoolDefined(blInfo?.isOwnerLivingOnsite) ||
+                        isBoolDefined(blInfo?.isOwnerPropertyTenant) ||
+                        blInfo?.infractionTxt ||
+                        blInfo?.infractionDt ) {
+                        <div class="spacer-hr"></div>
+                    }
+                    @if (blInfo?.propertyZoneTxt) {
+                        <div class="row">
+                            <strong>Property Zoning:</strong> <span class="value">{{blInfo.propertyZoneTxt ||'-'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.availableBedroomsQty) {
+                        <div class="row">
+                            <strong>Bedrooms Available: </strong> <span class="value">{{blInfo.availableBedroomsQty
+                                    ||'-'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.maxGuestsAllowedQty) {
+                        <div class="row">
+                            <strong>Guest Capacity / Maximum Occupancy: </strong> <span
+                                class="value">{{blInfo.maxGuestsAllowedQty
+                                    ||'-'}}</span>
+                        </div>
+                    }
+                    @if (isBoolDefined(blInfo?.isPrincipalResidence)) {
+                        <div class="row">
+                            <strong>Principal Residence: </strong> <span
+                                class="value">{{blInfo.isPrincipalResidence?'Yes':'No'}}</span>
+                        </div>
+                    }
+                    @if (isBoolDefined(blInfo?.isOwnerLivingOnsite)) {
+                        <div class="row">
+                            <strong>Onsite Owner:</strong> <span class="value">{{blInfo.isOwnerLivingOnsite?'Yes':'No'}}</span>
+                        </div>
+                    }
+                    @if (isBoolDefined(blInfo?.isOwnerPropertyTenant)) {
+                        <div class="row">
+                            <strong>Building Rented: </strong> <span
+                                class="value">{{blInfo.isOwnerPropertyTenant?'Yes':'No'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.infractionTxt) {
+                        <div class="row">
+                            <strong>Infraction: </strong> <span class="value">{{blInfo.infractionTxt ||'-'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.infractionDt) {
+                        <div class="row">
+                            <strong>Infraction Date: </strong> <span
+                                class="value">{{blInfo.infractionDt|date:'yyyy-MM-dd'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.propertyFolioNo ||
+                        blInfo?.propertyParcelIdentifierNo ||
+                        blInfo?.propertyLegalDescriptionTxt) {
+                        <div class="spacer-hr"></div>
+                    }
+                    @if (blInfo?.propertyFolioNo) {
+                        <div class="row">
+                            <strong>Folio Number:</strong> <span class="value">{{blInfo.propertyFolioNo ||'-'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.propertyParcelIdentifierNo) {
+                        <div class="row">
+                            <strong>Parcel Identifier (PID): </strong> <span class="value">{{blInfo.propertyParcelIdentifierNo
+                                    ||'-'}}</span>
+                        </div>
+                    }
+                    @if (blInfo?.propertyLegalDescriptionTxt) {
+                        <div class="row">
+                            <strong>Legal Description: </strong> <span class="value">{{blInfo.propertyLegalDescriptionTxt
+                                    ||'-'}}</span>
+                        </div>
+                    }
+                    <div class="spacer-hr">
+                    </div>
+                    <div class="row">
+                        <button pButton (click)="showBlUnlinkPopup()" class="p-button-link do-not-print-it">Click here to
+                            unlink this
+                            listing from this business licence record</button>
+                    </div>
+                }
+            </p-panel>
+        </div>
     </div>
-</div>
+}
 
 <p-dialog header="Match a Business Licence to Listing" class="bl-match-popup" [modal]="true" [closable]="false"
     [(visible)]="isMatchBlShown" [style]="{width: '50vw'}">
@@ -491,20 +563,25 @@
         <button pButton class="search-bl-btn" id="search-bl-btn" (click)="onSearchBl()"
             [disabled]="isSearchBlDisabled"><i class="pi pi-search"></i></button>
     </div>
-    <div class="no-bl-found" *ngIf="noBlsFound">
-        No match was found for this business licence number in our system.
-    </div>
-    <div class="search-results" *ngIf="blSearchResults.length">
-        <strong>Best Match Candidate</strong>
-
-        <div class="search-result-row" *ngFor="let blRow of blSearchResults">
-            <p-radioButton [inputId]="'bl'+blRow.businessLicenceId" name="bl-search-result-row" [value]="blRow"
-                [(ngModel)]="selectedBl"></p-radioButton>
-            <label [for]="'bl'+blRow.businessLicenceId" class="ml-2">
-                {{ blRow.businessLicenceNo }}, {{blRow.physicalRentalAddressTxt}}
-            </label>
+    @if (noBlsFound) {
+        <div class="no-bl-found">
+            No match was found for this business licence number in our system.
         </div>
-    </div>
+    }
+    @if (blSearchResults.length) {
+        <div class="search-results">
+            <strong>Best Match Candidate</strong>
+            @for (blRow of blSearchResults; track blRow.businessLicenceId) {
+                <div class="search-result-row">
+                    <p-radioButton [inputId]="'bl'+blRow.businessLicenceId" name="bl-search-result-row" [value]="blRow"
+                        [(ngModel)]="selectedBl"></p-radioButton>
+                    <label [for]="'bl'+blRow.businessLicenceId" class="ml-2">
+                        {{ blRow.businessLicenceNo }}, {{blRow.physicalRentalAddressTxt}}
+                    </label>
+                </div>
+            }
+        </div>
+    }
 
     <ng-template pTemplate="footer">
         <button pButton name="submit-dialog-btn" id="submit-dialog-btn" (click)="onUpdateBl()"
@@ -516,11 +593,13 @@
 
 <p-dialog header="Unlink a business licence from Listing" class="bl-unlink-popup" [modal]="true" [closable]="false"
     [(visible)]="isUnlinkBlShow" [style]="{width: '50vw'}">
-    <div class="search-label" *ngIf="this.listing && this.listing.bizLicenceInfo"><strong>Are you sure you want to
-            unlink business
-            licence number
-            {{this.listing.bizLicenceInfo.businessLicenceNo}} from this
-            listing?</strong></div>
+    @if (this.listing && this.listing.bizLicenceInfo) {
+        <div class="search-label"><strong>Are you sure you want to
+                unlink business
+                licence number
+                {{this.listing.bizLicenceInfo.businessLicenceNo}} from this
+                listing?</strong></div>
+    }
 
     <ng-template pTemplate="footer">
         <button pButton name="submit-dialog-btn" id="submit-dialog-btn" (click)="onUnlinkBl()">Yes, Unlink this Business
@@ -530,7 +609,7 @@
     </ng-template>
 </p-dialog>
 
-<p-dialog header="Legend" [modal]="true" [(visible)]="isLegendShown" [style]="{width: '50vw'}">    
+<p-dialog header="Legend" [modal]="true" [(visible)]="isLegendShown" [style]="{width: '50vw'}">
     <p>
         <strong>Address on listing:</strong> Address of the short-term rental accommodation
         provided to the platform by the host. May be incomplete or inaccurate.
@@ -543,8 +622,8 @@
         <strong>Business licence:</strong> Business licence number of the short-term rental.
         <ul>
             <li><strong>Listing BL:</strong> Business Licence (BL) number self-reported by the host on their platform listing.</li>
-            <li><strong>Matched BL:</strong> Business Licence (BL) number linked to local government business licence records. 
-                Matches can be automated or manually performed by the local government if they have uploaded their 
+            <li><strong>Matched BL:</strong> Business Licence (BL) number linked to local government business licence records.
+                Matches can be automated or manually performed by the local government if they have uploaded their
                 licensing data to the Portal.</li>
         </ul>
     </span>
@@ -553,27 +632,27 @@
         unit.
     </p>
     <p>
-        <strong>Host:</strong> Person who acts as the STR operator, including the property host and any other 
-        persons who act on their behalf to arrange the short-term rental services 
+        <strong>Host:</strong> Person who acts as the STR operator, including the property host and any other
+        persons who act on their behalf to arrange the short-term rental services
         (e.g., host, co-host, property manager).
     </p>
     <span>
         <strong>Last Action:</strong> The most recent local government or platform activity recorded for this listing.
         <ul>
             <li>
-                <strong>Notice of Non-compliance:</strong> A Notice of Non-compliance with a business licence 
-                requirement was sent to the host and platform. 
+                <strong>Notice of Non-compliance:</strong> A Notice of Non-compliance with a business licence
+                requirement was sent to the host and platform.
             </li>
             <li>
-                <strong>Takedown Request:</strong> A Takedown Request was sent to the platform to 
+                <strong>Takedown Request:</strong> A Takedown Request was sent to the platform to
                 cease providing platform services.
             </li>
             <li>
-                <strong>Takedown Reported - LG Request:</strong> The platform reported the listing was 
+                <strong>Takedown Reported - LG Request:</strong> The platform reported the listing was
                 removed following a local government takedown request.
             </li>
             <li>
-                <strong>Takedown Reported - Registration Check Failed:</strong> The platform reported 
+                <strong>Takedown Reported - Registration Check Failed:</strong> The platform reported
                 the listing was removed because it failed mandatory validation of the registration number.
             </li>
         </ul>
@@ -583,7 +662,7 @@
     </p>
     <span>
         <strong>Listing Status:</strong>
-        <ul class="statuses">                
+        <ul class="statuses">
             <li><span class="status-flag status-takedown-complete"></span>&nbsp;Takedown Reported: Platform reported
                 takedown of the listing</li>
             <li><span class="status-flag status-reassigned"></span>&nbsp;Reassigned: Address (best
@@ -605,49 +684,58 @@
 
 <p-dialog header="Suggest a New Address" class="address-change-popup" [modal]="true" [closable]="false"
     [(visible)]="isEditAddressShown" [style]="{width: '50vw'}">
-    <div class="content" *ngIf="listing">
-        <div class="message warn" *ngIf="isJurisdictionDifferent">
-            <div class="header">
-                <span class="exclamation"></span>
-                <strong class="message-text">This Address is in a Different Jurisdiction.</strong>
+    @if (listing) {
+        <div class="content">
+            @if (isJurisdictionDifferent) {
+                <div class="message warn">
+                    <div class="header">
+                        <span class="exclamation"></span>
+                        <strong class="message-text">This Address is in a Different Jurisdiction.</strong>
+                    </div>
+                    @if (!isCEU) {
+                        <div class="content">
+                            <span class="message-text">The address you are suggesting is outside of your jurisdiction. You will lose
+                                access to this listing after you click submit.</span>
+                        </div>
+                    }
+                </div>
+            }
+            <div class="row"><strong>Best Match Address:</strong> {{listing.matchAddressTxt}}</div>
+            <div class="row"><strong>Address on Listing:</strong> {{listing.originalAddressTxt}}</div>
+            <div class="row">
+                <div class="radio-checkbox-item">
+                    <p-checkbox [binary]="true" name="accept" [(ngModel)]="confirmTheBestMatchAddress" inputId="accept-chb"
+                        (ngModelChange)="onConfirmFlagChanged($event)"></p-checkbox>
+                    <label for="accept-chb" class="warn">Confirm the Best Match Address on this Listing is Correct</label>
+                </div>
             </div>
-            <div class="content" *ngIf="!isCEU">
-                <span class="message-text">The address you are suggesting is outside of your jurisdiction. You will lose
-                    access to this listing after you click submit.</span>
-            </div>
-        </div>
-
-        <div class="row"><strong>Best Match Address:</strong> {{listing.matchAddressTxt}}</div>
-        <div class="row"><strong>Address on Listing:</strong> {{listing.originalAddressTxt}}</div>
-        <div class="row">
-            <div class="radio-checkbox-item">
-                <p-checkbox [binary]="true" name="accept" [(ngModel)]="confirmTheBestMatchAddress" inputId="accept-chb"
-                    (ngModelChange)="onConfirmFlagChanged($event)"></p-checkbox>
-                <label for="accept-chb" class="warn">Confirm the Best Match Address on this Listing is Correct</label>
-            </div>
-        </div>
-        <div class="spacer"></div>
-        <div class="row">
-            <strong>Suggest different address</strong>
-        </div>
-        <div class="row">
-            <input #searchTerm [disabled]="confirmTheBestMatchAddress" type="text"
-                class="address-search-input full-width-text-field" placeholder="Search" pInputText>
-            <button pButton [disabled]="confirmTheBestMatchAddress" class="search-btn"
-                (click)="onSearchCandidates(searchTerm.value)"><i class="pi pi-search"></i></button>
-        </div>
-        <div class="candidates" *ngIf="addressChangeCandidates.length && !confirmTheBestMatchAddress">
             <div class="spacer"></div>
-            <div class="row"><strong>Best Match Candidates</strong></div>
-            <div class="row" *ngFor="let candidate of addressChangeCandidates; let i=index">
-                <p-radioButton name="address-candidate-radio" [value]="candidate"
-                    [(ngModel)]="selectedCandidate" inputId="address-candidate-radio-{{i}}"
-                    (ngModelChange)="onCandidateSelected($event)">
-                </p-radioButton>
-                <label for="address-candidate-radio-{{i}}" class="radio-label">{{candidate.address}}</label>
+            <div class="row">
+                <strong>Suggest different address</strong>
             </div>
+            <div class="row">
+                <input #searchTerm [disabled]="confirmTheBestMatchAddress" type="text"
+                    class="address-search-input full-width-text-field" placeholder="Search" pInputText>
+                <button pButton [disabled]="confirmTheBestMatchAddress" class="search-btn"
+                    (click)="onSearchCandidates(searchTerm.value)"><i class="pi pi-search"></i></button>
+            </div>
+            @if (addressChangeCandidates.length && !confirmTheBestMatchAddress) {
+                <div class="candidates">
+                    <div class="spacer"></div>
+                    <div class="row"><strong>Best Match Candidates</strong></div>
+                    @for (candidate of addressChangeCandidates; track $index; let i = $index) {
+                        <div class="row">
+                            <p-radioButton name="address-candidate-radio" [value]="candidate"
+                                [(ngModel)]="selectedCandidate" inputId="address-candidate-radio-{{i}}"
+                                (ngModelChange)="onCandidateSelected($event)">
+                            </p-radioButton>
+                            <label for="address-candidate-radio-{{i}}" class="radio-label">{{candidate.address}}</label>
+                        </div>
+                    }
+                </div>
+            }
         </div>
-    </div>
+    }
 
     <ng-template pTemplate="footer">
         <button pButton name="submit-dialog-btn" id="submit-dialog-btn" (click)="onSubmitAddressChange()"

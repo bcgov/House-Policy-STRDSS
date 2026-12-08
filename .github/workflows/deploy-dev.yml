@@ -26,12 +26,12 @@ on:
 
 jobs:
   test-backend:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
@@ -42,7 +42,7 @@ jobs:
         run: dotnet test ./server/server.sln --filter "Category!=Integration"
 
   test-frontend:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
@@ -50,7 +50,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -66,7 +66,7 @@ jobs:
           npm test -- --no-watch --coverage
 
   docker-build-backend:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
@@ -74,7 +74,7 @@ jobs:
       security-events: write
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
 
     #- name: Setup Tools
     #  uses: ./.github/actions/setup-tools
@@ -104,13 +104,13 @@ jobs:
 
     #Upload results to the Github security tab.
     - name: Upload Trivy scan results to GitHub Security tab
-      uses: github/codeql-action/upload-sarif@v3
+      uses: github/codeql-action/upload-sarif@v4
       if: always()
       with:
           sarif_file: trivy-results.sarif
 
   docker-build-hangfire:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
@@ -118,7 +118,7 @@ jobs:
       security-events: write
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
 
     #- name: Setup Tools
     #  uses: ./.github/actions/setup-tools
@@ -148,13 +148,13 @@ jobs:
 
     #Upload results to the Github security tab.
     - name: Upload Trivy scan results to GitHub Security tab
-      uses: github/codeql-action/upload-sarif@v3
+      uses: github/codeql-action/upload-sarif@v4
       if: always()
       with:
           sarif_file: trivy-results.sarif
 
   docker-build-frontend:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
@@ -162,7 +162,7 @@ jobs:
       security-events: write
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
 
     #- name: Setup Tools
     #  uses: ./.github/actions/setup-tools
@@ -196,20 +196,20 @@ jobs:
 
     #Upload results to the Github security tab.
     - name: Upload Trivy scan results to GitHub Security tab
-      uses: github/codeql-action/upload-sarif@v3
+      uses: github/codeql-action/upload-sarif@v4
       if: always()
       with:
           sarif_file: trivy-results.sarif
 
   deploy-emerald:
     needs: [test-frontend, test-backend, docker-build-frontend, docker-build-backend, docker-build-hangfire]
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
     - name: Checkout ArgoCD Repo
       id: gitops
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
       with:
         repository: bcgov-c/tenant-gitops-b0471a
         ref: develop

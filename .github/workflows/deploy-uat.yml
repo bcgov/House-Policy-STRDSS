@@ -9,13 +9,13 @@ on: workflow_dispatch
 jobs:
 
   deploy-emerald:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
 
     steps:
     - name: Checkout ArgoCD Repo
       id: gitops
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
       with:
         repository: bcgov-c/tenant-gitops-b0471a
         ref: uat

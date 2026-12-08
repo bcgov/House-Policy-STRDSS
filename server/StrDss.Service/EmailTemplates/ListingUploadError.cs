@@ -27,7 +27,7 @@ Here’s how to fix errors: <br/><br/>
 <li>Upload the corrected file to the STR Data Portal like you would normally upload your monthly report.</li>
 </ol>
 <br/>
-Please contact DSSadmin@gov.bc.ca if you encounter any problems.<br/>
+Please contact STRdata@gov.bc.ca if you encounter any problems.<br/>
 ";
         }
     }

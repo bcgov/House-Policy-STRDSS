@@ -10,7 +10,7 @@ on:
 
 jobs:
   deploy-emerald:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
@@ -19,7 +19,7 @@ jobs:
     steps:
     - name: Checkout ArgoCD Repo
       id: gitops
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
       with:
         repository: bcgov-c/tenant-gitops-b0471a
         ref: prod

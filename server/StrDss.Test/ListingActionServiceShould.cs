@@ -26,16 +26,16 @@ namespace StrDss.Test
         }
 
         [Theory]
-        [InlineData(ListingActionTypes.NonComplianceNotice, null, "notice of non-compliance", "Notice of Non-compliance")]
-        [InlineData(ListingActionTypes.TakedownRequest, null, "takedown request", "Takedown Request")]
-        [InlineData(ListingActionTypes.ComplianceOrder, null, "compliance order", "Compliance Order")]
-        [InlineData(ListingActionTypes.LgTransfer, null, "transferred to local government", "Transferred to Local Government")]
-        [InlineData(ListingActionTypes.NoticeOfTakedown, null, "notice of takedown", "Notice of Takedown")]
-        [InlineData(ListingActionTypes.DelistingWarning, null, "delisting warning", "Delisting Warning")]
-        [InlineData(ListingActionTypes.DelistingRequest, null, "delisting request", "Delisting Request")]
-        [InlineData(ListingActionTypes.PlatformTakedown, TakeDownReasonStatus.LGRequest, "takedown reported", "Takedown Reported: LG Request")]
+        [InlineData(ListingActionTypes.NonComplianceNotice, null, "Notice of Non-compliance", "Notice of Non-compliance")]
+        [InlineData(ListingActionTypes.TakedownRequest, null, "Takedown Request", "Takedown Request")]
+        [InlineData(ListingActionTypes.ComplianceOrder, null, "Compliance Order", "Compliance Order")]
+        [InlineData(ListingActionTypes.LgTransfer, null, "Transferred to Local Government", "Transferred to Local Government")]
+        [InlineData(ListingActionTypes.NoticeOfTakedown, null, "Notice of Takedown", "Notice of Takedown")]
+        [InlineData(ListingActionTypes.DelistingWarning, null, "Delisting Warning", "Delisting Warning")]
+        [InlineData(ListingActionTypes.DelistingRequest, null, "Delisting Request", "Delisting Request")]
+        [InlineData(ListingActionTypes.PlatformTakedown, TakeDownReasonStatus.LGRequest, "Takedown Reported", "Takedown Reported: LG Request")]
         [InlineData(ListingActionTypes.PlatformTakedown, TakeDownReasonStatus.InvalidRegistration, "Reg Check Failed", "Takedown Reported: Registration Check Failed")]
-        [InlineData(ListingActionTypes.PlatformTakedown, null, "takedown reported", "Takedown Reported")]
+        [InlineData(ListingActionTypes.PlatformTakedown, null, "Takedown Reported", "Takedown Reported")]
         public void ResolveDisplayLabels_ReturnsExpectedLabels(
             string actionType,
             string? takedownReason,
@@ -100,7 +100,7 @@ namespace StrDss.Test
             Assert.NotNull(capturedAction);
             Assert.Equal(42, capturedAction!.RentalListingId);
             Assert.Equal(ListingActionTypes.ComplianceOrder, capturedAction.ListingActionType);
-            Assert.Equal("compliance order", capturedAction.ActionShortNm);
+            Assert.Equal("Compliance Order", capturedAction.ActionShortNm);
             Assert.Equal("Compliance Order", capturedAction.ActionLongNm);
             Assert.Equal(actionDtm, capturedAction.ActionDtm);
             Assert.Null(capturedAction.TakedownReason);

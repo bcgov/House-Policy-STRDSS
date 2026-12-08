@@ -75,6 +75,15 @@ Each sprint delivers a planned set of incremental changes to the database. The f
   - Add column: `is_straa_exempt`
   - Add column: `source_attributes_json`
 
+### Sprint November 2026:
+- Replace functions (DSS-1408):
+  - `dss_rental_listing_summary_rows(bigint)` — populate `dss_rental_listing_summary.last_action_nm` from `dss_rental_listing_action.action_short_nm` instead of `action_long_nm`
+  - `dss_rental_listing_summary_set_last_action(bigint)` — update `dss_rental_listing_summary.last_action_nm` from `dss_rental_listing_action.action_short_nm` instead of `action_long_nm`
+
+- Update column comment on `dss_rental_listing_summary.last_action_nm`
+
+- Backfill rows in `dss_rental_listing_action` (`action_short_nm` normalized to Title Case) and refresh `dss_rental_listing_summary`
+
 ## Database Release Management
 Each production release depends on the execution of a fixed set of scripts against the database schema. Generally, these are applied in the same order as they were applied to the UAT database during each sprint. The following is the order list of scripts applied to deliver each release.
 
@@ -85,13 +94,13 @@ _Note: Master scripts are the preferred release method to use, starting with Rel
 From the command line:
 
 ```bash
-psql -U strdss<env> -d strdss<env> -f database/migrations/STR_DSS_Migration_Sprint_22.sql
+psql -U strdss<env> -d strdss<env> -f database/migrations/STR_DSS_Migration_Sprint_November_2026.sql
 ```
 
 From an interactive `psql` session (must use `/` rather than `\` in paths):
 
 ```text
-\i '<folder>/STR_DSS_Migration_Sprint_22.sql'
+\i '<folder>/STR_DSS_Migration_Sprint_November_2026.sql'
 ```
 _Initial database creation (`STR_DSS_Database_Create.sql`) still requires the `postgres` superuser._
 
@@ -244,3 +253,11 @@ _Initial database creation (`STR_DSS_Database_Create.sql`) still requires the `p
 ### Sprint August 2026 Scripts:
 - Sprint August 2026 _(data fix only, run directly, no master script)_:
   - `seeding/STR_DSS_Data_Seeding_LGs_Sprint_August_2026.sql` _(DSS-1392: LG codes for UBC and UEL)_
+
+### Sprint November 2026 Scripts:
+- Master Scripts _(preferred release method)_:
+  - `migrations/STR_DSS_Migration_Sprint_November_2026.sql`
+
+- Sprint November 2026:
+  - `ddl/STR_DSS_Functions_Sprint_November_2026.sql` _(DSS-1408: populate `dss_rental_listing_summary.last_action_nm` from `action_short_nm`)_
+  - `seeding/STR_DSS_Data_Seeding_Sprint_November_2026.sql` _(DSS-1408: normalize `dss_rental_listing_action.action_short_nm` to Title Case and refresh `dss_rental_listing_summary`)_

@@ -59,18 +59,18 @@ namespace StrDss.Service
         {
             return actionType switch
             {
-                ListingActionTypes.NonComplianceNotice => ("notice of non-compliance", "Notice of Non-compliance"),
-                ListingActionTypes.TakedownRequest => ("takedown request", "Takedown Request"),
-                ListingActionTypes.ComplianceOrder => ("compliance order", "Compliance Order"),
+                ListingActionTypes.NonComplianceNotice => ("Notice of Non-compliance", "Notice of Non-compliance"),
+                ListingActionTypes.TakedownRequest => ("Takedown Request", "Takedown Request"),
+                ListingActionTypes.ComplianceOrder => ("Compliance Order", "Compliance Order"),
                 ListingActionTypes.PlatformTakedown when takedownReason == TakeDownReasonStatus.LGRequest
-                    => ("takedown reported", "Takedown Reported: LG Request"),
+                    => ("Takedown Reported", "Takedown Reported: LG Request"),
                 ListingActionTypes.PlatformTakedown when takedownReason == TakeDownReasonStatus.InvalidRegistration
                     => ("Reg Check Failed", "Takedown Reported: Registration Check Failed"),
-                ListingActionTypes.PlatformTakedown => ("takedown reported", "Takedown Reported"),
-                ListingActionTypes.LgTransfer => ("transferred to local government", "Transferred to Local Government"),
-                ListingActionTypes.NoticeOfTakedown => ("notice of takedown", "Notice of Takedown"),
-                ListingActionTypes.DelistingWarning => ("delisting warning", "Delisting Warning"),
-                ListingActionTypes.DelistingRequest => ("delisting request", "Delisting Request"),
+                ListingActionTypes.PlatformTakedown => ("Takedown Reported", "Takedown Reported"),
+                ListingActionTypes.LgTransfer => ("Transferred to Local Government", "Transferred to Local Government"),
+                ListingActionTypes.NoticeOfTakedown => ("Notice of Takedown", "Notice of Takedown"),
+                ListingActionTypes.DelistingWarning => ("Delisting Warning", "Delisting Warning"),
+                ListingActionTypes.DelistingRequest => ("Delisting Request", "Delisting Request"),
                 _ => (actionType.ToLowerInvariant(), actionType)
             };
         }

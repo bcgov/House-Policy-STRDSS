@@ -377,7 +377,7 @@ namespace StrDss.Service
             var template = new AccessRequestApproval(_emailService)
             {
                 Link = GetHostUrl(),
-                AdminEmail = Environment.GetEnvironmentVariable("ADMIN_EMAIL") ?? "dssadmin@gov.bc.ca",
+                AdminEmail = Environment.GetEnvironmentVariable("ADMIN_EMAIL") ?? "STRdata@gov.bc.ca",
                 To = new string[] { user.EmailAddressDsc! },
                 Info = $"Approval email for {user.DisplayNm}"
             };

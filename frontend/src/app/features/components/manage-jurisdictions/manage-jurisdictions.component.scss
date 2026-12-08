@@ -33,6 +33,18 @@
             font-size: 14px;
             font-family: 'BcSans-bold';
 
+            &.col-toggle {
+                width: 4rem;
+            }
+
+            &.col-lg-name {
+                width: 24rem;
+            }
+
+            &.col-edit {
+                width: 19rem;
+            }
+
             &.sortable-header {
                 -webkit-user-select: none;
                 -ms-user-select: none;
@@ -50,6 +62,14 @@
         }
 
         td {
+            &.col-toggle {
+                width: 4rem;
+            }
+
+            &.col-action {
+                text-align: center;
+            }
+
             .toggle-row-btn:disabled {
                 opacity: .2;
             }

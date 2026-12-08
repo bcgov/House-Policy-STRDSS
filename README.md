@@ -2,6 +2,10 @@
 
 Short Term Rental Data Sharing System (STRDSS)
 
+## Legacy UI test suite
+
+The legacy `Test/UITest` suite was removed from the working tree. To retrieve it, check out tag `v1.20.10`, the latest tag containing that suite.
+
 ## Create Release Tag Procedure
 
 The procedure outlines the steps to initiate a release and manage version. Here's a breakdown of each step:

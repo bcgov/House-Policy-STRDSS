@@ -23,7 +23,7 @@ import { Platform, SubPlatform, UpdatePlatform, UpdateSubPlatform } from '../../
     RadioButtonModule,
   ],
   templateUrl: './edit-sub-platform.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './edit-sub-platform.component.scss'
 })
 export class EditSubPlatformComponent implements OnInit {

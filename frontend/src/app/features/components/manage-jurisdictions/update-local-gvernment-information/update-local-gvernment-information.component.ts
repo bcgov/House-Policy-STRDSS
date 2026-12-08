@@ -23,7 +23,7 @@ import { LocalGovernment, LocalGovernmentUpdate } from '../../../../common/model
     ButtonModule,
   ],
   templateUrl: './update-local-gvernment-information.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './update-local-gvernment-information.component.scss'
 })
 export class UpdateLocalGovernmentInformationComponent implements OnInit {

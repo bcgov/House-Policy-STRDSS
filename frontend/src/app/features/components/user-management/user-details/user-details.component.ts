@@ -30,7 +30,7 @@ import { OrganizationService } from '../../../../common/services/organization.se
     RadioButtonModule,
   ],
   templateUrl: './user-details.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './user-details.component.scss'
 })
 export class UserDetailsComponent implements OnInit {

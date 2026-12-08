@@ -25,7 +25,7 @@ import { RadioButtonModule } from 'primeng/radiobutton';
     RadioButtonModule,
   ],
   templateUrl: './update-jurisdiction-information.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './update-jurisdiction-information.component.scss'
 })
 export class UpdateJurisdictionInformationComponent implements OnInit {

@@ -31,7 +31,7 @@ import { ListingTableRow } from '../../../common/models/listing-table-row';
     ReactiveFormsModule,
   ],
   templateUrl: './bulk-takedown-request.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './bulk-takedown-request.component.scss'
 })
 export class BulkTakedownRequestComponent implements OnInit {

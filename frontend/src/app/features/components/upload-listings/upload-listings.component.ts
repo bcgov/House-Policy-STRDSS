@@ -26,7 +26,7 @@ import { UploadFileComponent } from '../../../common/components/upload-file/uplo
     UploadFileComponent,
   ],
   templateUrl: './upload-listings.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './upload-listings.component.scss'
 })
 export class UploadListingsComponent implements OnInit {
@@ -139,6 +139,7 @@ export class UploadListingsComponent implements OnInit {
         this.loaderService.loadingEnd();
         setTimeout(() => {
           this.isUploadStarted = false;
+          this.cd.markForCheck();
         }, 300);
       }
     });

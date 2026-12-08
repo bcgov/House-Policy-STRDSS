@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { UserManagementComponent } from './user-management.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { MessageService } from 'primeng/api';
 
 describe('UserListComponent', () => {
   let component: UserManagementComponent;
@@ -13,6 +14,7 @@ describe('UserListComponent', () => {
         UserManagementComponent,
         HttpClientTestingModule,
       ],
+      providers: [MessageService],
     })
       .compileComponents();
 

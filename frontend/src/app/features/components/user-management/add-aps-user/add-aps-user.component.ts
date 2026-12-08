@@ -30,7 +30,7 @@ import { OrganizationService } from '../../../../common/services/organization.se
     InputTextModule,
   ],
   templateUrl: './add-aps-user.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './add-aps-user.component.scss'
 })
 export class AddApsUserComponent implements OnInit {

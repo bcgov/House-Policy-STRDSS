@@ -28,7 +28,7 @@ import { ToastMessageOptions } from 'primeng/api';
     InputTextModule,
   ],
   templateUrl: './access-request.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './access-request.component.scss'
 })
 export class AccessRequestComponent implements OnInit {
@@ -102,6 +102,7 @@ export class AccessRequestComponent implements OnInit {
           if (!this.messages.length) {
             this.messages.push({ severity: 'error', summary: 'Request failed!', detail: 'Unhandled error.' });
           }
+          this.cd.markForCheck();
         },
         complete: () => {
           this.loaderService.loadingEnd();

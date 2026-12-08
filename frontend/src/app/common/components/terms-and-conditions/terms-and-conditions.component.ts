@@ -11,7 +11,7 @@ import { GlobalLoaderService } from '../../services/global-loader.service';
   standalone: true,
   imports: [ButtonModule, CardModule, FormsModule, CheckboxModule],
   templateUrl: './terms-and-conditions.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './terms-and-conditions.component.scss'
 })
 export class TermsAndConditionsComponent implements OnInit {

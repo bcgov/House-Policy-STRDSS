@@ -24,7 +24,7 @@ import { Router } from '@angular/router';
     RadioButtonModule,
   ],
   templateUrl: './add-new-platform.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './add-new-platform.component.scss'
 })
 export class AddNewPlatformComponent implements OnInit {

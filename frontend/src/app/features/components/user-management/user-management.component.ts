@@ -40,9 +40,9 @@ import { OrganizationService } from '../../../common/services/organization.servi
     ToastModule,
     RouterModule,
   ],
-  providers: [ConfirmationService, MessageService],
+  providers: [ConfirmationService],
   templateUrl: './user-management.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './user-management.component.scss'
 })
 export class UserManagementComponent implements OnInit {
@@ -138,6 +138,7 @@ export class UserManagementComponent implements OnInit {
       next: () => {
         this.getUsers();
         this.onPopupClose();
+        this.cd.markForCheck();
       },
       error: (msg) => {
         if (msg.error.status === 422) {
@@ -147,6 +148,7 @@ export class UserManagementComponent implements OnInit {
         }
         console.error(msg);
         this.onPopupClose();
+        this.cd.markForCheck();
       },
       complete: () => {
         this.loaderService.loadingEnd();
@@ -164,6 +166,7 @@ export class UserManagementComponent implements OnInit {
       next: () => {
         this.getUsers();
         this.onPopupClose();
+        this.cd.markForCheck();
       },
       error: (msg) => {
         if (msg.error.status === 422) {
@@ -174,6 +177,7 @@ export class UserManagementComponent implements OnInit {
         }
         console.error(msg);
         this.onPopupClose();
+        this.cd.markForCheck();
       },
       complete: () => {
         this.loaderService.loadingEnd();
@@ -216,6 +220,7 @@ export class UserManagementComponent implements OnInit {
         this.userDataService.updateIsEnabled(accessRequest.userIdentityId, !accessRequest.isEnabled, accessRequest.updDtm).subscribe({
           next: () => {
             this.getUsers();
+            this.cd.markForCheck();
           },
           error: (msg) => {
             if (msg.error.status === 422) {
@@ -231,6 +236,7 @@ export class UserManagementComponent implements OnInit {
           }
         })
         accessRequest.isEnabled = !accessRequest.isEnabled;
+        this.cd.markForCheck();
       },
       reject: () => {
         accessRequest.isEnabled = accessRequest.isEnabled;
@@ -275,6 +281,7 @@ export class UserManagementComponent implements OnInit {
     this.userDataService.getStatuses().subscribe({
       next: (data: Array<DropdownOption>) => {
         this.statuses = [{ label: 'All', value: '' }, ...data.sort((a, b) => this.sortHandler(a.label, b.label))];
+        this.cd.markForCheck();
       },
       error: (error) => {
         this.showErrorToast('Error', 'Unable to retrieve Statuses. Check console for additional details')
@@ -291,6 +298,7 @@ export class UserManagementComponent implements OnInit {
         this.organizations = data.sort((a, b) => this.sortHandler(a.label, b.label));
         this.filteredOrganizations = data.sort((a, b) => this.sortHandler(a.label, b.label));
         this.organizationDropdown = [{ label: 'All', value: '' }, ...data.sort((a, b) => this.sortHandler(a.label, b.label))];
+        this.cd.markForCheck();
       },
       error: (error: any) => {
         this.showErrorToast('Error', 'Unable to retrieve Organizations. Check console for additional details')
@@ -305,6 +313,7 @@ export class UserManagementComponent implements OnInit {
     this.organizationsService.getOrganizationTypes().subscribe({
       next: (data) => {
         this.organizationTypes = data.sort((a, b) => this.sortHandler(a.label, b.label));
+        this.cd.markForCheck();
       },
       error: (error: any) => {
         this.showErrorToast('Error', 'Unable to retrieve Organization Types. Check console for additional details');
@@ -338,6 +347,7 @@ export class UserManagementComponent implements OnInit {
       next: (response: PagingResponse<AccessRequestTableItem>) => {
         this.accessRequests = response.sourceList;
         this.currentPage = response.pageInfo;
+        this.cd.markForCheck();
       },
       error: (error: any) => {
         this.showErrorToast('Error', 'Unable to retrieve users. Check console for additional details')

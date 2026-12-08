@@ -19,7 +19,7 @@ import { Platform } from '../../../../common/models/platform';
     DatePipe,
   ],
   templateUrl: './view-platform.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './view-platform.component.scss'
 })
 export class ViewPlatformComponent implements OnInit {
@@ -51,7 +51,7 @@ export class ViewPlatformComponent implements OnInit {
   }
 
   private init(): void {
-    this.loaderService.loadingStart
+    this.loaderService.loadingStart();
     this.orgService.getPlatform(this.id).subscribe({
       next: (x) => {
         this.platform = x as Platform;

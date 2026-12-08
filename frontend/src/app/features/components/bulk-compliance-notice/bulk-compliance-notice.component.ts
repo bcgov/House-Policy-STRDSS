@@ -37,7 +37,7 @@ import { EditorModule, EditorTextChangeEvent } from 'primeng/editor';
     EditorModule,
   ],
   templateUrl: './bulk-compliance-notice.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./bulk-compliance-notice.component.scss', '../../../common/styles/editor-quill.scss']
 })
 export class BulkComplianceNoticeComponent implements OnInit {

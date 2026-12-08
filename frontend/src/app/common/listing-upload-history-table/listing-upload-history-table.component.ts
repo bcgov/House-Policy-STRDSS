@@ -4,7 +4,7 @@ import { PaginatorModule } from 'primeng/paginator';
 import { TableModule } from 'primeng/table';
 import { ListingUploadHistoryRecord } from '../models/listing-upload-history-record';
 import { ListingDataService } from '../services/listing-data.service';
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { DropdownOption } from '../models/dropdown-option';
@@ -25,7 +25,7 @@ import { GlobalLoaderService } from '../services/global-loader.service';
     ButtonModule,
     PaginatorModule,
     SelectModule,
-    CommonModule,
+    DatePipe,
     RouterModule,
     CardModule,
     ReactiveFormsModule,

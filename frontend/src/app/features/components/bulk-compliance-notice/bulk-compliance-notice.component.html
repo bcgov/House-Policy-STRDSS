@@ -21,45 +21,55 @@
                     [class.sorted]="this.sort && this.sort.prop === 'offeringOrganizationNm'"
                     (click)="onSort('offeringOrganizationNm')">
                     Platform
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'offeringOrganizationNm' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'offeringOrganizationNm' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'offeringOrganizationNm' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'offeringOrganizationNm' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
                 <th class="sortable-header" id="platformListingNo_header"
                     [class.sorted]="this.sort && this.sort.prop === 'platformListingNo'"
                     (click)="onSort('platformListingNo')">
                     Listing ID
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'platformListingNo' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'platformListingNo' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'platformListingNo' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'platformListingNo' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
                 <th class="sortable-header" id="matchAddressTxt_header"
                     [class.sorted]="this.sort && this.sort.prop === 'matchAddressTxt'"
                     (click)="onSort('matchAddressTxt')">
                     Address (Best Match)
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'matchAddressTxt' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'matchAddressTxt' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'matchAddressTxt' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'matchAddressTxt' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
                 <th id="sendNoticeToHosts_header" [class.sorted]="this.sort && this.sort.prop === 'sendNoticeToHosts'"
                     (click)="onSort('sendNoticeToHosts')">
                     Send Notice to Hosts
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'sendNoticeToHostsChb' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'sendNoticeToHostsChb' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'sendNoticeToHostsChb' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'sendNoticeToHostsChb' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
                 <th class="sortable-header" id="hasAtLeastOneValidHostEmail_header"
                     [class.sorted]="this.sort && this.sort.prop === 'hasAtLeastOneValidHostEmail'"
                     (click)="onSort('hasAtLeastOneValidHostEmail')">
                     Invalid Host Email Address
-                    <i class="pi pi-angle-down"
-                        *ngIf="this.sort && this.sort.prop === 'hasAtLeastOneValidHostEmail' && this.sort.dir === 'desc'"></i>
-                    <i class="pi pi-angle-up"
-                        *ngIf="this.sort && this.sort.prop === 'hasAtLeastOneValidHostEmail' && this.sort.dir === 'asc'"></i>
+                    @if (this.sort && this.sort.prop === 'hasAtLeastOneValidHostEmail' && this.sort.dir === 'desc') {
+                        <i class="pi pi-angle-down"></i>
+                    }
+                    @if (this.sort && this.sort.prop === 'hasAtLeastOneValidHostEmail' && this.sort.dir === 'asc') {
+                        <i class="pi pi-angle-up"></i>
+                    }
                 </th>
                 <th class="limit-width">
                     Host Name & Emails
@@ -83,87 +93,100 @@
                         ariaLabel="Send notice to hosts"></p-checkbox>
                 </td>
                 <td [class.no-email]="!listing.hasAtLeastOneValidHostEmail">{{ !listing.hasAtLeastOneValidHostEmail?
-                    'Yes':'No' }}</td>
+                        'Yes':'No' }}</td>
                 <td class="host-info limit-width">
                     <span class="tip" (click)="op.toggle($event)">
                         <i class="pi pi-info-circle"></i>
                     </span>
                     <p-popover #op>
-                        <span class="host-data" *ngFor="let hostData of listing.hosts"
-                            [class.invalid-email]="!hostData.hasValidEmail">{{hostData.fullNm}}
-                            {{hostData.emailAddressDsc}}<br></span>
+                        @for (hostData of listing.hosts; track hostData.rentalListingContactId) {
+                            <span class="host-data"
+                                [class.invalid-email]="!hostData.hasValidEmail">{{hostData.fullNm}}
+                                {{hostData.emailAddressDsc}}<br></span>
+                        }
                     </p-popover>
-                    <span class="host-data" *ngFor="let hostData of listing.hosts">{{hostData.fullNm}}
-                        {{hostData.emailAddressDsc}};</span>
+                    @for (hostData of listing.hosts; track hostData.rentalListingContactId) {
+                        <span class="host-data">{{hostData.fullNm}}
+                            {{hostData.emailAddressDsc}};</span>
+                    }
                 </td>
             </tr>
         </ng-template>
     </p-table>
 </p-panel>
-<form *ngIf="myForm" [formGroup]="myForm">
-    <p-panel class="bcc-panel" header="Add Additional Information to all Notices">
-        <div class="form-group-row">
-            <div class="form-group-row-col">
-                <label for="lgContactEmail">Provide a local government email address to receive a copy of the
-                    Notice</label>
+@if (myForm) {
+    <form [formGroup]="myForm">
+        <p-panel class="bcc-panel" header="Add Additional Information to all Notices">
+            <div class="form-group-row">
+                <div class="form-group-row-col">
+                    <label for="lgContactEmail">Provide a local government email address to receive a copy of the
+                        Notice</label>
+                </div>
+                <div class="form-group-row-col">
+                    <input type="text" placeholder="Enter email address" pInputText formControlName="lgContactEmail"
+                        id="lgContactEmail" name="lgContactEmail" class="wide" />
+                </div>
+                @if (!lgContactEmailControl.pristine && lgContactEmailControl.errors) {
+                    <div class="form-group-row-col validation-errors">
+                        @if (lgContactEmailControl.errors?.['invalidEmail']) {
+                            <small id="invalidLgContactEmail">Please make
+                                sure the email
+                                format you have entered is correct</small>
+                        }
+                    </div>
+                }
             </div>
-            <div class="form-group-row-col">
-                <input type="text" placeholder="Enter email address" pInputText formControlName="lgContactEmail"
-                    id="lgContactEmail" name="lgContactEmail" class="wide" />
+            <div class="form-group-row">
+                <div class="form-group-row-col">
+                    <span class="info-tooltip" pTooltip="Enter additional email addresses separated by commas."
+                        tooltipPosition="top" placeholder="Top"></span>
+                    <label for="ccList">Add BCCs (Optional)</label>
+                </div>
+                <div class="form-group-row-col">
+                    <textarea formControlName="ccList" placeholder="Enter email address" rows="1" cols="20" pTextarea
+                        id="ccList" name="ccList" class="wide"></textarea>
+                </div>
+                @if (!ccListControl.pristine && ccListControl.errors) {
+                    <div class="form-group-row-col validation-errors">
+                        @if (ccListControl.errors?.['invalidEmailList']) {
+                            <small id="invalidCcList">Please make sure the email
+                                format you have entered is correct</small>
+                        }
+                    </div>
+                }
             </div>
-            <div class="form-group-row-col validation-errors"
-                *ngIf="!lgContactEmailControl.pristine && lgContactEmailControl.errors">
-                <small id="invalidLgContactEmail" *ngIf="lgContactEmailControl.errors?.['invalidEmail']">Please make
-                    sure the email
-                    format you have entered is correct</small>
+            <div class="form-group-row">
+                <div class="form-group-row-col">
+                    <label for="comment">Add additional comments to all Notices to selected listings (optional)</label>
+                </div>
+                <div class="form-group-row-col">
+                    <p-editor (onTextChange)="onEditorChanged($event)" appendTo="body" #textarea id="comment" name="comment"
+                        placeholder="Optional" formControlName="comment" [style]="{ height: '320px' }">
+                        <ng-template pTemplate="header">
+                            <span class="ql-formats">
+                                <button type="button" class="ql-bold" aria-label="Bold"></button>
+                                <button type="button" class="ql-italic" aria-label="Italic"></button>
+                                <button type="button" class="ql-underline" aria-label="Underline"></button>
+                                <button type="button" class="ql-link" aria-label="Link"></button>
+                                <button class="ql-list" value="ordered" aria-label="List Ordered"></button>
+                            </span>
+                        </ng-template>
+                    </p-editor>
+                    <span class="limit-text" [class.almost-limit-text]="(commentControl.getRawValue() || '').length > 1950"
+                        [class.limited-text]="(commentControl.getRawValue() || '').length > 1999">{{(commentControl.getRawValue()
+                            || '').length}}/2000</span>
+                </div>
             </div>
-        </div>
-        <div class="form-group-row">
-            <div class="form-group-row-col">
-                <span class="info-tooltip" pTooltip="Enter additional email addresses separated by commas."
-                    tooltipPosition="top" placeholder="Top"></span>
-                <label for="ccList">Add BCCs (Optional)</label>
-            </div>
-            <div class="form-group-row-col">
-                <textarea formControlName="ccList" placeholder="Enter email address" rows="1" cols="20" pTextarea
-                    id="ccList" name="ccList" class="wide"></textarea>
-            </div>
-            <div class="form-group-row-col validation-errors" *ngIf="!ccListControl.pristine && ccListControl.errors">
-                <small id="invalidCcList" *ngIf="ccListControl.errors?.['invalidEmailList']">Please make sure the email
-                    format you have entered is correct</small>
-            </div>
-        </div>
-        <div class="form-group-row">
-            <div class="form-group-row-col">
-                <label for="comment">Add additional comments to all Notices to selected listings (optional)</label>
-            </div>
-            <div class="form-group-row-col">
-
-                <p-editor (onTextChange)="onEditorChanged($event)" appendTo="body" #textarea id="comment" name="comment"
-                    placeholder="Optional" formControlName="comment" [style]="{ height: '320px' }">
-                    <ng-template pTemplate="header">
-                        <span class="ql-formats">
-                            <button type="button" class="ql-bold" aria-label="Bold"></button>
-                            <button type="button" class="ql-italic" aria-label="Italic"></button>
-                            <button type="button" class="ql-underline" aria-label="Underline"></button>
-                            <button type="button" class="ql-link" aria-label="Link"></button>
-                            <button class="ql-list" value="ordered" aria-label="List Ordered"></button>
-                        </span>
-                    </ng-template>
-                </p-editor>
-                <span class="limit-text" [class.almost-limit-text]="(commentControl.getRawValue() || '').length > 1950"
-                    [class.limited-text]="(commentControl.getRawValue() || '').length > 1999">{{(commentControl.getRawValue()
-                    || '').length}}/2000</span>
-            </div>
-        </div>
-    </p-panel>
-
-</form>
-<div class="actions" *ngIf="selectedListings">
-    <button pButton id="submit-btn" [disabled]="!selectedListings.length || !myForm.valid" class=""
-        (click)="submit()">Review</button>
-    <button pButton id="cancel-btn" class="outline-btn" (click)="cancel()">Cancel</button>
-</div>
+        </p-panel>
+    </form>
+}
+@if (selectedListings) {
+    <div class="actions">
+        <button pButton id="submit-btn" [disabled]="!selectedListings.length || !myForm.valid" class=""
+            (click)="submit()">Review</button>
+        <button pButton id="cancel-btn" class="outline-btn" (click)="cancel()">Cancel</button>
+    </div>
+}
 <p-dialog class="preview-dialog" header="Send Notice of Non-Compliance" [(visible)]="showPreviewDialog" [modal]="true"
     [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">
 

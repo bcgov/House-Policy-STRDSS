@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -16,7 +16,7 @@ import { RadioButtonModule } from 'primeng/radiobutton';
   selector: 'app-update-jurisdiction-information',
   standalone: true,
   imports: [
-    CommonModule,
+    NgClass,
     InputTextModule,
     SelectModule,
     FormsModule,

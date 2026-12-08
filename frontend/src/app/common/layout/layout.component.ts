@@ -6,7 +6,6 @@ import { MenubarModule } from 'primeng/menubar';
 import { UserDataService } from '../services/user-data.service';
 import { AuthService } from '../services/auth.service';
 import { PopoverModule } from 'primeng/popover';
-import { CommonModule } from '@angular/common';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { ErrorHandlingService } from '../services/error-handling.service';
@@ -18,7 +17,7 @@ import { listing_read } from '../consts/permissions.const';
 @Component({
   selector: 'app-layout',
   standalone: true,
-  imports: [RouterOutlet, ButtonModule, MenubarModule, TooltipModule, PopoverModule, CommonModule, ToastModule],
+  imports: [RouterOutlet, ButtonModule, MenubarModule, TooltipModule, PopoverModule, ToastModule],
   templateUrl: './layout.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './layout.component.scss'

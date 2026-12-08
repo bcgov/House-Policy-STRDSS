@@ -1,14 +1,13 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 
 import { LayoutComponent } from './common/layout/layout.component';
-import { CommonModule } from '@angular/common';
 import { UserDataService } from './common/services/user-data.service';
 import { GlobalLoaderService } from './common/services/global-loader.service';
 
 @Component({
     selector: 'app-root',
     standalone: true,
-    imports: [CommonModule, LayoutComponent],
+    imports: [LayoutComponent],
     templateUrl: './app.component.html',
     styleUrl: './app.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush

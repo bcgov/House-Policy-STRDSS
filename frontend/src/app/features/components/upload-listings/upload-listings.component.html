@@ -2,69 +2,86 @@
 <div class="sub-title">
     All fields are required except where stated
 </div>
-<form [formGroup]="myForm" *ngIf="currentUser">
-    <div class="form-group-row">
-        <div class="form-group-row-col">
-            <label for="platformId">Select Report Type</label>
+@if (currentUser) {
+    <form [formGroup]="myForm">
+        <div class="form-group-row">
+            <div class="form-group-row-col">
+                <label for="platformId">Select Report Type</label>
+            </div>
+            <div class="form-group-row-col">
+                <p-select [options]="uploadDeliveryTypes" formControlName="uploadDeliveryType"
+                    placeholder="Select Report Type" id="uploadDeliveryType" name="uploadDeliveryType"
+                    [required]="true"></p-select>
+            </div>
+            @if (!uploadDeliveryTypeControl.pristine && uploadDeliveryTypeControl.errors) {
+                <div class="form-group-row-col validation-errors">
+                    @if (uploadDeliveryTypeControl.errors?.['required']) {
+                        <small id="uploadDeliveryType">Report type is
+                            required</small>
+                    }
+                </div>
+            }
         </div>
-        <div class="form-group-row-col">
-            <p-select [options]="uploadDeliveryTypes" formControlName="uploadDeliveryType"
-                placeholder="Select Report Type" id="uploadDeliveryType" name="uploadDeliveryType"
-                [required]="true"></p-select>
+        @if (currentUser.organizationType !== 'Platform') {
+            <div class="form-group-row">
+                <div class="form-group-row-col">
+                    <label for="platformId">Select Reporting Platform Name</label>
+                </div>
+                <div class="form-group-row-col">
+                    <p-select [options]="platformOptions" formControlName="platformId" placeholder="Select platform"
+                        id="platformId" name="platformId" [required]="true" [filter]="true" filterBy="label"></p-select>
+                </div>
+                @if (!platformIdControl.pristine && platformIdControl.errors) {
+                    <div class="form-group-row-col validation-errors">
+                        @if (platformIdControl.errors?.['required']) {
+                            <small id="requiredPlatformId">Platform name is
+                                required</small>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        <div class="form-group-row">
+            <div class="form-group-row-col">
+                <label for="platformId">Select Reporting Month</label>
+            </div>
+            <div class="form-group-row-col">
+                <p-select [options]="monthsOptions" formControlName="month" placeholder="Select month" id="month"
+                    name="month" [required]="true"></p-select>
+            </div>
+            @if (!monthControl.pristine && monthControl.errors) {
+                <div class="form-group-row-col validation-errors">
+                    @if (monthControl.errors?.['required']) {
+                        <small id="requiredPlatformId">Platform recipient is
+                            required</small>
+                    }
+                </div>
+            }
         </div>
-        <div class="form-group-row-col validation-errors"
-            *ngIf="!uploadDeliveryTypeControl.pristine && uploadDeliveryTypeControl.errors">
-            <small id="uploadDeliveryType" *ngIf="uploadDeliveryTypeControl.errors?.['required']">Report type is
-                required</small>
+        <div class="form-group-row upload-row">
+            <div class="form-group-row-col">
+                <label for="platformId">Upload Your Platform Data (.CSV File Only)</label>
+            </div>
+            <div class="form-group-row-col upload-container" [class.has-file]="uploadedFile?.name">
+                <app-upload-file #componentRef [extension]="'.csv'" [sizeLimit]="maxFileSize"
+                    (filesSelected)="onFileSelected($event, componentRef)"></app-upload-file>
+                <div class="file-name">{{uploadedFile?.name ||'No file selected'}}</div>
+                @if (uploadedFile?.name) {
+                    <button pButton class="p-button-transparent clean-btn" (click)="onClear()"
+                        icon="pi pi-times" size="small"></button>
+                }
+            </div>
+            @if (!fileControl.pristine && fileControl.errors) {
+                <div class="form-group-row-col validation-errors">
+                    @if (fileControl.errors?.['required']) {
+                        <small id="file-error-text">File is required</small>
+                    }
+                </div>
+            }
         </div>
-    </div>
-    <div class="form-group-row" *ngIf="currentUser.organizationType !== 'Platform'">
-        <div class="form-group-row-col">
-            <label for="platformId">Select Reporting Platform Name</label>
+        <div class="form-group-row actions">
+            <button [disabled]="myForm.invalid || isUploadStarted" pButton id="upload-btn" name="upload-btn"
+                (click)="onUpload()">Upload</button>
         </div>
-        <div class="form-group-row-col">
-            <p-select [options]="platformOptions" formControlName="platformId" placeholder="Select platform"
-                id="platformId" name="platformId" [required]="true" [filter]="true" filterBy="label"></p-select>
-        </div>
-        <div class="form-group-row-col validation-errors"
-            *ngIf="!platformIdControl.pristine && platformIdControl.errors">
-            <small id="requiredPlatformId" *ngIf="platformIdControl.errors?.['required']">Platform name is
-                required</small>
-        </div>
-    </div>
-
-    <div class="form-group-row">
-        <div class="form-group-row-col">
-            <label for="platformId">Select Reporting Month</label>
-        </div>
-        <div class="form-group-row-col">
-            <p-select [options]="monthsOptions" formControlName="month" placeholder="Select month" id="month"
-                name="month" [required]="true"></p-select>
-        </div>
-        <div class="form-group-row-col validation-errors" *ngIf="!monthControl.pristine && monthControl.errors">
-            <small id="requiredPlatformId" *ngIf="monthControl.errors?.['required']">Platform recipient is
-                required</small>
-        </div>
-    </div>
-
-    <div class="form-group-row upload-row">
-        <div class="form-group-row-col">
-            <label for="platformId">Upload Your Platform Data (.CSV File Only)</label>
-        </div>
-        <div class="form-group-row-col upload-container" [class.has-file]="uploadedFile?.name">
-            <app-upload-file #componentRef [extension]="'.csv'" [sizeLimit]="maxFileSize"
-                (filesSelected)="onFileSelected($event, componentRef)"></app-upload-file>
-            <div class="file-name">{{uploadedFile?.name ||'No file selected'}}</div>
-            <button pButton class="p-button-transparent clean-btn" (click)="onClear()" *ngIf="uploadedFile?.name"
-                icon="pi pi-times" size="small"></button>
-        </div>
-        <div class="form-group-row-col validation-errors" *ngIf="!fileControl.pristine && fileControl.errors">
-            <small id="file-error-text" *ngIf="fileControl.errors?.['required']">File is required</small>
-        </div>
-    </div>
-
-    <div class="form-group-row actions">
-        <button [disabled]="myForm.invalid || isUploadStarted" pButton id="upload-btn" name="upload-btn"
-            (click)="onUpload()">Upload</button>
-    </div>
-</form>
+    </form>
+}

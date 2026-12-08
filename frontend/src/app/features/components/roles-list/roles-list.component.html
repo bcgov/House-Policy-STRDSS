@@ -12,13 +12,15 @@
         </div>
     </div>
 
-    <div class="tile" *ngFor="let role of roles">
-        <a class="title" routerLink="/role/{{role.userRoleCd}}">
-            {{role.userRoleCd}}
-        </a>
-        <div class="description">{{role.userRoleNm}}</div>
-        <div class="actions">
-            <button pButton (click)="getRoleDetails(role.userRoleCd)">View Details</button>
+    @for (role of roles; track role.userRoleCd) {
+        <div class="tile">
+            <a class="title" routerLink="/role/{{role.userRoleCd}}">
+                {{role.userRoleCd}}
+            </a>
+            <div class="description">{{role.userRoleNm}}</div>
+            <div class="actions">
+                <button pButton (click)="getRoleDetails(role.userRoleCd)">View Details</button>
+            </div>
         </div>
-    </div>
+    }
 </div>

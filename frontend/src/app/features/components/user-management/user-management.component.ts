@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Select, SelectModule } from 'primeng/select';
 import { DropdownOption } from '../../../common/models/dropdown-option';
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { RequestAccessService } from '../../../common/services/request-access.service';
@@ -27,7 +27,7 @@ import { OrganizationService } from '../../../common/services/organization.servi
   imports: [
     ReactiveFormsModule,
     FormsModule,
-    CommonModule,
+    NgClass,
     SelectModule,
     TableModule,
     ButtonModule,

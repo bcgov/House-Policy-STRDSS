@@ -7,7 +7,7 @@ import { UserDataService } from '../../../common/services/user-data.service';
 import { GlobalLoaderService } from '../../../common/services/global-loader.service';
 import { forkJoin } from 'rxjs';
 import { RegistrationService } from '../../../common/services/registration.service';
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -24,7 +24,7 @@ import { TableModule } from 'primeng/table';
     ButtonModule,
     PaginatorModule,
     SelectModule,
-    CommonModule,
+    DatePipe,
     RouterModule,
     CardModule,
     ReactiveFormsModule,

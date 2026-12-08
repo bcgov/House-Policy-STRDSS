@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -16,7 +16,7 @@ import { Platform } from '../../../../common/models/platform';
     TagModule,
     ButtonModule,
     RouterModule,
-    CommonModule,
+    DatePipe,
   ],
   templateUrl: './view-platform.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

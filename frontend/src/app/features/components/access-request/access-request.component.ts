@@ -5,7 +5,7 @@ import { SelectModule } from 'primeng/select';
 import { MessageModule } from 'primeng/message';
 import { DropdownOption } from '../../../common/models/dropdown-option';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { InputTextModule } from 'primeng/inputtext';
 import { RequestAccessService } from '../../../common/services/request-access.service';
 import { AccessRequest } from '../../../common/models/access-request';
@@ -20,7 +20,7 @@ import { ToastMessageOptions } from 'primeng/api';
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    CommonModule,
+    NgClass,
     CardModule,
     ButtonModule,
     SelectModule,

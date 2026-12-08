@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -14,7 +14,7 @@ import { Platform, SubPlatform, UpdatePlatform, UpdateSubPlatform } from '../../
 @Component({
   selector: 'app-edit-sub-platform',
   standalone: true,
-  imports: [CommonModule,
+  imports: [NgClass,
     InputTextModule,
     SelectModule,
     FormsModule,

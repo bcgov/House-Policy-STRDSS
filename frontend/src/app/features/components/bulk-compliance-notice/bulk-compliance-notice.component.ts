@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { environment } from '../../../../environments/environment';
@@ -25,7 +24,6 @@ import { EditorModule, EditorTextChangeEvent } from 'primeng/editor';
   selector: 'app-bulk-compliance-notice',
   standalone: true,
   imports: [
-    CommonModule,
     ButtonModule,
     TableModule,
     PanelModule,

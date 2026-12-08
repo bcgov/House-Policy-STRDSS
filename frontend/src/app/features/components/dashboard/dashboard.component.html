@@ -2,72 +2,110 @@
     [attr.aria-busy]="isDashboardCardsPending ? 'true' : 'false'">
     <h2 id="dashboard-home-heading">Home</h2>
     <div class="cards" role="region" aria-label="Main tasks">
-        <ng-container *ngIf="isDashboardCardsPending">
-            <div class="dashboard-card dashboard-card--skeleton" *ngFor="let _ of skeletonCardPlaceholders"
-                aria-hidden="true">
-                <div class="skeleton-line skeleton-line--header"></div>
-                <div class="skeleton-line skeleton-line--body"></div>
-                <div class="skeleton-line skeleton-line--body short"></div>
-                <div class="skeleton-line skeleton-line--action"></div>
-            </div>
-        </ng-container>
-        <ng-container *ngIf="!isDashboardCardsPending">
-            <div class="dashboard-card" *ngFor="let card of cardSectionsToDisplay.main" [id]="card.boxId">
-                <div class="card-header">{{card.title}}</div>
-                <div class="card-content">{{card.description}}
-                    <div *ngIf="card.isComingSoon" class="card-warning">(COMING SOON)</div>
+        @if (isDashboardCardsPending) {
+            @for (_ of skeletonCardPlaceholders; track $index) {
+                <div class="dashboard-card dashboard-card--skeleton"
+                    aria-hidden="true">
+                    <div class="skeleton-line skeleton-line--header"></div>
+                    <div class="skeleton-line skeleton-line--body"></div>
+                    <div class="skeleton-line skeleton-line--body short"></div>
+                    <div class="skeleton-line skeleton-line--action"></div>
                 </div>
-                <div class="card-actions">
-                    <button pButton [disabled]="card.isButtonDisabled" [id]="card.buttonId" (click)="navigateTo(card.route)">
-                        <span class="icon {{card.buttonIcon}}" *ngIf="card.buttonIcon"></span>
-                        {{card.buttonText}}
-                    </button>
+            }
+        }
+        @if (!isDashboardCardsPending) {
+            @for (card of cardSectionsToDisplay.main; track card.boxId) {
+                <div class="dashboard-card" [id]="card.boxId">
+                    <div class="card-header">{{card.title}}</div>
+                    <div class="card-content">{{card.description}}
+                        @if (card.isComingSoon) {
+                            <div class="card-warning">(COMING SOON)</div>
+                        }
+                    </div>
+                    <div class="card-actions">
+                        <button pButton [disabled]="card.isButtonDisabled" [id]="card.buttonId" (click)="navigateTo(card.route)">
+                            @if (card.buttonIcon) {
+                                <span class="icon {{card.buttonIcon}}"></span>
+                            }
+                            {{card.buttonText}}
+                        </button>
+                    </div>
                 </div>
-            </div>
-        </ng-container>
+            }
+        }
     </div>
-    <h2 *ngIf="cardSectionsToDisplay.admin.length">Administration Tools</h2>
-    <div *ngIf="cardSectionsToDisplay.admin.length" class="cards">
-        <div class="dashboard-card" *ngFor="let card of cardSectionsToDisplay.admin" [id]="card.boxId">
-            <div class="card-header">{{card.title}}</div>
-            <div class="card-content">{{card.description}}
-                <div *ngIf="card.isComingSoon" class="card-warning">(COMING SOON)</div>
-            </div>
-            <div class="card-actions">
-                <button pButton [disabled]="card.isButtonDisabled" [id]="card.buttonId" (click)="navigateTo(card.route)">
-                    <span class="icon {{card.buttonIcon}}" *ngIf="card.buttonIcon"></span>
-                    {{card.buttonText}}</button>
-            </div>
+    @if (cardSectionsToDisplay.admin.length) {
+        <h2>Administration Tools</h2>
+    }
+    @if (cardSectionsToDisplay.admin.length) {
+        <div class="cards">
+            @for (card of cardSectionsToDisplay.admin; track card.boxId) {
+                <div class="dashboard-card" [id]="card.boxId">
+                    <div class="card-header">{{card.title}}</div>
+                    <div class="card-content">{{card.description}}
+                        @if (card.isComingSoon) {
+                            <div class="card-warning">(COMING SOON)</div>
+                        }
+                    </div>
+                    <div class="card-actions">
+                        <button pButton [disabled]="card.isButtonDisabled" [id]="card.buttonId" (click)="navigateTo(card.route)">
+                            @if (card.buttonIcon) {
+                                <span class="icon {{card.buttonIcon}}"></span>
+                            }
+                            {{card.buttonText}}</button>
+                    </div>
+                </div>
+            }
         </div>
-    </div>
-    <h2 *ngIf="cardSectionsToDisplay.forms.length">Forms</h2>
-    <div *ngIf="cardSectionsToDisplay.forms.length" class="cards">
-        <div class="dashboard-card" *ngFor="let card of cardSectionsToDisplay.forms" [id]="card.boxId">
-            <div class="card-header">{{card.title}}</div>
-            <div class="card-content">{{card.description}}
-                <div *ngIf="card.isComingSoon" class="card-warning">(COMING SOON)</div>
-            </div>
-            <div class="card-actions">
-                <button pButton [disabled]="card.isButtonDisabled" [id]="card.buttonId" (click)="navigateTo(card.route)">
-                    <span class="icon {{card.buttonIcon}}" *ngIf="card.buttonIcon"></span>
-                    {{card.buttonText}}
-                </button>
-            </div>
+    }
+    @if (cardSectionsToDisplay.forms.length) {
+        <h2>Forms</h2>
+    }
+    @if (cardSectionsToDisplay.forms.length) {
+        <div class="cards">
+            @for (card of cardSectionsToDisplay.forms; track card.boxId) {
+                <div class="dashboard-card" [id]="card.boxId">
+                    <div class="card-header">{{card.title}}</div>
+                    <div class="card-content">{{card.description}}
+                        @if (card.isComingSoon) {
+                            <div class="card-warning">(COMING SOON)</div>
+                        }
+                    </div>
+                    <div class="card-actions">
+                        <button pButton [disabled]="card.isButtonDisabled" [id]="card.buttonId" (click)="navigateTo(card.route)">
+                            @if (card.buttonIcon) {
+                                <span class="icon {{card.buttonIcon}}"></span>
+                            }
+                            {{card.buttonText}}
+                        </button>
+                    </div>
+                </div>
+            }
         </div>
-    </div>
-    <h2 *ngIf="cardSectionsToDisplay.info.length">Information and Support</h2>
-    <div *ngIf="cardSectionsToDisplay.info.length" class="cards">
-        <div class="dashboard-card" *ngFor="let card of cardSectionsToDisplay.info" [id]="card.boxId">
-            <div class="card-header">{{card.title}}</div>
-            <div class="card-content">{{card.description}}
-                <div *ngIf="card.isComingSoon" class="card-warning">(COMING SOON)</div>
-            </div>
-            <div class="card-actions">
-                <button pButton [disabled]="card.isButtonDisabled" [id]="card.buttonId" (click)="navigateTo(card.route)">
-                    <span class="icon {{card.buttonIcon}}" *ngIf="card.buttonIcon"></span>
-                    {{card.buttonText}}
-                </button>
-            </div>
+    }
+    @if (cardSectionsToDisplay.info.length) {
+        <h2>Information and Support</h2>
+    }
+    @if (cardSectionsToDisplay.info.length) {
+        <div class="cards">
+            @for (card of cardSectionsToDisplay.info; track card.boxId) {
+                <div class="dashboard-card" [id]="card.boxId">
+                    <div class="card-header">{{card.title}}</div>
+                    <div class="card-content">{{card.description}}
+                        @if (card.isComingSoon) {
+                            <div class="card-warning">(COMING SOON)</div>
+                        }
+                    </div>
+                    <div class="card-actions">
+                        <button pButton [disabled]="card.isButtonDisabled" [id]="card.buttonId" (click)="navigateTo(card.route)">
+                            @if (card.buttonIcon) {
+                                <span class="icon {{card.buttonIcon}}"></span>
+                            }
+                            {{card.buttonText}}
+                        </button>
+                    </div>
+                </div>
+            }
         </div>
-    </div>
+    }
 </section>

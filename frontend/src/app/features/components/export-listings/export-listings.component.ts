@@ -3,7 +3,7 @@ import { RadioButtonModule } from 'primeng/radiobutton';
 import { ErrorHandlingService } from '../../../common/services/error-handling.service';
 import { GlobalLoaderService } from '../../../common/services/global-loader.service';
 import { ButtonModule } from 'primeng/button';
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ListingDataService } from '../../../common/services/listing-data.service';
 import { ExportJurisdiction } from '../../../common/models/export-listing';
@@ -15,7 +15,7 @@ import { formatDate } from '@angular/common';
   imports: [
     RadioButtonModule,
     ButtonModule,
-    CommonModule,
+    DatePipe,
     FormsModule,
   ],
   templateUrl: './export-listings.component.html',

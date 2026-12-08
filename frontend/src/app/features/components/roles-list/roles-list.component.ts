@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -9,7 +8,6 @@ import { UserRole } from '../../../common/models/user-role';
   selector: 'app-roles-list',
   standalone: true,
   imports: [RouterModule,
-    CommonModule,
     ButtonModule
   ],
   templateUrl: './roles-list.component.html',

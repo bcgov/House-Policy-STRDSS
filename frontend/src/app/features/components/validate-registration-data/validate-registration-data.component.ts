@@ -3,7 +3,6 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { DropdownOption } from '../../../common/models/dropdown-option';
-import { CommonModule } from '@angular/common';
 import { DelistingService } from '../../../common/services/delisting.service';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
@@ -22,7 +21,6 @@ import { RegistrationService } from '../../../common/services/registration.servi
     ReactiveFormsModule,
     SelectModule,
     ButtonModule,
-    CommonModule,
     ToastModule,
     UploadFileComponent,
   ],

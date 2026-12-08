@@ -1,18 +1,15 @@
-<div *ngIf="!!dateLastUpdated;then info else warn">
-</div>
-<ng-template #info>
+@if (!!dateLastUpdated) {
     <div class="message info">
         <i class="pi pi-info-circle"></i>
         <strong class="message-text">Data last updated on {{dateLastUpdated
-            | date: 'yyyy-MM-dd'}}</strong>
+                | date: 'yyyy-MM-dd'}}</strong>
     </div>
-</ng-template>
-<ng-template #warn>
+} @else {
     <div class="message warn">
         <i class="pi pi-times-circle"></i>
         <strong class="message-text">There is No Listing Data Available in Your Jurisdiction.</strong>
     </div>
-</ng-template>
+}
 
 <h2>Download Listing Data</h2>
 <h4>Download listings as .CSV file</h4>
@@ -20,16 +17,20 @@
 <div class="card">
     <div class="header">Select Jurisdiction to Download Listing Data</div>
     <div class="content">
-        <div class="row" *ngFor="let item of jurisdictions; let i=index">
-            <p-radioButton name="jurisdiction-radio" [value]="item.rentalListingExtractId" 
-                [(ngModel)]="selectedJurisdiction" inputId="disabled-radio_{{i}}">
-            </p-radioButton>
-            <label for="disabled-radio_{{i}}" class="radio-label">{{item.rentalListingExtractNm}}</label>
-        </div>
+        @for (item of jurisdictions; track item.rentalListingExtractId; let i = $index) {
+            <div class="row">
+                <p-radioButton name="jurisdiction-radio" [value]="item.rentalListingExtractId"
+                    [(ngModel)]="selectedJurisdiction" inputId="disabled-radio_{{i}}">
+                </p-radioButton>
+                <label for="disabled-radio_{{i}}" class="radio-label">{{item.rentalListingExtractNm}}</label>
+            </div>
+        }
 
-        <div class="row" *ngIf="!jurisdictions.length">
-            <strong>No Jurisdictions available</strong>
-        </div>
+        @if (!jurisdictions.length) {
+            <div class="row">
+                <strong>No Jurisdictions available</strong>
+            </div>
+        }
     </div>
 </div>
 

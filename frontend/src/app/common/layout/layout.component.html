@@ -7,20 +7,21 @@
             </div>
         </div>
         <div class="user-container-slot">
-            <div class="user-container" *ngIf="userDataService.currentUser; else userHeaderPlaceholder">
-                <span class="user-display-name">{{userDataService.currentUser.displayName || 'Unknown User'}}</span>
-                <button aria-label="Toggle dropdown to logout"
-                    pButton class="do-not-print-it" icon="pi pi-angle-down" (click)="op.toggle($event)"></button>
-                <p-popover #op>
-                    <button pButton [iconPos]="'right'" aria-label="Log out" class="p-button-transparent"
-                        icon="pi pi-sign-out" (click)="logout()">Logout</button>
-                </p-popover>
-            </div>
-            <ng-template #userHeaderPlaceholder>
+            @if (userDataService.currentUser) {
+                <div class="user-container">
+                    <span class="user-display-name">{{userDataService.currentUser.displayName || 'Unknown User'}}</span>
+                    <button aria-label="Toggle dropdown to logout"
+                        pButton class="do-not-print-it" icon="pi pi-angle-down" (click)="op.toggle($event)"></button>
+                    <p-popover #op>
+                        <button pButton [iconPos]="'right'" aria-label="Log out" class="p-button-transparent"
+                            icon="pi pi-sign-out" (click)="logout()">Logout</button>
+                    </p-popover>
+                </div>
+            } @else {
                 <div class="user-container user-container--placeholder" aria-busy="true">
                     <span class="user-container-placeholder-text">Loading&hellip;</span>
                 </div>
-            </ng-template>
+            }
         </div>
     </div>
     <div class="header-menu do-not-print-it">

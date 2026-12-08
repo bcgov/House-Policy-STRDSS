@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@
 import { PanelModule } from 'primeng/panel';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ListingDataService } from '../../../../common/services/listing-data.service';
 import { ListingAddressCandidate, ListingDetails } from '../../../../common/models/listing-details';
@@ -31,7 +31,7 @@ import { tap } from 'rxjs';
   selector: 'app-listing-details',
   standalone: true,
   imports: [
-    CommonModule,
+    DatePipe,
     FormsModule,
     ButtonModule,
     CheckboxModule,

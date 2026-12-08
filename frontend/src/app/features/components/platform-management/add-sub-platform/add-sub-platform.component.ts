@@ -8,14 +8,14 @@ import { RadioButtonModule } from 'primeng/radiobutton';
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-add-sub-platform',
   standalone: true,
   imports: [
-    CommonModule,
+    NgClass,
     InputTextModule,
     SelectModule,
     FormsModule,

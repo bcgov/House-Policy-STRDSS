@@ -1,14 +1,16 @@
 <div class="title">Send Notice of Non-Compliance</div>
-<div *ngFor="let message of messages">
-    <p-message [severity]="$any(message.severity)" [closable]="message.closable">
-        <ng-template pTemplate>
-            <div class="p-message-wrapper">
-                <span class="p-message-summary">{{ message.summary }}</span>
-                <div class="p-message-detail">{{ message.detail }}</div>
-            </div>
-        </ng-template>
-    </p-message>
-</div>
+@for (message of messages; track $index) {
+    <div>
+        <p-message [severity]="$any(message.severity)" [closable]="message.closable">
+            <ng-template pTemplate>
+                <div class="p-message-wrapper">
+                    <span class="p-message-summary">{{ message.summary }}</span>
+                    <div class="p-message-detail">{{ message.detail }}</div>
+                </div>
+            </ng-template>
+        </p-message>
+    </div>
+}
 <div class="sub-title">Complete the following fields to send a Notice of Non-Compliance with a local
     government short-term rental (STR) business licence requirement to an STR Host and Platform Representative. All
     fields are required except where stated.</div>
@@ -22,11 +24,14 @@
             <p-select [options]="platformOptions" formControlName="platformId" placeholder="Select platform"
                 id="platformId" name="platformId" [required]="true" [filter]="true" filterBy="label"></p-select>
         </div>
-        <div class="form-group-row-col validation-errors"
-            *ngIf="!platformIdControl.pristine && platformIdControl.errors">
-            <small id="requiredPlatformId" *ngIf="platformIdControl.errors?.['required']">Platform recipient is
-                required</small>
-        </div>
+        @if (!platformIdControl.pristine && platformIdControl.errors) {
+            <div class="form-group-row-col validation-errors">
+                @if (platformIdControl.errors?.['required']) {
+                    <small id="requiredPlatformId">Platform recipient is
+                        required</small>
+                }
+            </div>
+        }
     </div>
 
     <div class="form-group-row">
@@ -41,12 +46,18 @@
             <input type="text" placeholder="Enter email address" pInputText formControlName="hostEmail" id="hostEmail"
                 name="hostEmail" />
         </div>
-        <div class="form-group-row-col validation-errors" *ngIf="!hostEmailControl.pristine && hostEmailControl.errors">
-            <small id="invalidEmail" *ngIf="hostEmailControl.errors?.['email']">Please make sure the email format
-                you have entered is correct</small>
-            <small id="requiredEmail" *ngIf="hostEmailControl.errors?.['required']">Host’s Email Address is
-                required</small>
-        </div>
+        @if (!hostEmailControl.pristine && hostEmailControl.errors) {
+            <div class="form-group-row-col validation-errors">
+                @if (hostEmailControl.errors?.['email']) {
+                    <small id="invalidEmail">Please make sure the email format
+                        you have entered is correct</small>
+                }
+                @if (hostEmailControl.errors?.['required']) {
+                    <small id="requiredEmail">Host’s Email Address is
+                        required</small>
+                }
+            </div>
+        }
     </div>
 
     <div class="form-group-row">
@@ -68,12 +79,17 @@
             <input class="long-text-field" type="text" placeholder="Enter URL beginning with http…" pInputText
                 formControlName="listingUrl" id="listingUrl" name="listingUrl" required />
         </div>
-        <div class="form-group-row-col validation-errors"
-            *ngIf="!listingUrlControl.pristine && listingUrlControl.errors">
-            <small id="invalidUrl" *ngIf="listingUrlControl.errors?.['invalidUrl']">Please make sure the URL format that
-                you have entered is correct</small>
-            <small id="requiredUrl" *ngIf="listingUrlControl.errors?.['required']">Listing URL is required</small>
-        </div>
+        @if (!listingUrlControl.pristine && listingUrlControl.errors) {
+            <div class="form-group-row-col validation-errors">
+                @if (listingUrlControl.errors?.['invalidUrl']) {
+                    <small id="invalidUrl">Please make sure the URL format that
+                        you have entered is correct</small>
+                }
+                @if (listingUrlControl.errors?.['required']) {
+                    <small id="requiredUrl">Listing URL is required</small>
+                }
+            </div>
+        }
     </div>
 
     <div class="form-group-row">
@@ -97,15 +113,20 @@
             <input type="text" placeholder="Enter Email" pInputText formControlName="LgContactEmail" id="LgContactEmail"
                 name="LgContactEmail" required />
         </div>
-        <div class="form-group-row-col validation-errors"
-            *ngIf="!lgContactEmailControl.pristine && lgContactEmailControl.errors">
-            <small id="invalidLgContactEmail" *ngIf="lgContactEmailControl.errors?.['email']">Please make sure the email
-                format
-                you have entered is correct</small>
-            <small id="requiredLgContactEmail" *ngIf="lgContactEmailControl.errors?.['required']">Local Government’s
-                Email Address is
-                required</small>
-        </div>
+        @if (!lgContactEmailControl.pristine && lgContactEmailControl.errors) {
+            <div class="form-group-row-col validation-errors">
+                @if (lgContactEmailControl.errors?.['email']) {
+                    <small id="invalidLgContactEmail">Please make sure the email
+                        format
+                        you have entered is correct</small>
+                }
+                @if (lgContactEmailControl.errors?.['required']) {
+                    <small id="requiredLgContactEmail">Local Government’s
+                        Email Address is
+                        required</small>
+                }
+            </div>
+        }
     </div>
 
     <div class="form-group-row">
@@ -118,11 +139,15 @@
             <textarea formControlName="ccList" placeholder="Enter email address" rows="1" cols="20" pTextarea
                 id="ccList" name="ccList"></textarea>
         </div>
-        <div class="form-group-row-col validation-errors" *ngIf="!ccListControl.pristine && ccListControl.errors">
-            <small id="invalidCcList" *ngIf="ccListControl.errors?.['invalidEmailList']">Please make sure the email
-                format
-                you have entered is correct</small>
-        </div>
+        @if (!ccListControl.pristine && ccListControl.errors) {
+            <div class="form-group-row-col validation-errors">
+                @if (ccListControl.errors?.['invalidEmailList']) {
+                    <small id="invalidCcList">Please make sure the email
+                        format
+                        you have entered is correct</small>
+                }
+            </div>
+        }
     </div>
 
     <button type="submit" id="form-preview-btn" pButton pRipple [disabled]="!myForm.valid" label="Review"></button>

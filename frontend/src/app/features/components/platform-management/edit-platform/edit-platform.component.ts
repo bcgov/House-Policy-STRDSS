@@ -8,7 +8,7 @@ import { RadioButtonModule } from 'primeng/radiobutton';
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { Platform, UpdatePlatform } from '../../../../common/models/platform';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -16,7 +16,7 @@ import { ActivatedRoute, Router } from '@angular/router';
   selector: 'app-edit-platform',
   standalone: true,
   imports: [
-    CommonModule,
+    NgClass,
     InputTextModule,
     SelectModule,
     FormsModule,

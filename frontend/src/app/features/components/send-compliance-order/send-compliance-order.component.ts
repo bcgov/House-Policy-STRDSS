@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -25,7 +24,6 @@ import { EditorModule, EditorTextChangeEvent } from 'primeng/editor';
   selector: 'app-send-compliance-order',
   standalone: true,
   imports: [
-    CommonModule,
     TooltipModule,
     ButtonModule,
     TableModule,

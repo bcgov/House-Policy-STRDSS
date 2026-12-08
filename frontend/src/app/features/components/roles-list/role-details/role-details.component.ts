@@ -1,6 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UserPermission, UserPermissionSelectable, UserRole } from '../../../../common/models/user-role';
-import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RolesService } from '../../../../common/services/roles.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -18,7 +17,6 @@ import { ErrorHandlingService } from '../../../../common/services/error-handling
   standalone: true,
   imports: [
     CheckboxModule,
-    CommonModule,
     FormsModule,
     ButtonModule,
     InputTextModule,

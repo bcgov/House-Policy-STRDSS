@@ -467,6 +467,7 @@ namespace StrDss.Data.Repositories
                             LastActionNm = Value<string>("last_action_nm"), LastActionDtm = ReadNullableDateTime(reader, "last_action_dtm"),
                             LatestReportPeriodYm = Value<DateOnly>("latest_report_period_ym"), BusinessLicenceId = ReadNullableInt64(reader, "business_licence_id"),
                             BusinessLicenceExpiryDt = ReadNullableDateOnly(reader, "business_licence_expiry_dt"), LicenceStatusType = Value<string>("licence_status_type"),
+                            HasLgBusinessLicences = Value<bool>("has_lg_business_licences"),
                             AnchorRentalListingId = Value<long>("anchor_rental_listing_id")
                         });
                     }
@@ -576,6 +577,7 @@ namespace StrDss.Data.Repositories
                     IsChangedBusinessLicence = Value<bool>("is_changed_business_licence"),
                     BusinessLicenceId = ReadNullableInt64(reader, "business_licence_id"),
                     LicenceStatusType = Value<string>("licence_status_type"),
+                    HasLgBusinessLicences = Value<bool>("has_lg_business_licences"),
                     LastActionNm = Value<string>("last_action_nm"),
                     LastActionDtm = ReadNullableDateTime(reader, "last_action_dtm"),
                     PlatformListingNo = Value<string>("platform_listing_no"),

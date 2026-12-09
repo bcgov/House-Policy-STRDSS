@@ -28,6 +28,7 @@ namespace StrDss.Model.RentalReportDtos
         public long? BusinessLicenceId { get; set; }
         public DateOnly? BusinessLicenceExpiryDt { get; set; }
         public string? LicenceStatusType { get; set; }
+        public bool? HasLgBusinessLicences { get; set; }
         public bool? IsLgTransferred { get; set; }
         public bool? IsTakenDown { get; set; }
         public string? BcRegistryNo { get; set; }

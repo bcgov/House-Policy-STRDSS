@@ -29,7 +29,7 @@ WITH filtered AS (
         dpa.match_score_amt, dpa.is_match_verified, dpa.is_match_corrected, drl.is_changed_address, drl.is_changed_business_licence,
         drl.platform_listing_no, drl.platform_listing_url, offering.organization_nm offering_organization_nm, drl.listing_status_type,
         drl.takedown_reason, drl.is_lg_transferred, drl.is_taken_down,
-        sm.business_licence_digits, sm.primary_host_full_nm
+        sm.business_licence_digits, sm.primary_host_full_nm, lg.organization_id lg_organization_id
  FROM dss_rental_listing drl
  LEFT JOIN dss_rental_listing_summary sm ON sm.rental_listing_id = drl.rental_listing_id
  LEFT JOIN dss_physical_address dpa ON dpa.physical_address_id = drl.locating_physical_address_id
@@ -58,8 +58,8 @@ WITH filtered AS (
             };
             // ASC NULLS FIRST / DESC NULLS LAST. `{column} IS NULL` sorted ascending forced nulls last in both directions.
             var sort = string.Equals(direction, "asc", StringComparison.OrdinalIgnoreCase) ? "ASC NULLS FIRST" : "DESC NULLS LAST";
-            return $" SELECT * FROM grouped ORDER BY {column} {sort}, bc_registry_no NULLS LAST, match_address_txt NULLS LAST, anchor_rental_listing_id" +
-                (pageSize > 0 ? " LIMIT @page_size OFFSET @page_offset" : "");
+            return $" SELECT p.*, EXISTS (SELECT 1 FROM dss_business_licence bl_check WHERE bl_check.providing_organization_id = p.lg_organization_id) AS has_lg_business_licences FROM (SELECT * FROM grouped ORDER BY {column} {sort}, bc_registry_no NULLS LAST, match_address_txt NULLS LAST, anchor_rental_listing_id" +
+                (pageSize > 0 ? " LIMIT @page_size OFFSET @page_offset" : "") + ") p";
         }
 
         internal static string HostMultipleProperties(bool limitToCurrentLocalGovernment)
@@ -95,7 +95,8 @@ HAVING count(*) > 1";
         (array_agg(last_action_nm ORDER BY last_action_dtm DESC NULLS LAST, latest_report_period_ym DESC NULLS LAST, rental_listing_id))[1] last_action_nm, max(last_action_dtm) last_action_dtm,
         (array_agg(business_licence_id ORDER BY last_action_dtm DESC NULLS LAST, latest_report_period_ym DESC NULLS LAST, rental_listing_id))[1] business_licence_id,
         (array_agg(business_licence_expiry_dt ORDER BY last_action_dtm DESC NULLS LAST, latest_report_period_ym DESC NULLS LAST, rental_listing_id))[1] business_licence_expiry_dt,
-        (array_agg(licence_status_type ORDER BY last_action_dtm DESC NULLS LAST, latest_report_period_ym DESC NULLS LAST, rental_listing_id))[1] licence_status_type
+        (array_agg(licence_status_type ORDER BY last_action_dtm DESC NULLS LAST, latest_report_period_ym DESC NULLS LAST, rental_listing_id))[1] licence_status_type,
+        (array_agg(lg_organization_id ORDER BY last_action_dtm DESC NULLS LAST, latest_report_period_ym DESC NULLS LAST, rental_listing_id))[1] lg_organization_id
  FROM normalized WHERE bc_registry_no IS NOT NULL GROUP BY bc_registry_no
  UNION ALL
  SELECT count(*)::integer, NULL::text, (array_agg(effective_host_nm ORDER BY last_action_dtm DESC NULLS LAST, latest_report_period_ym DESC NULLS LAST, rental_listing_id))[1],
@@ -107,7 +108,8 @@ HAVING count(*) > 1";
         (array_agg(last_action_nm ORDER BY last_action_dtm DESC NULLS LAST, latest_report_period_ym DESC NULLS LAST, rental_listing_id))[1], max(last_action_dtm),
         (array_agg(business_licence_id ORDER BY last_action_dtm DESC NULLS LAST, latest_report_period_ym DESC NULLS LAST, rental_listing_id))[1],
         (array_agg(business_licence_expiry_dt ORDER BY last_action_dtm DESC NULLS LAST, latest_report_period_ym DESC NULLS LAST, rental_listing_id))[1],
-        (array_agg(licence_status_type ORDER BY last_action_dtm DESC NULLS LAST, latest_report_period_ym DESC NULLS LAST, rental_listing_id))[1]
+        (array_agg(licence_status_type ORDER BY last_action_dtm DESC NULLS LAST, latest_report_period_ym DESC NULLS LAST, rental_listing_id))[1],
+        (array_agg(lg_organization_id ORDER BY last_action_dtm DESC NULLS LAST, latest_report_period_ym DESC NULLS LAST, rental_listing_id))[1]
  FROM normalized WHERE bc_registry_no IS NULL GROUP BY match_address_txt, match_unit_no, effective_host_nm, business_licence_digits
 )";
 
@@ -126,7 +128,8 @@ HAVING count(*) > 1";
         is_match_verified, is_match_corrected, is_changed_address, nights_booked_qty, listing_business_licence_no,
         matched_business_licence_no, is_changed_business_licence, business_licence_id, licence_status_type,
         last_action_nm, last_action_dtm, platform_listing_no, platform_listing_url, offering_organization_nm,
-        listing_status_type, takedown_reason, is_lg_transferred, is_taken_down
+        listing_status_type, takedown_reason, is_lg_transferred, is_taken_down,
+        EXISTS (SELECT 1 FROM dss_business_licence bl_check WHERE bl_check.providing_organization_id = lg_organization_id) AS has_lg_business_licences
  FROM normalized
  WHERE ";
     }

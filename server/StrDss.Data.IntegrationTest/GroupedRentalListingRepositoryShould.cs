@@ -258,4 +258,46 @@ public class GroupedRentalListingRepositoryShould : RentalListingQueryTestBase
         Assert.Contains(groups.SourceList, x => x.LastActionDtm.HasValue);
         Assert.DoesNotContain(groups.SourceList, x => x.LastActionDtm == DateTime.MinValue);
     }
+
+    [Fact]
+    public async Task GroupedQueries_ExposeHasLgBusinessLicencesOnParentAndChildRows()
+    {
+        await using var context = CreateDbContext();
+        var repository = CreateRepository(context);
+        var lgsWithLicences = (await context.DssBusinessLicences.AsNoTracking()
+            .Select(x => x.ProvidingOrganizationId)
+            .Distinct()
+            .ToListAsync()).ToHashSet();
+
+        var groups = await Groups(repository, new(), pageSize: 0);
+        Assert.NotEmpty(groups.SourceList);
+
+        foreach (var group in groups.SourceList.Take(25))
+        {
+            var anchorLgId = await (
+                from rl in context.DssRentalListings.AsNoTracking()
+                join pa in context.DssPhysicalAddresses.AsNoTracking() on rl.LocatingPhysicalAddressId equals pa.PhysicalAddressId
+                join lgs in context.DssOrganizations.AsNoTracking() on pa.ContainingOrganizationId equals lgs.OrganizationId
+                where rl.RentalListingId == group.AnchorRentalListingId && pa.MatchScoreAmt > 1
+                select lgs.ManagingOrganizationId
+            ).FirstOrDefaultAsync();
+
+            var expectedHasLgLicences = anchorLgId.HasValue && lgsWithLicences.Contains(anchorLgId.Value);
+            Assert.Equal(expectedHasLgLicences, group.HasLgBusinessLicences);
+
+            var children = await Children(repository, new(), group.BcRegistryNo, group.MatchAddressTxt,
+                group.MatchUnitNo, group.EffectiveHostNm, group.EffectiveBusinessLicenceNo);
+            Assert.NotEmpty(children);
+            Assert.All(children, child => Assert.Equal(group.HasLgBusinessLicences, child.HasLgBusinessLicences));
+
+            if (!group.HasLgBusinessLicences)
+            {
+                Assert.Null(group.LicenceStatusType);
+            }
+            else if (group.LicenceStatusType == "ISSUED")
+            {
+                Assert.True(group.HasLgBusinessLicences);
+            }
+        }
+    }
 }

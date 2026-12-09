@@ -202,9 +202,9 @@
                         </span>
                     </td>
                     <td>
-                        <span [class.invalid-bl]="row.licenceStatusType !== 'ISSUED'">
+                        <span [class.invalid-bl]="row.hasLgBusinessLicences && row.licenceStatusType !== 'ISSUED'">
                             {{ row.businessLicenceNo }}
-                            @if (row.licenceStatusType !== 'ISSUED') {
+                            @if (row.hasLgBusinessLicences && row.licenceStatusType !== 'ISSUED') {
                                 <i class="pi pi-info-circle" pTooltip="May Not Have a Valid Business Licence"></i>
                             }
                         </span>
@@ -309,9 +309,9 @@
                                             </td>
                                             <td>
                                                 <div class="bl-matched-col">
-                                                    <span [class.invalid-bl]="listing.licenceStatusType !== 'ISSUED'">
+                                                    <span [class.invalid-bl]="listing.hasLgBusinessLicences && listing.licenceStatusType !== 'ISSUED'">
                                                         {{ listing.businessLicenceNoMatched || '-' }}
-                                                        @if (listing.licenceStatusType !== 'ISSUED') {
+                                                        @if (listing.hasLgBusinessLicences && listing.licenceStatusType !== 'ISSUED') {
                                                             <i class="pi pi-info-circle"
                                                                 [pTooltip]="listing.businessLicenceId?'Business Licence May Be Expired, Suspended or Cancelled':'No Business Licence Match Found'"></i>
                                                         }

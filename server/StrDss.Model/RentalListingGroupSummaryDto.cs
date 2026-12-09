@@ -25,6 +25,7 @@ namespace StrDss.Model
         public long? BusinessLicenceId { get; set; }
         public DateOnly? BusinessLicenceExpiryDt { get; set; }
         public string? LicenceStatusType { get; set; }
+        public bool HasLgBusinessLicences { get; set; }
         public bool HasMultipleProperties { get; set; }
         /// <summary>
         /// RentalListingId of the anchor (latest LastActionDtm / LatestReportPeriodYm) row in the group.

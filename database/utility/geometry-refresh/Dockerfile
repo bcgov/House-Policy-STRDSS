@@ -9,8 +9,9 @@ RUN apt-get update \
 WORKDIR /app
 COPY refresh.sh patch.sh /app/
 COPY sql/ /app/sql/
+COPY tests/ /app/tests/
 # Normalise line endings in case the files were checked out on Windows with CRLF
-RUN sed -i 's/\r$//' /app/refresh.sh /app/patch.sh /app/sql/*.sql && chmod +x /app/refresh.sh /app/patch.sh
+RUN sed -i 's/\r$//' /app/refresh.sh /app/patch.sh /app/sql/*.sql /app/tests/*.sh && chmod +x /app/refresh.sh /app/patch.sh /app/tests/*.sh
 
 # The page's steps require the psql client encoding to match the generated SQL files (always UTF8 from ogr2ogr)
 ENV PGCLIENTENCODING=UTF8 \

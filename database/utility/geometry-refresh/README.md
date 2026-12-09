@@ -37,6 +37,16 @@ docker compose run --rm refresh --no-merge all      # load staging tables, skip 
 
 The first run builds the image. Generated `.sql` files are left in `output/`.
 
+### Input validation
+
+Before anything is converted or loaded, every input file is checked with ogrinfo. If **any** file fails, the whole run is rejected and nothing is loaded:
+
+- the extent computed from the features must be longitude/latitude degrees inside BC (a projected file such as BC Albers in metres is rejected);
+- a declared CRS, if there is one, must be geographic, not projected;
+- after conversion, the staging table must use SRID 4326 (so a file with no CRS, SRID 0, is rejected).
+
+The reserve-lands file declares an FME-specific CRS name that GDAL does not recognise, so its CRS is assigned with -a_srs EPSG:4326 after the extent check confirms the coordinates are degrees. Tests: docker compose run --rm --entrypoint /app/tests/test_crs_validation.sh refresh (needs docker compose build after changes).
+
 Re-running is safe: the staging tables are dropped and recreated, and the MERGE only changes rows whose name, attributes or geometry differ.
 
 Staging tables are left in the database afterwards, as in the manual process. Each new reserve-land file version creates a new `public.al_ta_bc_2_<nnn>_eng` table, so drop old ones when no longer needed.

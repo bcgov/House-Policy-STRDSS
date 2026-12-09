@@ -96,25 +96,39 @@ for zip in "${ZIPS[@]}"; do
   log "Reading $(basename "$zip")"
   unzip -q -o "$zip" -d "$dest" || die "Could not unzip $zip"
 
+  # Datasets: *.gdb folders, shapefiles, GeoPackages, GeoJSON and GML files (any folder layout)
+  datasets=()
+  while IFS= read -r -d '' ds; do datasets+=("$ds"); done < <(
+    find "$dest" \( -type d -iname '*.gdb' -prune -o -type f \( -iname '*.shp' -o -iname '*.gpkg' -o -iname '*.geojson' -o -iname '*.gml' \) \) -print0 \
+      | sort -z)
+  # A geodatabase zipped without its *.gdb folder (files at the zip root or in an arbitrarily named folder):
+  # recognise it by its system catalog table and use the folder that holds it
+  while IFS= read -r -d '' t; do
+    d="$(dirname "$t")"
+    [[ "${d,,}" == *.gdb ]] || datasets+=("$d")
+  done < <(find "$dest" -type f -iname 'a00000001.gdbtable' -print0 | sort -z)
+
   found=0
-  while IFS= read -r -d '' ds; do
+  label="$(json_escape "$(basename "$zip")")"
+  for ds in "${datasets[@]}"; do
+    layers="$(ogrinfo -ro "$ds" 2>/dev/null | sed -nE 's/^(Layer: |[0-9]+: )(.*) \((.*)\)$/\2|\3/p' || true)"
     while IFS='|' read -r layer gtype; do
       [[ -n "$layer" && "$gtype" != "None" ]] || continue
-      label="$(json_escape "$(basename "$zip")")"
       count_before=$(wc -l < "$OUT")
-      ogr2ogr -f GeoJSONSeq /vsistdout/ "$ds" "$layer" -t_srs EPSG:4326 -mapFieldType DateTime=String \
+      ogr2ogr -f GeoJSONSeq /vsistdout/ "$ds" "$layer" -t_srs EPSG:4326 -mapFieldType DateTime=String </dev/null \
         | LBL="$label" awk '{ print "{\"source\":\"" ENVIRON["LBL"] "\",\"feature\":" $0 "}" }' >> "$OUT"
       added=$(( $(wc -l < "$OUT") - count_before ))
       log "    layer '$layer' ($gtype): $added feature(s)"
       total=$((total + added)); found=1
-    done < <(ogrinfo -ro "$ds" 2>/dev/null | sed -nE 's/^(Layer: |[0-9]+: )(.*) \((.*)\)$/\2|\3/p')
-  done < <(find "$dest" \( -type d -iname '*.gdb' -prune -o -type f \( -iname '*.shp' -o -iname '*.gpkg' -o -iname '*.geojson' -o -iname '*.gml' \) \) -print0 \
-           | sort -z)
+    done <<<"$layers"
+  done
   [[ $found -eq 1 ]] || die "No readable geometry layer found in $zip"
 done
 [[ $total -gt 0 ]] || die "No features were read"
 log "Staged $total feature(s) from ${#ZIPS[@]} file(s); kind=$KIND; $([[ $APPLY -eq 1 ]] && echo APPLY || echo 'dry run')"
 
+# patch_geometry.sql loads patch_features.jsonl by relative path, so run from the work folder
+cd "$WORK_DIR"
 psql -X -q -v ON_ERROR_STOP=1 \
   -v "code_prefix=$CODE_PREFIX" -v "id_prop=$ID_PROP" -v "id_pad=$ID_PAD" \
   -v "name_prop=$NAME_PROP" -v "name_with_id=$NAME_WITH_ID" \

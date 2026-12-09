@@ -1,5 +1,5 @@
 -- Patch the geometry of individual jurisdictions in dss_organization from GeoJSON-sequence features
--- staged by patch.sh in /work/patch_features.jsonl (one {"source":..., "feature":...} object per line,
+-- staged by patch.sh in $WORK_DIR/patch_features.jsonl (patch.sh runs psql from that folder) (one {"source":..., "feature":...} object per line,
 -- already reprojected to EPSG:4326). Everything runs in one transaction that is rolled back
 -- unless patch.sh was given --apply and nothing blocks the run.
 --
@@ -19,7 +19,7 @@
 BEGIN;
 
 CREATE TEMP TABLE patch_raw (line text) ON COMMIT DROP;
-\copy patch_raw (line) from '/work/patch_features.jsonl' with (format csv, quote E'\x01', delimiter E'\x02')
+\copy patch_raw (line) from 'patch_features.jsonl' with (format csv, quote E'\x01', delimiter E'\x02')
 
 -- 1. Parse features: lower-case property names, force 2D multipolygon, repair invalid geometry
 CREATE TEMP TABLE patch_feature ON COMMIT DROP AS

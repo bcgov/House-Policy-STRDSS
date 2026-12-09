@@ -1,0 +1,32 @@
+# Jurisdiction geometry refresh and patch tooling. See README.md.
+#   docker compose run --rm refresh all
+#   docker compose run --rm patch [--apply]
+# Connection settings come from .env (copy .env.example); it is optional with `refresh --convert-only`.
+# GML_DIR and PATCH_DIR (also read from .env) choose the folders holding the downloaded files; both may
+# contain .zip files as well as loose files.
+
+x-geometry-tool: &geometry-tool
+  build: .
+  image: strdss-geometry-refresh
+  env_file:
+    - path: .env
+      required: false
+  volumes:
+    - ./output:/work
+
+services:
+  # Full refresh from the BC Data Catalogue downloads (GML, loose or zipped)
+  refresh:
+    <<: *geometry-tool
+    entrypoint: ["/app/refresh.sh"]
+    volumes:
+      - ${GML_DIR:-./data}:/data:ro
+      - ./output:/work
+
+  # Patch individual jurisdictions from zipped geometry files (.gdb, shapefile, GeoPackage, GeoJSON, GML)
+  patch:
+    <<: *geometry-tool
+    entrypoint: ["/app/patch.sh"]
+    volumes:
+      - ${PATCH_DIR:-./patches}:/patches:ro
+      - ./output:/work

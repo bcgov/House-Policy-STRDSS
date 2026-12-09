@@ -14,7 +14,7 @@ Mountain Resort Areas are not covered; the page says there is no downloadable so
 
 ## Setup
 
-1. Put the downloaded files anywhere under `data/` (or point `GML_DIR` at another folder). File names are matched case-insensitively:
+1. Put the downloaded files anywhere under `data/` (or point `GML_DIR` at another folder). Each file can be the loose `.gml` or the `.zip` it was downloaded as; zips are opened automatically (only the GML files below are extracted, to a temporary folder that is removed afterwards). File names are matched case-insensitively:
 
    | Dataset | File |
    |---|---|
@@ -45,7 +45,7 @@ Per the Confluence page, test against DEV, TST and UAT before running against Pr
 
 ## Patching individual jurisdictions from .zip files
 
-Use this when specific boundaries are amended (for example DSS-1344) and you have replacement geometry for just those areas, rather than a full download. The `.zip` files can contain a file geodatabase (`.gdb`), shapefile, GeoPackage, GeoJSON or GML, in any folder layout. Coordinates are reprojected to EPSG:4326 automatically.
+Use this when specific boundaries are amended (for example DSS-1344) and you have replacement geometry for just those areas, rather than a full download. The `.zip` files can contain a file geodatabase (`.gdb`), shapefile, GeoPackage, GeoJSON or GML, in any folder layout. A geodatabase zipped without its `.gdb` folder (files at the root of the zip) is also recognised. Coordinates are reprojected to EPSG:4326 automatically.
 
 1. Put the `.zip` files in `patches/` (or point `PATCH_DIR` at another folder).
 2. Dry run (the default). It prints a report and rolls everything back:

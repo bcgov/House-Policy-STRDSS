@@ -28,7 +28,8 @@ Options:
   --no-merge       Load the staging tables but do not MERGE into dss_organization
   -h, --help       Show this help
 
-GML files are searched for (case-insensitive) anywhere under $DATA_DIR (default /data).
+GML files are searched for (case-insensitive) anywhere under $DATA_DIR (default /data), either loose
+or inside .zip files (the GML is extracted automatically).
 Generated .sql files are written to $WORK_DIR (default /work).
 Database connection comes from PGHOST, PGPORT, PGDATABASE, PGUSER, PGPASSWORD.
 EOF
@@ -53,10 +54,37 @@ mkdir -p "$WORK_DIR"
 log() { echo "[$(date +%H:%M:%S)] $*"; }
 die() { echo "ERROR: $*" >&2; exit 1; }
 
-# find_gml <name-pattern>: prints the matching file; picks the highest version if several match
+# Downloads often arrive as .zip files. Extract the GML files we need from every .zip under $DATA_DIR
+# into a scratch folder (removed on exit); find_gml searches it as well as $DATA_DIR.
+UNZIP_DIR="$(mktemp -d "$WORK_DIR/unzipped.XXXXXX")"
+trap 'rm -rf "$UNZIP_DIR"' EXIT
+
+extract_zips() {
+  local zip n=0 rc
+  while IFS= read -r -d '' zip; do
+    n=$((n + 1))
+    mkdir -p "$UNZIP_DIR/$n"
+    # -C: case-insensitive matching. Exit code 11 just means some pattern matched nothing in this zip
+    # (each zip normally holds only one of the three datasets), so judge by what was extracted.
+    rc=0
+    unzip -qq -o -C "$zip" '*AL_TA_BC_2_*_eng.gml' '*FNT_TREATY_LAND_SP.gml' '*ABMS_LGL_ADMIN_AREAS_SVW.gml' \
+      -d "$UNZIP_DIR/$n" 2>/dev/null || rc=$?
+    [[ $rc -eq 0 || $rc -eq 11 ]] || die "Could not unzip $zip (unzip exit code $rc)"
+    if [[ -n "$(find "$UNZIP_DIR/$n" -type f -print -quit)" ]]; then
+      log "Extracted from $(basename "$zip"): $(find "$UNZIP_DIR/$n" -type f -printf '%f ' )"
+    else
+      log "No dataset GML found in $(basename "$zip"); skipped"
+    fi
+  done < <(find "$DATA_DIR" -type f -iname '*.zip' -print0 | sort -z)
+}
+
+# find_gml <name-pattern>: prints the matching file (loose or extracted from a zip);
+# picks the highest version if several match
 find_gml() {
   local matches
-  matches="$(find "$DATA_DIR" -type f -iname "$1" | sort -V)"
+  # Sort by file name (version aware) so the version number decides, not the folder it was found in
+  matches="$(find "$DATA_DIR" "$UNZIP_DIR" -type f -iname "$1" -printf '%f\t%p\n' \
+    | sort -t "$(printf '\t')" -k1,1V -k2,2 | cut -f2-)"
   [[ -n "$matches" ]] || die "No file matching '$1' found under $DATA_DIR"
   if [[ "$(wc -l <<<"$matches")" -gt 1 ]]; then
     log "WARNING: several files match '$1'; using the last one:" >&2
@@ -118,6 +146,8 @@ run_bcgw() {
   log "Merging $label into dss_organization"
   psql_run -1 -f "$SQL_DIR/$merge"
 }
+
+extract_zips
 
 # Fail early if any requested file is missing, before touching the database
 for step in "${STEPS[@]}"; do

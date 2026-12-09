@@ -638,6 +638,7 @@ export class AggregatedListingsTableComponent implements OnInit {
             bcRegistryNo: (dto['bcRegistryNo'] as string) ?? undefined,
             businessLicenceId: dto['businessLicenceId'] as number | undefined,
             licenceStatusType: dto['licenceStatusType'] as ListingTableRow['licenceStatusType'],
+            hasLgBusinessLicences: !!dto['hasLgBusinessLicences'],
             filtered: true,
             selected: !!this.selectedListings[id]?.selected,
         };

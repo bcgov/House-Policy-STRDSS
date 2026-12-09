@@ -44,6 +44,7 @@ export interface ListingTableRow {
     bcRegistryNo?: string;
     businessLicenceId?: number;
     licenceStatusType?: 'EXPIRED' | 'REVOKED' | 'ISSUED' | 'CANCELLED' | 'PENDING' | 'SUSPENDED';
+    hasLgBusinessLicences?: boolean;
     /** Set for nested aggregated rows from API expand. */
     filtered?: boolean;
 
@@ -69,6 +70,7 @@ export interface AggregatedListingTableRow {
     businessLicenceExpiryDt?: string;
     businessLicenceId?: number;
     licenceStatusType?: 'EXPIRED' | 'REVOKED' | 'ISSUED' | 'CANCELLED' | 'PENDING' | 'SUSPENDED';
+    hasLgBusinessLicences?: boolean;
     listingCount: number;
     /** Loaded on first expand via grouped/listings. */
     listings: Array<ListingTableRow>;

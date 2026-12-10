@@ -42,21 +42,175 @@ STRDSS is a BC Government web application and data-sharing platform for short-te
 - **License holds (hard constraint)**: Do not add or upgrade to paid-license majors:
   - PrimeNG `>=22` (stay on `21.1.10` MIT with npm `overrides`), `@primeuix/themes >=3` (stay on `2.0.3`), PrimeIcons `>=8` (stay on `7.0.0`).
   - AutoMapper (removed; use **Facet**), MediatR (do not add), Hangfire Pro (free LGPL 3.0 only), FluentAssertions `>=8`.
-- **Backend conventions**:
-  - Manage NuGet versions only in `server/Directory.Packages.props`.
-  - Follow `BaseApiController` → `I*Service`/`*Service` (`ServiceBase`) → `I*Repository`/`internal *Repository` (`RepositoryBase<T>`) so `ServiceScan.SourceGenerator` and repository OTel metric decoration wire up automatically.
-  - Every controller action must carry `[ApiAuthorize(...)]` (enforced by `ControllerActionsShouldBeAuthorized`).
-  - Use `[Facet(...)]` projections for DTOs, exclude heavy columns (`AreaGeometry`, `SourceAttributesJson`) from list projections, and return `422` RFC 7807 `ValidationProblemDetails` via `ValidationUtils.GetValidationErrorResult`.
-  - Decorate Hangfire jobs with `[Queue("default")]`, `[SkipSameJob]`, and `[AutomaticRetry(Attempts = 0)]`.
-  - Use `ILogger<StrDssLogger>` with structured message templates (avoid `$"..."` string interpolation) for new or modified backend logging. Do not leak stack traces in API responses (`ExceptionMiddleware` returns `urn:strdss:error:{guid}` + `traceId`).
-  - Database-first only: do not add EF Core Migrations.
-- **Frontend conventions**:
-  - Standalone components with `ChangeDetectionStrategy.OnPush` and zoneless change detection; trigger change detection explicitly when mutating state asynchronously.
-  - Use built-in control flow (`@if`, `@for`, `@switch`); do not use `*ngIf`, `*ngFor`, or `*ngSwitch`.
-  - Use lazy `loadComponent` routes with standard guards (`approvedUserGuard`, `activeUserGuard`, `areTermsAceptedGuard`, `hasPermissionsGuard`).
-  - Respect strict CSP: avoid inline `style="..."` or inline scripts in templates; preserve `nginx-security-headers.inc` and `docker-entrypoint.sh` runtime env placeholders.
-- **Database conventions**:
-  - Follow `.agents/skills/database-changes/SKILL.md` for sprint naming, companion files, idempotent seeding, and `database/README.md` updates. Never modify shipped sprint scripts.
+
+---
+
+## Backend Standards
+
+### C# / .NET Conventions
+
+- Target `.NET 11` (`net11.0`, pinned in `server/global.json`) with `<Nullable>enable</Nullable>` and `<ImplicitUsings>enable</ImplicitUsings>`.
+- Manage all NuGet versions centrally in `server/Directory.Packages.props`; do not put `Version="..."` attributes in individual `.csproj` files.
+- Follow root `.editorconfig` (omit unnecessary `this.` qualification for fields, properties, methods, and events).
+- Keep repository implementations `internal` and expose internals to test assemblies via `<InternalsVisibleTo>` (`StrDss.Test`, `StrDss.Data.IntegrationTest`).
+
+### Dependency Injection & Service Organization
+
+- Follow the layered flow: `BaseApiController` → `I*Service`/`*Service` (`ServiceBase`) → `I*Repository`/`internal *Repository` (`RepositoryBase<T>`).
+- Scoped `*Service` and `*Repository` registrations are generated at compile time by `ServiceScan.SourceGenerator` (`AddStrDssServices()`, `AddStrDssRepositories()`)—match the naming convention rather than adding manual DI registrations.
+- Repositories are decorated with OpenTelemetry metrics via `DecorateRepositoriesWithMetrics()`; preserve metric names referenced by `monitoring/terraform/`.
+- Register cross-cutting services explicitly: `IFieldValidatorService` (`AddStrDssFieldValidator()`) and `ConnectionStringProvider` as **Singleton**; `ICurrentUser` and `IUnitOfWork` (`AddStrDssUnitOfWork()`) as **Scoped**.
+- Background jobs live in `HangfireJobs` and must carry `[Queue("default")]`, `[SkipSameJob]`, and `[AutomaticRetry(Attempts = 0)]`. Register recurring schedules in `RecurringJobExtensions` so `Hangfire:RecurringJobs:ManualOnly` and per-job cron overrides are respected.
+
+### Async/Await & Cancellation Practices
+
+- Use `async`/`await` for I/O-bound controller, service, and repository operations.
+- Accept and propagate `CancellationToken` from ASP.NET Core controller actions through services, repositories (`ToListAsync`, `CountAsync`, `PageAsync`), and `IUnitOfWork.SaveChangesAsync(cancellationToken)` / `BeginTransactionAsync(cancellationToken)`.
+- Pass `CancellationToken.None` only for intentionally non-cancellable work (e.g., Hangfire jobs, post-action persistence that must complete even if the HTTP client disconnects, or external BCeID lookups).
+- Prefer async persistence for new code; legacy synchronous `_unitOfWork.SaveChanges()` / `BeginTransaction()` paths remain in older services (see Transaction & Concurrency below).
+
+### Exception Handling & Structured Logging
+
+- Let unhandled exceptions propagate to `ExceptionMiddleware`:
+  - `DbUpdateConcurrencyException` returns `422` RFC 7807 `ValidationProblemDetails` (`application/problem+json`) with `instance: urn:strdss:error:{guid}` and `traceId`.
+  - Unhandled `Exception` logs with a correlation GUID and returns `500` `ValidationProblemDetails` without leaking stack traces or internal details.
+- Serilog (`Console` + rolling `File` sinks configured in `appsettings.json`) backs `ILogger<StrDssLogger>`.
+- Use structured message templates (e.g., `_logger.LogInformation("Processed {Count} rows", count)`) and avoid `$"..."` string interpolation in new or modified backend log calls.
+
+### API Contracts & Validation
+
+- Controllers inherit `BaseApiController`, declare `[ApiVersion("1.0")]` (default version assumed via `HeaderApiVersionReader("version")`), and mark APS-exposed endpoints with `[ApiExplorerSettings(GroupName = Common.ApiTags.Aps)]`.
+- Use `[Facet(...)]` source-generated projections for DTOs, exclude heavy columns (`AreaGeometry`, `SourceAttributesJson`) from list/dropdown projections, and keep `ApiDtoContractShould` updated when deliberately changing public DTO shapes.
+- Validate domain entities and CSV uploads with singleton `IFieldValidatorService` (and controller-level argument checks) and return `422` RFC 7807 `ValidationProblemDetails` (`application/problem+json`) via `ValidationUtils.GetValidationErrorResult`.
+- Sanitize untrusted user-supplied strings/HTML with `CommonUtils.SanitizeObject<T>` (`HtmlSanitizer`) where free-text inputs are stored or rendered.
+
+### Transaction & Concurrency Conventions
+
+- Coordinate database writes and multi-step transactions through `IUnitOfWork` (`SaveChangesAsync`, `BeginTransactionAsync`, wrapping multi-step mutations in `await using var transaction = ...`).
+- `DssDbContextPartial` overrides `SaveChanges()` to stamp UTC `UpdDtm` and `_currentUser.UserGuid` (`UpdUserGuid`) and to enforce optimistic concurrency via `CheckConcurrency` (comparing original vs. DTO `UpdDtm` and throwing `DbUpdateConcurrencyException` on mismatch). Note that `SaveChangesAsync` does not invoke this override—when updating entities that rely on `CheckConcurrency` or `UpdUserGuid` stamping, account for that explicitly (DB triggers still stamp `upd_dtm` on every insert/update).
+- Database-first only: never add EF Core Migrations.
+
+---
+
+## Frontend Standards
+
+### Angular & TypeScript Standards
+
+- Angular 22 + TypeScript 6 with strict compiler and template checks (`strict`, `strictTemplates`, `strictInjectionParameters`, `strictInputAccessModifiers`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns`, `noFallthroughCasesInSwitch`).
+- Zoneless change detection (no `zone.js`); component selector prefix `app`, SCSS stylesheets, and 2-space indentation with single quotes (`frontend/.editorconfig`).
+- Stay within `angular.json` production build budgets (`initial` max `1500kb`, `anyComponentStyle` max `50kb`).
+- Use Angular built-in control flow (`@if`, `@for`, `@switch`); do not use `*ngIf`, `*ngFor`, or `*ngSwitch`.
+
+### Component Organization & State Management
+
+- Build standalone components (`standalone: true`) with `ChangeDetectionStrategy.OnPush`. Trigger change detection explicitly (`ChangeDetectorRef.detectChanges()` or `markForCheck()`) when mutating component state asynchronously.
+- Place shared UI components, layout, guards, interceptors, models, pipes, and services under `src/app/common/`; place feature views under `src/app/features/components/` and load them lazily via `loadComponent` in `app.routes.ts`.
+- Use lightweight `providedIn: 'root'` Angular services for shared state (the project does not use NgRx or a Signals store):
+  - Plain service properties for UI/session state (`FilterPersistenceService`, `SelectedListingsStateService`, `VisitedListingsSessionService`).
+  - `shareReplay({ bufferSize: 1, refCount: true })` caching for `UserDataService.getCurrentUser()` (cleared via `invalidateCurrentUser()`).
+  - RxJS `Subject`s for cross-cutting UI events (`ErrorHandlingService`, `GlobalLoaderService`).
+
+### API Integration & Error Handling
+
+- Call backend endpoints through `HttpClient` using `environment.API_HOST` (runtime-substituted by `docker-entrypoint.sh`).
+- Preserve the functional interceptor chain in `app.config.ts`: `provideHttpClient(withXhr(), withInterceptors([includeBearerTokenInterceptor, authInterceptor, errorInterceptor]))`:
+  - `includeBearerTokenInterceptor` attaches Keycloak bearer tokens only to `environment.API_HOST` URLs (`apiBearerTokenCondition`, `shouldUpdateToken: () => false`; background token refresh runs every 60 seconds in `app.config.ts`).
+  - `authInterceptor` handles `401` responses (reloading when the session/token is expired, otherwise navigating to `/401`, returning `EMPTY`).
+  - `errorInterceptor` routes `422` `ValidationProblemDetails` to `ErrorHandlingService.showErrorFromBackend` (returning `EMPTY`), displays `500` backend errors while rethrowing, and ends `GlobalLoaderService` on unhandled errors.
+
+### Cleanup of Subscriptions & Resources
+
+- Standard `HttpClient` observables are finite and complete automatically; manual unsubscription is not required for one-shot HTTP calls.
+- Clean up long-lived subscriptions (e.g., `ErrorHandlingService` / `GlobalLoaderService` `Subject`s, router events, or timers) if subscribed inside routed/destroyable components (root shell `AppComponent` and `LayoutComponent` live for the application lifetime).
+
+---
+
+## Database Standards
+
+### PostgreSQL & Schema Conventions
+
+- PostgreSQL 18 + PostGIS 3.6 managed exclusively via SQL scripts in `database/` and DbSchema (`database/model/*.dbs`)—never EF Core Migrations.
+- Prefix all database objects with `dss_` and use `snake_case`: `dss_<table>_pk`, `dss_<table>_uk`, `dss_<table>_i<n>`, `dss_<table>_fk_<target>`, `dss_<table>_br_iu_tr`.
+- Use `bigint NOT NULL GENERATED ALWAYS AS IDENTITY` for surrogate primary keys, `timestamptz` for timestamps, and `upd_dtm`/`upd_user_guid` audit columns backed by `BEFORE INSERT OR UPDATE` triggers invoking `dss_update_audit_columns()`.
+- Leave object names unqualified in scripts so they resolve through `SET search_path TO dss, public;`.
+
+### Query & Transaction Practices
+
+- Use EF Core `AsNoTracking()` for read-only queries and project only required columns with `[Facet]` expressions.
+- For complex grouped listing queries and bulk operations, use parameterized raw SQL (`NpgsqlParameter`, `FromSqlRaw`, `ExecuteSqlRawAsync`, or interpolated `ExecuteSqlAsync`) and stored procedures (`CALL dss_process_biz_lic_table_*`). Never concatenate untrusted input into SQL strings.
+- Respect per-host command timeouts configured via `ConnectionStringProvider` (`StrDss.Api`: `180`s; `StrDss.Hangfire`: `2400`s).
+- Wrap master migration scripts in a single transaction (`\set AUTOCOMMIT off`, `START TRANSACTION;`, `ROLLBACK;` on `:ERROR`, otherwise `COMMIT;`).
+
+### Migrations & Schema Changes
+
+- Follow `.agents/skills/database-changes/SKILL.md` for sprint naming (`Sprint_<Month>_<Year>`), required companion files (incremental DDL, full `Physical_DB_DDL`, views/routines/functions, `migrations/STR_DSS_Migration_*.sql`, `migrations/STR_DSS_Master.bat`, `database/README.md`, `server/README.md`, `model/*.dbs`), idempotent `information_schema` guards, and `MERGE` / guarded `INSERT ... WHERE NOT EXISTS` seeding.
+- Never modify shipped sprint scripts; add a new sprint script instead.
+- Never break `organization_id` foreign-key relationships when updating `organization_cd` (update existing rows in place via seeding scripts).
+
+### Indexes, Performance & Data Integrity
+
+- Maintain supporting indexes (`dss_<table>_i<n>`) for foreign keys, filter predicates, and sort columns, along with explicit `PRIMARY KEY`, `UNIQUE`, and `FOREIGN KEY` constraints.
+- Exclude heavy columns (`area_geometry`, `source_attributes_json`) from list and dropdown projections.
+- Keep precomputed search structures (`dss_rental_listing_summary`, maintained by triggers and rebuilt by `dss_refresh_rental_listing_summary` / `RefreshLatestRentalListingReportAsync` after listing uploads) in sync with schema or action-label changes.
+- Use PostGIS spatial functions (`dss_containing_organization_id`, `ST_Intersects`) and NetTopologySuite for spatial containment queries.
+
+---
+
+## Testing Standards
+
+### Frameworks
+
+- **Backend unit tests (`server/StrDss.Test/`)**: xUnit v3 (`xunit.v3`), Moq, AutoFixture (`AutoFixture.AutoMoq`, `AutoFixture.Xunit3`).
+- **Backend data integration tests (`server/StrDss.Data.IntegrationTest/`)**: xUnit v3 + `Testcontainers.PostgreSql` (`postgis/postgis:18-3.6`) mounting local scrubbed `database-init/*.sql` scripts with per-test cloned databases (`DatabaseTestBase`).
+- **Frontend unit tests (`frontend/`)**: Vitest 5 + jsdom (`vitest.config.ts`), Angular `TestBed`, `provideHttpClientTesting()`, `vi.fn()`.
+- **E2E tests (`test/MOHSTRTest/`)**: Playwright + TypeScript targeting `dev`/`test`/`uat` (`TEST_ENV`) with `@smoke` and `@regression` tags.
+
+### Naming & Organization
+
+- Backend test classes use the `*Should` suffix (e.g., `UserServiceShould`, `OrganizationRepositoryShould`), with test methods named `<MethodOrBehavior>_<Scenario>_<ExpectedOutcome>` (or descriptive contract assertions).
+- Data integration test classes must derive from `DatabaseTestBase`, carry `[Collection(PostgresCollection.Name)]` and `[Trait("Category", "Integration")]`, and query the initialized baseline rather than inserting ad-hoc replacement data for read tests.
+- Frontend specs are co-located with source files as `*.spec.ts` (some legacy scaffolded specs use `describe.skip`; do not introduce new skipped tests).
+
+### Mocking & Fixtures
+
+- Backend unit tests use `[Theory, AutoDomainData]` with `[Frozen] Mock<I*>` dependencies, `[Sut]` for the system under test, and custom builders under `StrDss.Test/AutoDomainDataBuilder/`.
+- Backend integration tests construct real `DssDbContext` instances via `CreateDbContext()` (never mock the database) and use EF interceptors (`ExecuteReaderAsyncCountingInterceptor`, `CommandTextCapturingInterceptor`) to assert query counts and projected columns.
+- Frontend unit tests configure `provideHttpClient(withInterceptors([...]))` + `provideHttpClientTesting()` (calling `httpMock.verify()` in `afterEach`) and mock services/Keycloak/Router with `vi.fn()`.
+
+### Coverage & Regression Expectations
+
+- `ControllerActionsShouldBeAuthorized` enforces `[ApiAuthorize]` on every public API controller action (except `NetworkCheckerController`).
+- `ApiDtoContractShould` pins public API and export DTO property shapes—update it deliberately when changing DTO contracts.
+- `RepositoryCoverageShould` enforces that every concrete `*Repository` in `StrDss.Data.Repositories` has a corresponding `{RepositoryName}Should` integration test class in `StrDss.Data.IntegrationTest`.
+- Add or update unit/integration tests for new business rules, validation logic, SQL/EF queries, interceptors, and bug fixes.
+
+---
+
+## Security Standards
+
+### Authentication & Authorization
+
+- **Backend**: Dual-scheme JWT Bearer authentication in `StrDss.Api`: default `Keycloak` (`RS256`, `ValidateIssuerSigningKey`, `ValidateAudience`, `KcJwtBearerEvents`) and `aps` (`RS256`, `ApsJwtBearerEvents` which also validates the `GW-JWT` header against cached RSA public keys). `RequireHttpsMetadata` is enforced outside `Development`.
+- Default authorization policy requires an authenticated user across both schemes; every controller action must carry `[ApiAuthorize(...)]` (returning `403` when unauthenticated and `401` when required permissions are missing).
+- **Frontend**: Keycloak initializes with `onLoad: 'login-required'`, `pkceMethod: 'S256'`, and `checkLoginIframe: false`. Attach bearer tokens only to `environment.API_HOST` requests, and protect routes with `approvedUserGuard`, `activeUserGuard`, `areTermsAceptedGuard`, and `hasPermissionsGuard`.
+
+### Input Validation
+
+- Validate request payloads and CSV uploads through `IFieldValidatorService` and controller-level checks, returning `422` `ValidationProblemDetails`.
+- Sanitize untrusted free-text/HTML inputs via `CommonUtils.SanitizeObject<T>` (`HtmlSanitizer`) where applicable.
+- Parameterize all raw SQL queries (`NpgsqlParameter`, `ExecuteSqlAsync`)—never interpolate unvalidated user input into raw SQL strings.
+
+### Safe Handling of Secrets & Configuration
+
+- Never commit secrets, tokens, keys, passwords, or environment-specific config (`launchSettings.json`, `test/MOHSTRTest/Config/secrets.*.env`, `strdssdev.sql*`, `docker.env`, `.env` files).
+- Read database connection settings (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`, optional `DB_PORT`) from configuration/environment via `ConnectionStringProvider`; preserve frontend runtime placeholders in `frontend/docker-entrypoint.sh` (`__SSO_HOST__`, `__ENV_NAME__`, etc.).
+- **Production data is strictly prohibited** in local development, fixtures, and integration tests—even if scrubbed (`server/StrDss.Data.IntegrationTest/README.md`).
+
+### Protection of Sensitive Information & HTTP Hardening
+
+- Never log secrets, JWTs, or PII. Keep EF `EnableDetailedErrors()` and `EnableSensitiveDataLogging()` restricted to `Development`.
+- Do not leak stack traces or internal errors in API responses (`ExceptionMiddleware` returns `urn:strdss:error:{guid}` + `traceId`).
+- Do not weaken Kestrel `AddServerHeader = false`, API `UseSecurityHeaders()` (CSP with Scalar nonce in Development, HSTS, `nosniff`, `SAMEORIGIN`, `no-cache`/`no-store`, `Permissions-Policy`, `Referrer-Policy`), or frontend `nginx-security-headers.inc` nonce-based CSP (avoid inline `style="..."` or inline scripts in Angular templates).
 
 ---
 
@@ -124,14 +278,6 @@ STRDSS is a BC Government web application and data-sharing platform for short-te
 - **Deployments & releases**: Pushing to `main` triggers `deploy-dev.yml` (Docker build, Artifactory push, ArgoCD GitOps `develop` update). Pushing `v*.*.*` tags or publishing releases triggers `deploy-test.yml` / `deploy-prod.yml`. Never trigger release workflows, GitOps updates, or `gwa` gateway publishes without explicit confirmation.
 - **Database execution**: Always run migrations as `strdss<env>`, never `postgres` (except initial DB creation).
 - **External systems**: Treat Jira, Confluence, GitHub, and OpenShift/Sysdig write operations as side-effecting—confirm before mutating tickets, pages, PRs, or deployments unless explicitly requested.
-
----
-
-## Protecting Credentials, Secrets & Sensitive Information
-
-- Never commit secrets, tokens, keys, passwords, or environment-specific config (`launchSettings.json`, `test/MOHSTRTest/Config/secrets.*.env`, `strdssdev.sql*`, `.env` files).
-- **Production data is strictly prohibited** in local development, fixtures, and integration tests—even if scrubbed (`server/StrDss.Data.IntegrationTest/README.md`).
-- Never log secrets, JWTs, or PII. Do not weaken CSP, HSTS, or `AddServerHeader = false` settings.
 
 ---
 

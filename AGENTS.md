@@ -57,9 +57,55 @@ STRDSS is a BC Government web application and data-sharing platform for short-te
   - Respect strict CSP: avoid inline `style="..."` or inline scripts in templates; preserve `nginx-security-headers.inc` and `docker-entrypoint.sh` runtime env placeholders.
 - **Database conventions**:
   - Follow `.agents/skills/database-changes/SKILL.md` for sprint naming, companion files, idempotent seeding, and `database/README.md` updates. Never modify shipped sprint scripts.
-- **Git & PR conventions**:
-  - Trunk-based development on `main`. Use `feature/`, `bug/`, `chore/`, or `task/` branch prefixes with the Jira key when applicable (e.g., `bug/DSS-1234`).
-  - Prefix PR titles with the Jira key (`DSS-1234 Short description`) and complete `.github/pull_request_template.md`.
+
+---
+
+## Git & Pull Request Standards
+
+> These are repository standards. Step-by-step execution workflows belong in Skills.
+
+### Git Branches
+
+- **Base branch**: Trunk-based development targeting `main`. Confirmed exceptions:
+  - **Hotfixes**: Branch from the latest production release tag, tag the patch release via `create-tag.yml`, and merge the hotfix branch back into `main` (`README.md`).
+  - **Stacked PRs**: A sub-branch may target a parent feature branch before merging to `main`.
+- **Naming & prefixes**: Use `feature/`, `bug/`, `chore/`, or `task/` prefixes (or `hotfix` / `hotfix-<topic>` for production hotfixes). Use `bug/` rather than `fix/`.
+- **Jira references & slug casing**: Include the uppercase Jira key (`DSS-<number>`) when tied to a ticket, with lowercase kebab-case (`-`) for any trailing description (e.g., `bug/DSS-1354`, `feature/DSS-1384-update-email-references`). When no Jira ticket exists, use a lowercase kebab-case slug (e.g., `bug/fix-manage-jurisdictions-csp`, `chore/remove-legacy-ui-tests`).
+- **Protection & lifecycle (`main`)**: Branch protection requires pull requests with at least **1 approving review** and disables force pushes and branch deletion. Merge PRs via merge commits; merged head branches are automatically deleted on GitHub (`delete_branch_on_merge: true`).
+
+### Git Commits
+
+- **Message format & subject**: Use a concise single-line subject describing what changed (prefer a capitalized imperative verb without a trailing period). Conventional Commits (`feat:`, `chore:`) are not required.
+- **Ticket references**: When tied to a Jira ticket, prefix the subject with uppercase `DSS-<number> <Subject>` (space-separated, no extra `-` or parenthetical suffix). When no Jira ticket exists, use any concise descriptive subject; never fabricate a ticket key.
+- **Splitting changes**: Keep commits focused on a single logical change; separate unrelated refactors, formatting/config cleanups, or distinct migration steps into separate commits or PRs.
+
+### Pull Requests
+
+- **Title**: Prefix with the Jira key when applicable (`DSS-1234 Short description`). Use a concise descriptive title without a key for non-ticketed work.
+- **Description**: Complete `.github/pull_request_template.md` (`Summary`, `Jira`, `Type of change`, `Areas affected`, `Database changes`, `Test plan`, `Screenshots / recordings`, `Deployment notes`, `Checklist`). Mark inapplicable sections `N/A` instead of leaving HTML template comments.
+- **Testing information**: Document exact verification performed in `## Test plan` (local builds, automated test commands/results, new or updated tests, and manual checks). Explicitly state any checks that could not be run locally and why—never claim unexecuted checks passed.
+- **Reviewers & CODEOWNERS**: Self-review the diff before requesting review. `.github/CODEOWNERS` auto-requests `@saikrishnametpalli-nttdata`, `@pbolduc`, and `@ChrisHoban` on all paths (`*`); at least 1 approving review is required to merge into `main`.
+- **API, database, config & deployment changes**:
+  - **API**: Call out affected endpoints/DTOs in `## Summary` and `## Test plan`; if `gateway/` changes, note manual Kong publication via `gwa` CLI in `## Deployment notes` (`gateway/README.md`).
+  - **Database**: Complete the `## Database changes` checklist (DDL/seeding scripts, DEV pre-application status if required, `database/README.md`) and document `strdss<env>` migration steps in `## Deployment notes`.
+  - **Config & deployment**: Document required Vault/environment variable updates, pod restarts, or release/hotfix sequencing in `## Deployment notes`.
+
+### Pull Request Reviews
+
+- **Quality & focus**: Review against the confirmed project standards in this file across:
+  - **Security**: `[ApiAuthorize]` coverage, no secrets/env-specific config/production data, CSP/HSTS/header integrity, parameterized SQL, and no PII/JWT/stack-trace leaks.
+  - **Correctness**: API DTO/route/error contracts, dual-scheme auth, idempotent SQL and companion files, zoneless/`OnPush` change detection, and honest `## Test plan` verification.
+  - **Performance**: Heavy-column exclusions (`AreaGeometry`, `SourceAttributesJson`), query/join regressions, and unnecessary client/server work.
+  - **Maintainability**: Minimal focused diffs, paid-license holds, structured `ILogger<StrDssLogger>` templates, and preserved OTel metrics.
+- **Severity classification**: Classify each finding by severity:
+  - **Blocker**: Must be resolved before merge (security vulnerability, data loss/corruption, broken build/tests, auth/authorization bypass, license-hold violation, or breaking API/DB contract).
+  - **Major**: High-impact bug, performance regression, missing required companion file/test, or non-compliance with a core project standard; should be fixed before merge unless explicitly deferred with follow-up tracking.
+  - **Minor**: Localized maintainability, readability, edge-case, or documentation improvement; fix if low risk or track as follow-up.
+  - **Nit**: Non-blocking style or phrasing suggestion; optional for the author.
+- **Evidence required**: Every finding must cite concrete, verifiable evidence:
+  - Exact file path and line(s) (or PR section/check).
+  - What is wrong and why it matters (specific violated standard, failure scenario, or measurable impact).
+  - Supporting proof (code path, config, or build/test output) and a clear recommended fix or direction.
 
 ---
 

@@ -1,0 +1,17 @@
+---
+description: Backend .NET 11 / C# guardrails for StrDss source projects
+globs: server/StrDss.Api/**/*.cs, server/StrDss.Service/**/*.cs, server/StrDss.Data/**/*.cs, server/StrDss.Entities/**/*.cs, server/StrDss.Model/**/*.cs, server/StrDss.Common/**/*.cs, server/StrDss.Hangfire/**/*.cs, server/server.AppHost/**/*.cs, server/server.ServiceDefaults/**/*.cs, server/**/*.csproj
+alwaysApply: false
+---
+
+# Backend C# Guardrails
+
+Shared architecture, security, and verification standards live in `AGENTS.md`. Apply these code-level checks when editing backend files:
+
+- **Layering & DI**: Follow `BaseApiController` -> `*Service` (`ServiceBase`) -> `internal *Repository` (`RepositoryBase<T>`). Rely on `ServiceScan.SourceGenerator` naming (`*Service`, `*Repository`) instead of manual DI registrations. Preserve OpenTelemetry repository metric names.
+- **API & Auth**: Every public controller action (except `NetworkCheckerController`) must have `[ApiAuthorize(...)]` (enforced by `ControllerActionsShouldBeAuthorized`). Keep `[ApiVersion("1.0")]`, mark APS endpoints with `[ApiExplorerSettings(GroupName = Common.ApiTags.Aps)]`, validate inputs with `IFieldValidatorService` (returning `422` `ValidationProblemDetails`), and sanitize untrusted free-text/HTML via `CommonUtils.SanitizeObject<T>`.
+- **DTOs & Projections**: Use `[Facet(...)]` projections, exclude heavy columns (`AreaGeometry`, `SourceAttributesJson`) from list/dropdown queries, use `AsNoTracking()` for read-only EF queries, and update `ApiDtoContractShould` deliberately when changing public DTO shapes.
+- **Persistence & Concurrency**: Use `IUnitOfWork` and propagate `CancellationToken` on new async paths. Note that `DssDbContextPartial` only overrides synchronous `SaveChanges()` for `CheckConcurrency` and `UpdUserGuid` stamping—account for this explicitly when using `SaveChangesAsync()`. Never add EF Core Migrations.
+- **Raw SQL & Logging**: Parameterize all raw SQL (`NpgsqlParameter`, `FromSqlRaw`, `ExecuteSqlAsync`); never interpolate untrusted input. Use structured `ILogger<StrDssLogger>` templates (no `$"..."` interpolation) and never log secrets, JWTs, or PII.
+- **Hangfire Jobs**: Decorate jobs in `HangfireJobs` with `[Queue("default")]`, `[SkipSameJob]`, and `[AutomaticRetry(Attempts = 0)]`, and register recurring schedules in `RecurringJobExtensions`.
+- **Packages**: Keep NuGet versions centralized in `server/Directory.Packages.props` (no `Version="..."` in `.csproj`). Respect paid-license holds (no AutoMapper, MediatR, Hangfire Pro, or FluentAssertions `>=8`).

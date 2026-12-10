@@ -1,0 +1,14 @@
+---
+description: Testing conventions for backend xUnit, Testcontainers integration, Vitest, and Playwright suites
+globs: server/StrDss.Test/**/*.cs, server/StrDss.Data.IntegrationTest/**/*.cs, frontend/src/**/*.spec.ts, test/MOHSTRTest/**/*.ts
+alwaysApply: false
+---
+
+# Testing Guardrails
+
+Shared testing and verification expectations live in `AGENTS.md`. Apply the suite-specific rules below:
+
+- **Backend Unit (`server/StrDss.Test/`)**: Use xUnit v3, `*Should` class names, and `<MethodOrBehavior>_<Scenario>_<ExpectedOutcome>` test names. Prefer `[Theory, AutoDomainData]` with `[Frozen] Mock<I*>`, `[Sut]`, and builders under `AutoDomainDataBuilder/`. Keep `ControllerActionsShouldBeAuthorized` and `ApiDtoContractShould` passing (update `ApiDtoContractShould` only for deliberate DTO contract changes). Do not add FluentAssertions `>=8`.
+- **Backend Integration (`server/StrDss.Data.IntegrationTest/`)**: Derive from `DatabaseTestBase`, apply `[Collection(PostgresCollection.Name)]` and `[Trait("Category", "Integration")]`, and name classes `{RepositoryName}Should` (`RepositoryCoverageShould`). Use real `CreateDbContext()` (never mock the DB), query the initialized baseline rather than inserting ad-hoc replacement data for read tests, and never use production data (even scrubbed).
+- **Frontend Unit (`frontend/src/**/*.spec.ts`)**: Use Vitest 5 + jsdom, Angular `TestBed`, `provideHttpClientTesting()` (with `httpMock.verify()` in `afterEach`), and `vi.fn()`. Do not introduce new `describe.skip` specs.
+- **E2E (`test/MOHSTRTest/`)**: Use Playwright + TypeScript with `@smoke` / `@regression` tags; never commit `Config/secrets.*.env` files.

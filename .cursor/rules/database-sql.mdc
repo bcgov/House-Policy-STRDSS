@@ -1,0 +1,15 @@
+---
+description: PostgreSQL / PostGIS SQL and migration guardrails for database/
+globs: database/**/*.sql, database/migrations/STR_DSS_Master.bat
+alwaysApply: false
+---
+
+# Database & SQL Guardrails
+
+Read `.agents/skills/database-changes/SKILL.md` before creating or modifying release DDL, seeding, view/function/routine, or migration scripts. Shared database standards live in `AGENTS.md`.
+
+- **Immutability & Naming**: Never edit shipped sprint scripts; add a new `Sprint_<Month>_<Year>` script instead. Prefix database objects with `dss_` in `snake_case` and leave object names unqualified (`SET search_path TO dss, public;`).
+- **Schema Conventions**: Use `bigint NOT NULL GENERATED ALWAYS AS IDENTITY` surrogate PKs, `timestamptz` timestamps, and `upd_dtm`/`upd_user_guid` audit columns with `BEFORE INSERT OR UPDATE` triggers calling `dss_update_audit_columns()`.
+- **Idempotency & Integrity**: Guard DDL with `information_schema` checks. Make seeding re-runnable with `MERGE` or guarded `UPDATE`/`INSERT ... WHERE NOT EXISTS` (never bare `INSERT`). Never break `organization_id` FKs when updating `organization_cd`.
+- **Transactions & Companion Files**: Keep master migrations (`migrations/STR_DSS_Migration_*.sql`) in a single transaction (`\set AUTOCOMMIT off`, `START TRANSACTION;`, `ROLLBACK;` on `:ERROR`, `COMMIT;`). Deliver all required companion files per `SKILL.md` (incremental DDL, full `Physical_DB_DDL`, views/routines/functions, master script, `STR_DSS_Master.bat`, `database/README.md`, `server/README.md`, and `model/*.dbs`).
+- **Sync & Execution**: Keep `dss_rental_listing_summary` in sync with schema/action-label changes. Run migrations as `strdss<env>`, never `postgres` (except initial DB creation). Do not add SQL test scripts or EF Core Migrations.

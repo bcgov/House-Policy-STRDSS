@@ -32,7 +32,7 @@ STRDSS is a BC Government web application and data-sharing platform for short-te
 | `test/MOHSTRTest/` | Playwright + TypeScript multi-environment E2E suite (`@smoke`, `@regression`). |
 | `gateway/` | BC Gov APS Kong gateway configuration (manually published via `gwa` CLI). |
 | `monitoring/terraform/` | Sysdig dashboards tracking OpenTelemetry/Prometheus metrics. |
-| `.github/workflows/` | CI/CD (`pr-checks.yml`, `deploy-dev.yml`, `deploy-test.yml`, `deploy-uat.yml`, `deploy-prod.yml`, `create-tag.yml`, `sonarqube-scan.yml`, `zap-*.yml`). |
+| `.github/workflows/` | CI/CD (`deploy-dev.yml`, `deploy-test.yml`, `deploy-uat.yml`, `deploy-prod.yml`, `deploy-maintenance.yml`, `create-tag.yml`, `sonarqube-scan.yml`, `zap-scan.yml`, `zap-api-scan.yml`). |
 
 ---
 
@@ -260,6 +260,97 @@ STRDSS is a BC Government web application and data-sharing platform for short-te
   - Exact file path and line(s) (or PR section/check).
   - What is wrong and why it matters (specific violated standard, failure scenario, or measurable impact).
   - Supporting proof (code path, config, or build/test output) and a clear recommended fix or direction.
+
+---
+
+## Documentation Standards
+
+This project splits documentation between **GitHub** (code-adjacent technical and operational docs) and **Confluence** (`DSS` space at `https://hous-hpb.atlassian.net/wiki/spaces/DSS`, project and stakeholder docs).
+
+### Ownership: GitHub vs. Confluence
+
+- **GitHub (repository)**:
+  - Developer setup, build/test instructions, environment variables, and component-level runbooks (`README.md` at repo root and in `server/`, `frontend/`, `database/`, `database/utility/geometry-refresh/`, `server/StrDss.Data.IntegrationTest/`, `gateway/`, `postgres/`, `test/MOHSTRTest/`, `backup-container/`).
+  - Database schema models (`database/model/*.dbs`), sprint DDL/migration summaries (`database/README.md`), and SQL/utility scripts.
+  - CI/CD, release tag, and hotfix procedures (root `README.md`), PR templates (`.github/pull_request_template.md`), AI instructions (`AGENTS.md`, `.agents/skills/`), and OpenAPI/Scalar API contracts.
+- **Confluence (`DSS` space)**:
+  - **Technical documentation**: High-level system architecture (`STR DSS System Architecture`), published data model diagrams/reports (`STR DSS Data model`), processing/integration design specs (upload processing, geocoder transformation, listing status, export formats), observability references (`STR DSS OpenTelemetry metrics`, `STR DSS Sysdig dashboards and alerts`), performance analyses, security audits, and tech debt/license-hold tracking (`Tech Debt Analysis`).
+  - **Release Management**: Release scopes (`R<n> Release Scope (...)`), release/cutover plans (e.g., `R17 Database Migration`), and stakeholder-facing release or rollback communications (`R<n> Release Notes (...)`, `R13 Roll-Back (...)`).
+  - **Project & governance**: Environment URLs, `Terms and Abbreviations`, UAT tracking/defects, communication templates, decisions/risks, and meeting notes.
+
+### Naming & Formatting Conventions
+
+- **GitHub**: Use `README.md` for directory-level documentation and descriptive filenames for standalone guides. Use fenced code blocks with language identifiers, Markdown tables for configuration/command matrices, and relative links for intra-repo references.
+- **Confluence**: Prefix technical reference pages with `STR DSS` where established (e.g., `STR DSS System Architecture`, `STR DSS OpenTelemetry metrics`, `STR DSS Jurisdiction Geometry Refresh - Docker Process`), and release pages with `R<n>` and date/month in parentheses (e.g., `R16 Release Scope (August 2026)`, `R16 Release Notes (August 25, 2026)`). Include `Last Updated: <DD Month YYYY>` or a `Status: Draft for team review` banner on living/cutover pages when applicable.
+
+### Technical Writing Style & Terminology
+
+- Write in clear, concise, active-voice prose; use imperative steps for procedures and runbooks.
+- Ground technical docs in exact repository paths, configuration keys, commands, and operational safeguards (e.g., dry-run defaults vs. `--apply`, `strdss<env>` vs. `postgres`).
+- Match tone to audience: direct and technical for GitHub/developer docs; plain-language, outcome-focused prose for Confluence stakeholder release notes.
+- Use consistent BC Gov / STRDSS terminology: **STR** (Short-Term Rental), **STRDSS** / **STR DSS** (Short-Term Rental Data Sharing System; **STR Data Portal** in external stakeholder communications), **CEU** (Compliance and Enforcement Unit), **LG** (Local Government), **Host** (Short-Term Rental Host), **STRA** (Security Threat and Risk Assessment), **APS** (API Program Services), **CHES** (Common Hosted Email Service), **IDIR**, and **BCeID**. Do not use deprecated NATO release names (`Bravo`, `Charlie`, etc.).
+
+### Architecture Diagrams
+
+- Maintain high-level system architecture diagrams as PNG attachments on Confluence (`STR DSS System Architecture`) paired with an up-to-date component and technology-stack breakdown.
+- Maintain physical/logical database models in DbSchema (`database/model/*.dbs`) in GitHub and publish exported diagrams/reports to Confluence (`STR DSS Data model`).
+- Whenever runtime versions, major components, integrations, or schemas change, update both the diagram/model and surrounding text so they do not drift from `main`.
+
+### Cross-Platform Linking & Avoiding Duplication
+
+- **Confluence → GitHub**: Link directly to authoritative `main` paths (`.../blob/main/...`), PRs, or tags for implementation details.
+- **Confluence → Jira**: Link ticket keys (`DSS-<number>`) to `https://hous-hpb.atlassian.net/browse/DSS-<number>` in release scopes, tech debt, and design pages.
+- **GitHub → Confluence & Jira**: Link relevant Confluence pages by full URL from repo `README.md` files (e.g., `database/README.md`, `database/utility/geometry-refresh/README.md`), and reference `DSS-<number>` in PR titles, `.github/pull_request_template.md`, commit subjects, and SQL comments.
+- **Single source of truth**: Keep step-by-step commands, CLI flags, and config-key tables in GitHub `README.md` files. In Confluence, summarize purpose, operational context, and key constraints, then link to GitHub for execution steps (as modeled by `STR DSS Jurisdiction Geometry Refresh - Docker Process` → `database/utility/geometry-refresh/README.md`). Do not duplicate full READMEs across platforms.
+
+### Alignment, Review & Approval
+
+- Update affected repository `README.md` files in the same PR as the code, config, or schema change.
+- Update corresponding Confluence pages (`Tech Debt Analysis`, `STR DSS System Architecture`, `STR DSS Data model`, etc.) as part of major upgrades, architecture changes, or release close-out. Code on `main` remains authoritative; flag or fix stale docs when found.
+- **GitHub docs** follow standard PR review (`.github/CODEOWNERS` auto-requests `@saikrishnametpalli-nttdata`, `@pbolduc`, `@ChrisHoban`; at least 1 approving review to merge to `main`).
+- **Confluence docs** do not have an enforced workflow approval gate; mark cutover/migration plans as `Status: Draft for team review` for dev/BA/PO review before go/no-go, and coordinate stakeholder release notes with Product/Communications.
+
+---
+
+## Release Standards
+
+### Version Numbers & Git Tags
+
+- **Git tags**: Three-part `v<major>.<minor>.<patch>` tags (e.g., `v1.20.10`, `v1.21.2`), created manually via `.github/workflows/create-tag.yml` (`workflow_dispatch`, input `<major>.<minor>.<patch>` without the `v` prefix; the workflow creates annotated tag `v<version>` with message `Release v<version>`).
+- **Container image tags**: Artifactory images (`artifacts.developer.gov.bc.ca/sb04-strdss/strdss-{backend,hangfire,frontend}`) use `:dev` on `main` pushes and `:<major>.<minor>.<patch>` (no `v` prefix) on tag builds.
+- **Versioning semantics (not strict SemVer)**: The project has stayed on `1.<minor>.<patch>` across major platform upgrades (e.g., .NET 11 and Angular 22 in `v1.21.0`), uses `<patch>` increments for iterative Test/UAT/Prod builds (`v1.20.0`–`v1.20.10`) and hotfixes (`v1.16.4`–`v1.16.6`), and tracks stakeholder releases in Confluence as sequential `R<n>` milestones (`R16`, `R17`, `R18`). Do not assume strict SemVer major-bump rules or an automated mapping between `R<n>` and `v1.<minor>.<patch>`.
+
+### Release Notes
+
+- **GitHub Releases**: Title as `Release <major>.<minor>.<patch>` (e.g., `Release 1.20.10`) on tag `v<major>.<minor>.<patch>` using GitHub's auto-generated `## What's Changed` PR list and `**Full Changelog**` compare link.
+- **Confluence Release Notes**: Publish plain-language stakeholder release notes under `Release Management` titled `R<n> Release Notes (<Month DD, YYYY>)` covering user-facing highlights, operational impacts, and support contact (`STRdata@gov.bc.ca`).
+
+### Pre-Release Validation & Approvals
+
+- **Automated CI (`deploy-dev.yml` on `main` push)**: Runs backend unit/contract tests (`dotnet test ./server/server.sln --filter "Category!=Integration"`), frontend production build (`npm run build -- --configuration production`) and Vitest coverage (`npm test -- --no-watch --coverage`), Docker builds, and Trivy `HIGH`/`CRITICAL` SARIF scans. `sonarqube-scan.yml` runs SonarCloud analysis on `main`.
+- **DAST & E2E**: `deploy-test.yml` runs a ZAP full scan against `https://test.strdata.gov.bc.ca/` after Test deployment; `zap-scan.yml` and `zap-api-scan.yml` support manual `workflow_dispatch` scans against Dev/Test/UAT. Run Playwright E2E (`test/MOHSTRTest/`) and BA-led UAT role/workflow validation before production release.
+- **Important workflow gap**: `deploy-test.yml`, `deploy-uat.yml`, and `deploy-prod.yml` do **not** re-run unit tests, and GitHub deployment environments (`dev`, `test`, `uat`, `prod`) have **no** GitHub Actions protection rules or required reviewers configured. Release approvals rely on `main` PR review, repository permissions for tagging/release publication, and out-of-band BA/PO UAT sign-off and go/no-go approval.
+
+### Deployment Workflows & Hotfixes
+
+All application deployments update Helm values and repackage charts in the external ArgoCD GitOps repo (`bcgov-c/tenant-gitops-b0471a`):
+
+| Environment | Workflow | Trigger | Behavior |
+|---|---|---|---|
+| **Dev** | `deploy-dev.yml` | Push to `main` (with `paths-ignore`) or `workflow_dispatch` | Runs backend/frontend tests, builds/pushes `:dev` images + Trivy SARIF, updates `deploy/dev_values.yaml` on GitOps `develop`. |
+| **Test** | `deploy-test.yml` | Push of `v*.*.*` tag (via `create-tag.yml`) | Builds/pushes `:<version>` images, updates `deploy/test_values.yaml` on GitOps `test`, runs ZAP scan. |
+| **UAT** | `deploy-uat.yml` | Manual `workflow_dispatch` on selected tag | Promotes existing `:<version>` images by updating `deploy/uat_values.yaml` on GitOps `uat`. |
+| **Prod** | `deploy-prod.yml` | GitHub Release `published` | Updates `deploy/prod_values.yaml` on GitOps `prod` and opens a `prod` → `main` sync PR in the GitOps repo. |
+| **Maintenance** | `deploy-maintenance.yml` | Push to `main` (`maintenance/**`) or `workflow_dispatch` | Builds/pushes `maintenance:latest` image + Trivy SARIF. |
+
+- **Manual/out-of-band release steps**: Database migrations (`database/migrations/STR_DSS_Migration_*.sql` run as `strdss<env>`), Kong APS gateway updates (`gwa pg` per `gateway/README.md`), and Vault/ConfigMap changes are not automated by GitHub Actions and must be coordinated with the deployment.
+- **Hotfix workflow**: Branch from the last deployed production tag, implement the fix, create a patch tag (`v<major>.<minor>.<patch+1>`) from the hotfix branch via `create-tag.yml`, promote through Test/UAT/Prod, and merge the hotfix branch back into `main`.
+
+### Rollback Documentation
+
+- **Application rollback**: No automated rollback workflow exists in `.github/workflows/`. Document the last known-good `<major>.<minor>.<patch>` tag before release; rollback requires updating the target environment's GitOps `deploy/<env>_values.yaml` image tag back to the previous known-good version (or re-deploying it) and coordinating maintenance mode / Hangfire job pause if needed.
+- **Database & cutover rollback**: SQL migrations are forward-only with no automated down-migrations. For schema/data migrations or infrastructure cutovers, document a rehearsed rollback plan, backup/restore verification, and write-freeze/data-handling steps in Confluence before go/no-go (e.g., `R17 Database Migration`).
+- **Stakeholder rollback communication**: When a production rollback is executed, record and communicate the scope, reason, and user impact on Confluence under `Release Management` (e.g., `R13 Roll-Back (Mar 3, 2026)`).
 
 ---
 

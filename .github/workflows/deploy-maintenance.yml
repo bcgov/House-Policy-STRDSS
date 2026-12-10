@@ -9,7 +9,7 @@ on:
     branches: [main]
     paths:
       - maintenance/**
-      - .github/workflows/deploy-maintenance.yaml
+      - .github/workflows/deploy-maintenance.yml
   workflow_dispatch:
 
 env:
@@ -44,7 +44,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: image
-          image-ref: artifacts.developer.gov.bc.ca/${{env.REPO_KEY}}/${{env.IMAGE_NAME}}:dev
+          image-ref: artifacts.developer.gov.bc.ca/${{env.REPO_KEY}}/${{env.IMAGE_NAME}}:latest
           format: sarif
           output: trivy-results.sarif
           exit-code: 0

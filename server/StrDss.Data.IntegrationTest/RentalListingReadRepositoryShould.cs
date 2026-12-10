@@ -113,14 +113,19 @@ public class RentalListingReadRepositoryShould : RentalListingQueryTestBase
     }
 
     [Fact]
-    public async Task GetRentalListingToExport_OverridesInvalidRegistrationActionName()
+    public async Task GetRentalListingToExport_UsesLongActionNameForLastAction()
     {
         var source = await DbContext.DssRentalListingVws.AsNoTracking()
             .FirstAsync(x => x.TakeDownReason == TakeDownReasonStatus.InvalidRegistration);
+        var expectedAction = await DbContext.DssRentalListingActions.AsNoTracking()
+            .Where(x => x.RentalListingId == source.RentalListingId)
+            .OrderByDescending(x => x.ActionDtm)
+            .ThenByDescending(x => x.RentalListingActionId)
+            .FirstOrDefaultAsync();
         await using var context = CreateDbContext();
         var result = await CreateRepository(context).GetRentalListingToExport(source.RentalListingId!.Value);
         Assert.NotNull(result);
-        Assert.Equal("Reg Check Failed", result.LastActionNm);
+        Assert.Equal(expectedAction?.ActionLongNm ?? source.LastActionNm, result.LastActionNm);
     }
 
     [Theory]

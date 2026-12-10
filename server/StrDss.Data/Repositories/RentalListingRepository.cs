@@ -859,12 +859,6 @@ namespace StrDss.Data.Repositories
                 .Select(RentalListingExportDto.Projection)
                 .FirstAsync();
 
-            // Override LastActionNm if takedown reason is "Invalid Registration"
-            if (listing.TakeDownReason == TakeDownReasonStatus.InvalidRegistration)
-            {
-                listing.LastActionNm = "Reg Check Failed";
-            }
-
             await LoadHistoryFields(listing);
 
             await LoadPropertyHostsFields(listing);
@@ -880,8 +874,7 @@ namespace StrDss.Data.Repositories
                 .Where(x => x.RentalListingId == listing.RentalListingId)
                 .OrderByDescending(x => x.ActionDtm)
                 .ThenByDescending(x => x.RentalListingActionId)
-                .Skip(1)
-                .Take(2)
+                .Take(3)
                 .Select(x => new
                 {
                     x.ActionDtm,
@@ -889,18 +882,22 @@ namespace StrDss.Data.Repositories
                 })
                 .ToListAsync();
 
-            switch (actions.Count)
+            if (actions.Count > 0)
             {
-                case 2:
-                    listing.LastActionDtm1 = actions[0].ActionDtm;
-                    listing.LastActionNm1 = actions[0].ActionLongNm;
-                    listing.LastActionDtm2 = actions[1].ActionDtm;
-                    listing.LastActionNm2 = actions[1].ActionLongNm;
-                    break;
-                case 1:
-                    listing.LastActionDtm1 = actions[0].ActionDtm;
-                    listing.LastActionNm1 = actions[0].ActionLongNm;
-                    break;
+                listing.LastActionDtm = actions[0].ActionDtm;
+                listing.LastActionNm = actions[0].ActionLongNm;
+            }
+
+            if (actions.Count > 1)
+            {
+                listing.LastActionDtm1 = actions[1].ActionDtm;
+                listing.LastActionNm1 = actions[1].ActionLongNm;
+            }
+
+            if (actions.Count > 2)
+            {
+                listing.LastActionDtm2 = actions[2].ActionDtm;
+                listing.LastActionNm2 = actions[2].ActionLongNm;
             }
         }
 

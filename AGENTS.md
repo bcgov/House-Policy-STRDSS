@@ -385,7 +385,7 @@ Run the narrowest checks that cover your changes before finishing:
 
 ## Using GitNexus MCP
 
-Use GitNexus MCP (`user-gitnexus`) **selectively** for architectural exploration, cross-layer execution paths (`processes`, `cypher`), and concrete symbol context/impact analysis (`context`, `impact`, `detect_changes`).
+Use GitNexus MCP (`user-gitnexus` in Cursor; `gitnexus` in Claude Code / GitHub Copilot) **selectively** for architectural exploration, cross-layer execution paths (`processes`, `cypher`), and concrete symbol context/impact analysis (`context`, `impact`, `detect_changes`). See `.agents/README.md` for cross-tool skill sync and optional MCP setup.
 
 - **Validate against actual code**: Always verify GitNexus findings with file reads, `Grep`, or the compiler. Known coverage gaps in this repo:
   - `impact` on C# DI interfaces (e.g., `IRentalListingRepository`) can miss constructor-injected service consumers.

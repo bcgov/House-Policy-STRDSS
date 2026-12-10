@@ -1,0 +1,59 @@
+name: PR Checks
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - database/**
+      - package.json
+      - package-lock.json
+      - CHANGELOG.md
+      - .conventional-changelog.mjs
+      - .release-it.json
+      - postman/**
+      - localdb/**
+      - postgres/**
+      - crunchydb/**
+      - backup-container/**
+      - gateway/**
+
+jobs:
+  test-backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: server/global.json
+
+      - name: Test backend
+        run: dotnet test ./server/server.sln --filter "Category!=Integration"
+
+  test-frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26.14.0'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: |
+          cd ./frontend
+          npm ci
+          npm run build -- --configuration production
+          npm test -- --no-watch --coverage

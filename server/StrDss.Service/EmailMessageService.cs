@@ -67,15 +67,14 @@ namespace StrDss.Service
                 var response = await _httpClient.PostAsync($"{chesUrl}/api/v1/email", httpContent, cancellationToken);
                 if (response.IsSuccessStatusCode)
                 {
-                    _logger.LogInformation($"Sent '{emailContent.Subject}' for {emailContent.Info} successfully");
+                    _logger.LogInformation("Email sent successfully. Status code: {StatusCode}", (int)response.StatusCode);
                     var jsonResponse = await response.Content.ReadAsStringAsync(cancellationToken);
                     return ParseMsgIdFromJson(jsonResponse);
                 }
                 else
                 {
-                    var error = $"Failed to send '{emailContent.Subject}' for {emailContent.Info}. Status code: {response.StatusCode}";
-                    _logger.LogError(error);
-                    throw new Exception(error);
+                    _logger.LogError("Email send failed. Status code: {StatusCode}", (int)response.StatusCode);
+                    throw new Exception($"Email send failed. Status code: {response.StatusCode}");
                 }
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -84,9 +83,8 @@ namespace StrDss.Service
             }
             catch (Exception ex)
             {
-                var error = $"Exception raised when sending '{emailContent.Subject}' for {emailContent.Info}.";
-                _logger.LogError($"{error} - {ex}");
-                throw new Exception(error);
+                _logger.LogError("Email send failed with exception type {ExceptionType}.", ex.GetType().Name);
+                throw;
             }
         }
         private string ParseMsgIdFromJson(string jsonResponse)

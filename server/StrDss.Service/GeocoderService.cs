@@ -38,7 +38,7 @@ internal class GeocoderService : IGeocoderService
 
     public async Task<string> GetAddressAsync(DssPhysicalAddress address, bool bCheckThreshold = false, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation($"[Egress] Calling Geocoder API: {_config.GetValue<string>("GEOCODER_URL")}");
+        _logger.LogInformation("[Egress] Calling Geocoder API");
 
         try
         {
@@ -76,16 +76,14 @@ internal class GeocoderService : IGeocoderService
         }
         catch (ApiException ex)
         {
-            // Refit surfaces non-success responses as ApiException; the response body (if any) explains the failure.
             address.MatchScoreAmt = 0;
-            _logger.LogError(ex, "Geocoder API returned {StatusCode} for address '{Address}': {Content}",
-                (int)ex.StatusCode, address.OriginalAddressTxt, ex.Content);
+            _logger.LogError("Geocoder API returned status code {StatusCode}", (int)ex.StatusCode);
             return $"Geocoder API error {(int)ex.StatusCode} ({ex.StatusCode})";
         }
-        catch (JsonException ex)
+        catch (JsonException)
         {
             address.MatchScoreAmt = 0;
-            _logger.LogError(ex, "Unable to parse the Geocoder API response for address '{Address}'", address.OriginalAddressTxt);
+            _logger.LogError("Unable to parse the Geocoder API response");
             return "Unable to parse the Geocoder API response";
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -96,21 +94,21 @@ internal class GeocoderService : IGeocoderService
         {
             // Network failure or the HttpClient timeout elapsing.
             address.MatchScoreAmt = 0;
-            _logger.LogError(ex, "Geocoder API request failed for address '{Address}'", address.OriginalAddressTxt);
+            _logger.LogError("Geocoder API request failed");
             return $"Geocoder API request failed: {ex.Message}";
         }
         catch (Exception ex)
         {
             // Callers rely on an error string rather than an exception (e.g. batch address cleanup), so keep a catch-all.
             address.MatchScoreAmt = 0;
-            _logger.LogError(ex, "Unexpected error geocoding address '{Address}'", address.OriginalAddressTxt);
+            _logger.LogError("Unexpected error while geocoding address");
             return ex.Message;
         }
     }
 
     public async Task<List<AddressDto>> GetAddressCandidatesAsync(string addressText, int maxResults, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation($"[Egress] Calling Geocoder API: {_config.GetValue<string>("GEOCODER_URL")}");
+        _logger.LogInformation("[Egress] Calling Geocoder API");
 
         var addresses = new List<AddressDto>();
 

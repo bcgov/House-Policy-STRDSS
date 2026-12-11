@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "source": ".agents/skills",
+  "managedSkills": {
+    "confluence-documentation": {
+      "SKILL.md": "5514e6c2f8f8cdd57d3bfdb45b2c09251d01588e89685039a9e22c8889620a6c"
+    },
+    "create-branch": {
+      "SKILL.md": "0d101af1a776cadabba9ff5b5b609a25dde8c9f2bdfd5279c281c3b5163aa738"
+    },
+    "create-pr": {
+      "SKILL.md": "969cb5835302ff97d41e3711b634f01ebe18756ad864dcfd4851dc31cc60c316"
+    },
+    "database-changes": {
+      "SKILL.md": "1308de1dd813a8337581a5b4c1da547f9b446ff3ec857ce6181ba83a7a6ad586"
+    },
+    "documentation-audit": {
+      "SKILL.md": "0715a4e4ef565b917ec46dd3696ce5dbd1854ee991aa8d0c829c70fe698c0455"
+    },
+    "generate-tests": {
+      "SKILL.md": "2058a5b176635c76c44984ca226b830ca7d8b766309887b8d49a25deb3652cbc"
+    },
+    "git-commit": {
+      "SKILL.md": "fe1a0b408bc51e23b1a83181248e206f8f59a96bf1308cc837c32d18f9583dc4"
+    },
+    "release-management": {
+      "SKILL.md": "f87fae72a35896f0baacccca3c51ad31c28aff6c989cc0c67d70da4ac22fa6e1"
+    },
+    "repo-documentation": {
+      "SKILL.md": "f0326a4bce82b3abe21732eda370439f6b8bbcb420bb29d71b9be7676c46beb0"
+    },
+    "review-pr": {
+      "SKILL.md": "2885f7256002106e64f0682d43cecce84373b7b7b6055ffa08e76fb07fb9b339"
+    }
+  }
+}

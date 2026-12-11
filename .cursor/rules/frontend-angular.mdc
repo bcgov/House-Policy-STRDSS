@@ -1,0 +1,16 @@
+---
+description: Frontend Angular 22 / TypeScript 6 guardrails for STRDSS SPA
+globs: frontend/src/**/*.ts, frontend/src/**/*.html, frontend/src/**/*.scss
+alwaysApply: false
+---
+
+# Frontend Angular Guardrails
+
+Shared frontend architecture and verification standards live in `AGENTS.md`. Apply these checks when editing Angular source files:
+
+- **Zoneless & OnPush**: Build `standalone: true` components with `ChangeDetectionStrategy.OnPush`. Because `zone.js` is not used, call `ChangeDetectorRef.markForCheck()` or `detectChanges()` after asynchronous state mutations.
+- **Templates & CSP**: Use built-in control flow (`@if`, `@for`, `@switch`); do not use `*ngIf`, `*ngFor`, or `*ngSwitch`. Keep templates compliant with strict nonce-based CSP (`nginx-security-headers.inc`)—avoid inline `style="..."` attributes and inline scripts.
+- **Strict TypeScript**: Satisfy `strict`, `strictTemplates`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns`, and `noFallthroughCasesInSwitch`. Use 2-space indentation and single quotes (`frontend/.editorconfig`).
+- **State & Subscriptions**: Use lightweight `providedIn: 'root'` services (no NgRx or Signals store). One-shot `HttpClient` calls complete automatically; clean up long-lived subscriptions (`Subject`s, router events, timers) in destroyable components.
+- **HTTP & Auth**: Call backend APIs via `environment.API_HOST` (preserving `docker-entrypoint.sh` runtime placeholders) and keep the interceptor order in `app.config.ts` (`includeBearerTokenInterceptor`, `authInterceptor`, `errorInterceptor`).
+- **Dependencies & Budgets**: Respect paid-license holds (PrimeNG `21.1.10`, `@primeuix/themes` `2.0.3`, PrimeIcons `7.0.0`) and `angular.json` budgets (`initial` <= `1500kb`, `anyComponentStyle` <= `50kb`).

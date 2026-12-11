@@ -11,7 +11,7 @@ report_range AS (
     FROM report_param
 )
 SELECT
-    TO_CHAR(rr.range_start, 'YYYY-MM') AS reporting_month,
+    TO_CHAR(m.report_month, 'YYYY-MM') AS reporting_month,
     plat.platform_name,
     plat.platform_code,
     COALESCE(nc.notice_count, 0) AS notice_count,
@@ -21,8 +21,7 @@ SELECT
     COALESCE(tc.lg_request_takedowns, 0) AS lg_request_takedowns,
     COALESCE(tc.invalid_registration_takedowns, 0) AS invalid_registration_takedowns,
     COALESCE(tc.other_takedowns, 0) AS other_takedowns
-FROM report_range rr
-CROSS JOIN (
+FROM (
     SELECT DISTINCT CAST(DATE_TRUNC('month', dem.message_delivery_dtm) AS date) AS report_month
     FROM dss_email_message dem
     CROSS JOIN report_range rng
@@ -41,8 +40,8 @@ CROSS JOIN (
     CROSS JOIN report_range rng
     WHERE dud.upload_delivery_type = 'Takedown Data'
       AND dud.report_period_ym IS NOT NULL
-      AND dud.report_period_ym >= rng.range_start
-      AND dud.report_period_ym < rng.range_end
+      AND dud.upload_date >= rng.range_start
+      AND dud.upload_date < rng.range_end
 ) m
 CROSS JOIN (
     SELECT
@@ -136,8 +135,8 @@ LEFT JOIN (
       AND dul.is_processed IS TRUE
       AND COALESCE(dul.is_validation_failure, FALSE) IS FALSE
       AND COALESCE(dul.is_system_failure, FALSE) IS FALSE
-      AND dud.report_period_ym >= rng.range_start
-      AND dud.report_period_ym < rng.range_end
+      AND dud.upload_date >= rng.range_start
+      AND dud.upload_date < rng.range_end
       AND drl.rental_listing_id IS NOT NULL
     GROUP BY dud.report_period_ym, dud.providing_organization_id
 ) tc
@@ -146,7 +145,7 @@ LEFT JOIN (
 WHERE COALESCE(nc.notice_count, 0) > 0
    OR COALESCE(rc.request_count, 0) > 0
    OR COALESCE(tc.total_takedowns, 0) > 0
-ORDER BY plat.platform_name;
+ORDER BY m.report_month, plat.platform_name;
 
 -- Sprint 22+: Platform activity for a specific month using listing actions
 WITH report_param AS (

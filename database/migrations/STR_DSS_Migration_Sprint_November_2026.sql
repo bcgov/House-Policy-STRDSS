@@ -97,13 +97,42 @@ as db_has_nov_2026_area_weight
 	\if :db_has_nov_2026_fn
 		\if :db_has_nov_2026_data
 			\if :db_has_nov_2026_area_weight
-				\echo 'Sprint November 2026 migration appears complete - Exiting without changes'
+				/* area_weight exists, so it is safe to reference it here */
+				select not exists(
+					select 1
+					from dss_organization
+					where organization_cd = 'LGS_LAA_318'
+					  and organization_type = 'LGSub'
+					  and area_weight is distinct from -10
+				)
+				and not exists(
+					select 1
+					from dss_physical_address pa
+					join dss_organization o
+					  on o.organization_id = pa.containing_organization_id
+					 and o.organization_cd = 'LGS_LAA_318'
+					 and o.organization_type = 'LGSub'
+					where pa.location_geometry is not null
+					  and dss_containing_organization_id(pa.location_geometry) is not null
+					  and dss_containing_organization_id(pa.location_geometry) <> pa.containing_organization_id
+				)
+				as db_has_nov_2026_area_weight_data
+				\gset
+				\if :db_has_nov_2026_area_weight_data
+					\echo 'Sprint November 2026 migration appears complete - Exiting without changes'
+				\else
+					\echo 'Sprint November 2026 area weight structure present - Applying DSS-1375 area weight data'
+					\echo 'Calling STR_DSS_Data_Seeding_Sprint_November_2026_Area_Weight.sql'
+					\ir '../seeding/STR_DSS_Data_Seeding_Sprint_November_2026_Area_Weight.sql'
+				\endif
 			\else
 				\echo 'Sprint November 2026 listing action changes present - Applying DSS-1375 area weight changes'
 				\echo 'Calling STR_DSS_Incremental_DB_DDL_Sprint_November_2026_Area_Weight.sql'
 				\ir '../ddl/STR_DSS_Incremental_DB_DDL_Sprint_November_2026_Area_Weight.sql'
 				\echo 'Calling STR_DSS_Functions_Sprint_November_2026_Area_Weight.sql'
 				\ir '../ddl/STR_DSS_Functions_Sprint_November_2026_Area_Weight.sql'
+				\echo 'Calling STR_DSS_Data_Seeding_Sprint_November_2026_Area_Weight.sql'
+				\ir '../seeding/STR_DSS_Data_Seeding_Sprint_November_2026_Area_Weight.sql'
 			\endif
 		\else
 			\echo 'Sprint November 2026 functions present - Applying listing action short label backfill'
@@ -113,6 +142,8 @@ as db_has_nov_2026_area_weight
 			\ir '../ddl/STR_DSS_Incremental_DB_DDL_Sprint_November_2026_Area_Weight.sql'
 			\echo 'Calling STR_DSS_Functions_Sprint_November_2026_Area_Weight.sql'
 			\ir '../ddl/STR_DSS_Functions_Sprint_November_2026_Area_Weight.sql'
+			\echo 'Calling STR_DSS_Data_Seeding_Sprint_November_2026_Area_Weight.sql'
+			\ir '../seeding/STR_DSS_Data_Seeding_Sprint_November_2026_Area_Weight.sql'
 		\endif
 	\else
 		\echo 'Sprint 22 migration appears complete - Beginning upgrade to Sprint November 2026'
@@ -124,6 +155,8 @@ as db_has_nov_2026_area_weight
 		\ir '../ddl/STR_DSS_Incremental_DB_DDL_Sprint_November_2026_Area_Weight.sql'
 		\echo 'Calling STR_DSS_Functions_Sprint_November_2026_Area_Weight.sql'
 		\ir '../ddl/STR_DSS_Functions_Sprint_November_2026_Area_Weight.sql'
+		\echo 'Calling STR_DSS_Data_Seeding_Sprint_November_2026_Area_Weight.sql'
+		\ir '../seeding/STR_DSS_Data_Seeding_Sprint_November_2026_Area_Weight.sql'
 	\endif
 \elif :db_has_dss_tab
 	\echo 'Database migration state is unknown - Try an earlier release - Exiting without changes'
@@ -147,6 +180,8 @@ as db_has_nov_2026_area_weight
 	\ir '../ddl/STR_DSS_Incremental_DB_DDL_Sprint_November_2026_Area_Weight.sql'
 	\echo 'Calling STR_DSS_Functions_Sprint_November_2026_Area_Weight.sql'
 	\ir '../ddl/STR_DSS_Functions_Sprint_November_2026_Area_Weight.sql'
+	\echo 'Calling STR_DSS_Data_Seeding_Sprint_November_2026_Area_Weight.sql'
+	\ir '../seeding/STR_DSS_Data_Seeding_Sprint_November_2026_Area_Weight.sql'
 	\echo 'Users, platforms, and their contacts must be added in the application'
 \endif
 \if :ERROR

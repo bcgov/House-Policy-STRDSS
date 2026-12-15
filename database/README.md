@@ -96,7 +96,9 @@ Each sprint delivers a planned set of incremental changes to the database. The f
   - Use `ORDER BY ... LIMIT 1` instead of a `NOT EXISTS` self-join, so equal-area overlaps no longer cause a "more than one row returned" error
   - Mark the function `STABLE` instead of `IMMUTABLE`
 
-- Existing `dss_physical_address.containing_organization_id` values are not recalculated
+- Update row in table `dss_organization` (DSS-1375): set `area_weight` to -10 for `LGS_LAA_318` (RDN Electoral Area B), so the Gabriola Island Local Trust Area wins where both contain a point
+
+- Re-assign `dss_physical_address.containing_organization_id` (DSS-1375) for addresses assigned to `LGS_LAA_318`, using `dss_containing_organization_id`. Other addresses are not recalculated, and listings are not flagged as transferred or re-linked to business licences
 
 ## Database Release Management
 Each production release depends on the execution of a fixed set of scripts against the database schema. Generally, these are applied in the same order as they were applied to the UAT database during each sprint. The following is the order list of scripts applied to deliver each release.
@@ -277,3 +279,4 @@ _Initial database creation (`STR_DSS_Database_Create.sql`) still requires the `p
   - `seeding/STR_DSS_Data_Seeding_Sprint_November_2026.sql` _(DSS-1408: normalize `dss_rental_listing_action.action_short_nm` to Title Case and refresh `dss_rental_listing_summary`)_
   - `ddl/STR_DSS_Incremental_DB_DDL_Sprint_November_2026_Area_Weight.sql` _(DSS-1375: add `dss_organization.area_weight`, default 0; GiST indexes on `area_geometry` and `location_geometry`)_
   - `ddl/STR_DSS_Functions_Sprint_November_2026_Area_Weight.sql` _(DSS-1375: `dss_containing_organization_id` ranks by `area_weight`, then smallest area)_
+  - `seeding/STR_DSS_Data_Seeding_Sprint_November_2026_Area_Weight.sql` _(DSS-1375: `area_weight` -10 for `LGS_LAA_318` and re-assign its addresses; re-run after loading jurisdiction geometry into an empty database)_

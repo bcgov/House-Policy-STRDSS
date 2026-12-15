@@ -84,6 +84,20 @@ Each sprint delivers a planned set of incremental changes to the database. The f
 
 - Backfill rows in `dss_rental_listing_action` (`action_short_nm` normalized to Title Case) and refresh `dss_rental_listing_summary`
 
+- Alter table `dss_organization` (DSS-1375):
+  - Add column: `area_weight` (`smallint NOT NULL DEFAULT 0`). When jurisdiction polygons overlap, the highest weight wins and equal weights fall back to the smallest area. All existing rows are set to 0, so behaviour is unchanged until a weight is set
+
+- Create GiST spatial indexes (DSS-1375):
+  - `dss_organization_i3` on `dss_organization (area_geometry)`
+  - `dss_physical_address_i4` on `dss_physical_address (location_geometry)`
+
+- Replace function `dss_containing_organization_id(geometry)` (DSS-1375):
+  - Rank by `area_weight` (highest first), then smallest area, then lowest `organization_id`
+  - Use `ORDER BY ... LIMIT 1` instead of a `NOT EXISTS` self-join, so equal-area overlaps no longer cause a "more than one row returned" error
+  - Mark the function `STABLE` instead of `IMMUTABLE`
+
+- Existing `dss_physical_address.containing_organization_id` values are not recalculated
+
 ## Database Release Management
 Each production release depends on the execution of a fixed set of scripts against the database schema. Generally, these are applied in the same order as they were applied to the UAT database during each sprint. The following is the order list of scripts applied to deliver each release.
 
@@ -261,3 +275,5 @@ _Initial database creation (`STR_DSS_Database_Create.sql`) still requires the `p
 - Sprint November 2026:
   - `ddl/STR_DSS_Functions_Sprint_November_2026.sql` _(DSS-1408: populate `dss_rental_listing_summary.last_action_nm` from `action_short_nm`)_
   - `seeding/STR_DSS_Data_Seeding_Sprint_November_2026.sql` _(DSS-1408: normalize `dss_rental_listing_action.action_short_nm` to Title Case and refresh `dss_rental_listing_summary`)_
+  - `ddl/STR_DSS_Incremental_DB_DDL_Sprint_November_2026_Area_Weight.sql` _(DSS-1375: add `dss_organization.area_weight`, default 0; GiST indexes on `area_geometry` and `location_geometry`)_
+  - `ddl/STR_DSS_Functions_Sprint_November_2026_Area_Weight.sql` _(DSS-1375: `dss_containing_organization_id` ranks by `area_weight`, then smallest area)_

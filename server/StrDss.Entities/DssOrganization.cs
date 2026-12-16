@@ -33,6 +33,11 @@ public partial class DssOrganization
     public Geometry? AreaGeometry { get; set; }
 
     /// <summary>
+    /// Used by dss_containing_organization_id when area_geometry polygons overlap. The highest weight wins; equal weights are ranked by smallest area. 0 is the default
+    /// </summary>
+    public short AreaWeight { get; set; }
+
+    /// <summary>
     /// Self-referential hierarchical foreign key
     /// </summary>
     public long? ManagingOrganizationId { get; set; }

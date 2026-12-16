@@ -596,6 +596,10 @@ public partial class DssDbContext : DbContext
             entity.Property(e => e.AreaGeometry)
                 .HasComment("the multipolygon shape identifying the boundaries of a local government subdivision")
                 .HasColumnName("area_geometry");
+            entity.Property(e => e.AreaWeight)
+                .HasDefaultValue((short)0)
+                .HasComment("Used by dss_containing_organization_id when area_geometry polygons overlap. The highest weight wins; equal weights are ranked by smallest area. 0 is the default")
+                .HasColumnName("area_weight");
             entity.Property(e => e.BusinessLicenceFormatTxt)
                 .HasMaxLength(50)
                 .HasComment("A free form indication of how BUSINESS NUMBER is laid out for a LOCAL GOVERNMENT ORGANIZATION")

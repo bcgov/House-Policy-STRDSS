@@ -47,7 +47,7 @@
  * - Step 4: Validate user identity/logout button is present ("Toggle dropdown to logout")
  * - Step 5: Validate footer contentinfo region is visible
  * - Step 6: Verify footer contains "Government of British Columbia" attribution text
- * - Step 7: Verify support email link "DSSadmin@gov.bc.ca" is present and correctly formed
+ * - Step 7: Verify support email link "STRdata@gov.bc.ca" is present and correctly formed
  * - Step 8: Validate email link href attribute contains mailto: protocol
  *
  * AC3 - Negative and Edge Behavior:
@@ -219,9 +219,9 @@ test.describe('@regression Scenario: STRDSSLandingPage', () => {
     await expect(footer).toContainText(/Government of British Columbia/i);
 
     // And: a support email link is present and correctly formed
-    const supportLink = footer.getByRole('link', { name: /DSSadmin@gov\.bc\.ca/i });
+    const supportLink = footer.getByRole('link', { name: /STRdata@gov\.bc\.ca/i });
     await expect(supportLink).toBeVisible();
-    await expect(supportLink).toHaveAttribute('href', /mailto:DSSadmin@gov\.bc\.ca/i);
+    await expect(supportLink).toHaveAttribute('href', /mailto:STRdata@gov\.bc\.ca/i);
   });
 
   test('AC3 - Required field validation keeps user on IDIR login form', async ({ page }) => {

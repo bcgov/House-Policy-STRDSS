@@ -156,7 +156,7 @@
  * - Step 1: If import fails, verify an error message and do not assert a successful reporting-history row
  */
 
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { errors, expect, test, type Locator, type Page } from '@playwright/test';
 import {
   BCEID_PLATFORM_AUTH_ENV_MESSAGE,
   IDIR_AUTH_ENV_MESSAGE,
@@ -238,8 +238,7 @@ test.describe('@regression Feature: UploadPlatformSTRData', () => {
     // ── AC4a (cont.): Verify listbox opens and select "Short-Term Rental Listing Data" ────
     await test.step('AC4: Verify listbox overlay opens with options and select "Short-Term Rental Listing Data"', async () => {
       await expect(page.locator('[role="listbox"]').first()).toBeVisible({ timeout: 10_000 });
-      await choosePrimengOption(page, /Short-?Term Rental Listing Data/i);
-      await expect(page.locator('[role="listbox"]').first()).toHaveCount(0, { timeout: 10_000 }).catch(() => {});
+      await choosePrimengOption(page, /Short-?Term Rental Listing Data/i, /Select Report Type/i);
     });
 
     // ── AC4b: Select Platform Name ──────────────────────────────────────────
@@ -253,7 +252,7 @@ test.describe('@regression Feature: UploadPlatformSTRData', () => {
 
     // ── AC4b (cont.): Select "Major 1" platform ────────────────────────────
     await test.step('AC4: Select "Major 1" platform from dropdown', async () => {
-      await choosePrimengOption(page, new RegExp(`^${escapeRegExp(PLATFORM_NAME)}$`, 'i'));
+      await choosePrimengOption(page, new RegExp(`^${escapeRegExp(PLATFORM_NAME)}$`, 'i'), /^Select platform$/i);
     });
 
     // ── AC4c: Select a valid reporting month ────────────────────────────────
@@ -269,14 +268,6 @@ test.describe('@regression Feature: UploadPlatformSTRData', () => {
       // Verify future month is disabled
       await assertFutureMonthOptionDisabled(page, futureMonth);
 
-      // Close the dropdown and re-open for selection to ensure clean state
-      await page.keyboard.press('Escape');
-      // Wait for the listbox to fully hide (do not swallow the error — a still-open listbox
-      // causes the subsequent openPrimengDropdown to fight with the Escape-close animation).
-      await page.locator('[role="listbox"]').waitFor({ state: 'hidden', timeout: 15_000 });
-      await expect(page.locator('[role="listbox"]')).toHaveCount(0, { timeout: 5_000 });
-
-      // Open month dropdown again and select the valid month
       const validMonthLabel = toLongMonthLabel(validMonth);
       await selectReportingMonthWithRetry(page, validMonthLabel);
       selectedMonthLabel = await getSelectedMonthLabel(page);
@@ -314,10 +305,10 @@ test.describe('@regression Feature: UploadPlatformSTRData', () => {
       // Re-select all form fields fresh
       // Use the same combined pattern as the first selection to handle any residual state.
       await openPrimengDropdown(page, /Select Report Type|Short-Term Rental Listing Data/i);
-      await choosePrimengOption(page, /Short-?Term Rental Listing Data/i);
+      await choosePrimengOption(page, /Short-?Term Rental Listing Data/i, /Select Report Type/i);
       
       await openPrimengDropdown(page, /^Select platform$/i);
-      await choosePrimengOption(page, new RegExp(`^${escapeRegExp(PLATFORM_NAME)}$`, 'i'));
+      await choosePrimengOption(page, new RegExp(`^${escapeRegExp(PLATFORM_NAME)}$`, 'i'), /^Select platform$/i);
       
       // Re-select the reporting month
       const validMonthLabel = selectedMonthLabel || toLongMonthLabel(shiftMonth(new Date(), -1));
@@ -364,6 +355,7 @@ test.describe('@regression Feature: UploadPlatformSTRData', () => {
       });
       return;
     }
+    const outcomeKind = ac5Outcome.kind;
     
     await test.step('AC6: Navigate to Home then click "View Reporting History"', async () => {
       await page.getByRole('link', { name: /^Home$/i }).click();
@@ -388,7 +380,7 @@ test.describe('@regression Feature: UploadPlatformSTRData', () => {
         selectedMonthLabel,
         platformUserName,
         'AC6',
-        ac5Outcome.kind,
+        outcomeKind,
       );
     });
 
@@ -427,13 +419,11 @@ test.describe('@regression Feature: UploadPlatformSTRData', () => {
       const listbox = page.locator('[role="listbox"]').first();
       await expect(listbox.getByRole('option', { name: /Short-?Term Rental Listing Data/i }).first()).toBeVisible();
       await expect(listbox.getByRole('option', { name: /^Takedown Data$/i }).first()).toBeVisible();
-      await choosePrimengOption(page, /Short-?Term Rental Listing Data/i);
+      await choosePrimengOption(page, /Short-?Term Rental Listing Data/i, /^Select Report Type$/i);
       await expect(page.getByRole('combobox', { name: /Short-?Term Rental Listing Data/i }).first()).toBeVisible();
 
       await openPrimengDropdown(page, /^Select month$/i);
       await assertFutureMonthOptionDisabled(page, shiftMonth(new Date(), 1));
-      await page.keyboard.press('Escape');
-      await page.locator('[role="listbox"]').first().waitFor({ state: 'hidden', timeout: 15_000 });
       await selectReportingMonthWithRetry(page, selectedMonthLabel);
       selectedMonthLabel = await getSelectedMonthLabel(page);
     });
@@ -452,7 +442,7 @@ test.describe('@regression Feature: UploadPlatformSTRData', () => {
       await page.getByRole('button', { name: /^Submit Platform Data$/i }).click();
       await expect(page.getByRole('combobox', { name: /^Select Report Type$/i }).first()).toBeVisible({ timeout: 30_000 });
       await openPrimengDropdown(page, /^Select Report Type$/i);
-      await choosePrimengOption(page, /Short-?Term Rental Listing Data/i);
+      await choosePrimengOption(page, /Short-?Term Rental Listing Data/i, /^Select Report Type$/i);
       await selectReportingMonthWithRetry(page, selectedMonthLabel);
       selectedMonthLabel = await getSelectedMonthLabel(page);
     });
@@ -479,6 +469,7 @@ test.describe('@regression Feature: UploadPlatformSTRData', () => {
       });
       return;
     }
+    const outcomeKind = uploadOutcome.kind;
 
     await test.step('AC10: Validate BCeID reporting history for the uploaded month', async () => {
       await page.getByRole('link', { name: /^Home$/i }).click();
@@ -498,7 +489,7 @@ test.describe('@regression Feature: UploadPlatformSTRData', () => {
         selectedMonthLabel,
         platformUserName,
         'AC10',
-        uploadOutcome.kind,
+        outcomeKind,
       );
     });
   });
@@ -521,15 +512,13 @@ test.describe('@regression Feature: UploadPlatformSTRData', () => {
       const listbox = page.locator('[role="listbox"]').first();
       await expect(listbox.getByRole('option', { name: /Short-?Term Rental Listing Data/i }).first()).toBeVisible();
       await expect(listbox.getByRole('option', { name: /^Takedown Data$/i }).first()).toBeVisible();
-      await choosePrimengOption(page, /^Takedown Data$/i);
+      await choosePrimengOption(page, /^Takedown Data$/i, /^Select Report Type$/i);
       await expect(page.getByRole('combobox', { name: /^Takedown Data$/i }).first()).toBeVisible();
     });
 
     await test.step('AC11: Select a valid reporting month and reject a non-CSV file', async () => {
       await openPrimengDropdown(page, /^Select month$/i);
       await assertFutureMonthOptionDisabled(page, shiftMonth(new Date(), 1));
-      await page.keyboard.press('Escape');
-      await page.locator('[role="listbox"]').first().waitFor({ state: 'hidden', timeout: 15_000 });
       await selectReportingMonthWithRetry(page, selectedMonthLabel);
       selectedMonthLabel = await getSelectedMonthLabel(page);
 
@@ -550,7 +539,7 @@ test.describe('@regression Feature: UploadPlatformSTRData', () => {
       await expect(page.getByRole('combobox', { name: /^Select Report Type$/i }).first()).toBeVisible({ timeout: 30_000 });
 
       await openPrimengDropdown(page, /^Select Report Type$/i);
-      await choosePrimengOption(page, /^Takedown Data$/i);
+      await choosePrimengOption(page, /^Takedown Data$/i, /^Select Report Type$/i);
       await selectReportingMonthWithRetry(page, selectedMonthLabel);
 
       const csvFilePath = getCsvFilePathForMonthLabel('Minor1/Takedown', selectedMonthLabel);
@@ -572,6 +561,7 @@ test.describe('@regression Feature: UploadPlatformSTRData', () => {
       });
       return;
     }
+    const outcomeKind = uploadOutcome.kind;
 
     await test.step('AC14: Validate the Takedown Data reporting-history row', async () => {
       await page.getByRole('link', { name: /^Home$/i }).click();
@@ -588,7 +578,7 @@ test.describe('@regression Feature: UploadPlatformSTRData', () => {
         selectedMonthLabel,
         platformUploadedBy,
         'AC14',
-        uploadOutcome.kind,
+        outcomeKind,
       );
     });
   });
@@ -607,7 +597,7 @@ async function loginAsBceid(page: Page): Promise<void> {
 }
 
 async function getPlatformUploadedBy(page: Page): Promise<string> {
-  const userNameElement = page.locator('.user-container.ng-star-inserted').first();
+  const userNameElement = page.locator('.user-container .user-display-name');
   await expect(userNameElement).toBeVisible({ timeout: 20_000 });
 
   const displayName = (await userNameElement.innerText()).trim();
@@ -636,104 +626,47 @@ async function getPlatformUploadedBy(page: Page): Promise<string> {
 //     <li role="option" aria-label="<option text>" data-p-disabled="true|false">
 // ---------------------------------------------------------------------------
 
-/**
- * Click a PrimeNG combobox to open its overlay.
- * Closes any already-open overlay first to avoid stale state.
- * @param comboboxNamePattern – matches the combobox's current aria-label
- */
 async function openPrimengDropdown(page: Page, comboboxNamePattern: RegExp): Promise<void> {
-  // Close any already-open overlay
-  const openListbox = page.locator('[role="listbox"]');
-  if (await openListbox.isVisible().catch(() => false)) {
-    await page.keyboard.press('Escape');
-    await openListbox.waitFor({ state: 'hidden', timeout: 8_000 }).catch(() => {});
-  }
-
   const trigger = page.getByRole('combobox', { name: comboboxNamePattern }).first();
   await expect(trigger).toBeVisible({ timeout: 30_000 });
-  await trigger.scrollIntoViewIfNeeded();
 
-  await expect
-    .poll(
-      async () => {
-        await trigger.click({ timeout: 5_000 });
-        return await page.locator('[role="listbox"]').first().isVisible().catch(() => false);
-      },
-      {
-        timeout: 15_000,
-        message: `Expected listbox to open for combobox matching ${comboboxNamePattern}`,
-      },
-    )
-    .toBe(true);
+  const openListbox = page.locator('[role="listbox"]:visible');
+  if ((await openListbox.count()) > 0 && (await trigger.getAttribute('aria-expanded')) !== 'true') {
+    await page.keyboard.press('Escape');
+    await expect(openListbox).toHaveCount(0, { timeout: 8_000 });
+  }
 
-  // Wait for the listbox overlay to appear and be stable before any option interaction
-  await page.locator('[role="listbox"]').first().waitFor({ state: 'visible', timeout: 15_000 });
+  if ((await trigger.getAttribute('aria-expanded')) !== 'true') {
+    await trigger.click({ timeout: 10_000 });
+  }
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true', { timeout: 15_000 });
+  await expect(openListbox).toBeVisible({ timeout: 15_000 });
 }
 
-/**
- * Click the first option matching optionNamePattern inside an open PrimeNG listbox.
- * Waits for the overlay to close after the click.
- */
-async function choosePrimengOption(page: Page, optionNamePattern: RegExp): Promise<void> {
-  const listbox = page.locator('[role="listbox"]').first();
-  await listbox.waitFor({ state: 'visible', timeout: 10_000 });
-
-  // Scope the option query to the visible listbox to avoid hidden/duplicate options.
-  const option = listbox.getByRole('option', { name: optionNamePattern }).first();
-  await expect(option).toBeVisible({ timeout: 10_000 });
-  await option.click();
-
-  // Allow the overlay close animation to complete before the next action
-  await listbox.waitFor({ state: 'hidden', timeout: 10_000 }).catch(() => {});
-}
-
-async function choosePrimengOptionWithFallback(
+async function choosePrimengOption(
   page: Page,
-  preferredOptionPattern: RegExp,
-  comboboxNamePatternForRetry: RegExp,
+  optionNamePattern: RegExp,
+  comboboxNamePattern: RegExp,
 ): Promise<void> {
-  const listbox = page.locator('[role="listbox"]').first();
-  await listbox.waitFor({ state: 'visible', timeout: 10_000 });
-
-  const preferredOption = listbox.getByRole('option', { name: preferredOptionPattern }).first();
-  const preferredVisible = await preferredOption.isVisible({ timeout: 2_000 }).catch(() => false);
-  const preferredDisabled =
-    (await preferredOption.getAttribute('aria-disabled').catch(() => null)) === 'true' ||
-    (await preferredOption.getAttribute('data-p-disabled').catch(() => null)) === 'true';
-
-  if (preferredVisible && !preferredDisabled) {
-    await preferredOption.click();
-    await listbox.waitFor({ state: 'hidden', timeout: 10_000 }).catch(() => {});
+  const listbox = page.locator('[role="listbox"]:visible');
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    await expect(listbox).toBeVisible({ timeout: 10_000 });
+    const option = listbox.getByRole('option', { name: optionNamePattern }).first();
+    try {
+      await option.click({ timeout: 10_000 });
+    } catch (error) {
+      if (error instanceof errors.TimeoutError && attempt === 0 && (await listbox.count()) === 0) {
+        await openPrimengDropdown(page, comboboxNamePattern);
+        continue;
+      }
+      throw error;
+    }
+    await expect(listbox).toHaveCount(0, { timeout: 10_000 });
+    await expect(page.getByRole('combobox', { name: optionNamePattern }).first()).toBeVisible({
+      timeout: 10_000,
+    });
     return;
   }
-
-  // Fallback: select the first visible enabled option.
-  const options = listbox.getByRole('option');
-  const count = await options.count();
-  for (let i = 0; i < count; i += 1) {
-    const option = options.nth(i);
-    const visible = await option.isVisible().catch(() => false);
-    if (!visible) {
-      continue;
-    }
-
-    const disabled =
-      (await option.getAttribute('aria-disabled').catch(() => null)) === 'true' ||
-      (await option.getAttribute('data-p-disabled').catch(() => null)) === 'true';
-    if (disabled) {
-      continue;
-    }
-
-    await option.click();
-    await listbox.waitFor({ state: 'hidden', timeout: 10_000 }).catch(() => {});
-    return;
-  }
-
-  // Retry once from a clean state before failing.
-  await page.keyboard.press('Escape').catch(() => {});
-  await listbox.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {});
-  await openPrimengDropdown(page, comboboxNamePatternForRetry);
-  await choosePrimengOption(page, preferredOptionPattern);
 }
 
 /**
@@ -872,27 +805,16 @@ async function selectReportingMonthWithRetry(page: Page, monthLabel: string): Pr
   const monthComboboxNamePattern =
     /Select month|January|February|March|April|May|June|July|August|September|October|November|December/i;
 
+  if (!monthLabelPattern.test(await getMonthComboboxAriaLabel(page))) {
+    await openPrimengDropdown(page, monthComboboxNamePattern);
+    await choosePrimengOption(page, monthLabelPattern, monthComboboxNamePattern);
+  }
   await expect
-    .poll(
-      async () => {
-        const current = await getMonthComboboxAriaLabel(page);
-        if (monthLabelPattern.test(current)) {
-          return true;
-        }
-
-        await openPrimengDropdown(page, monthComboboxNamePattern);
-        await choosePrimengOptionWithFallback(page, monthLabelPattern, monthComboboxNamePattern);
-
-        const after = await getMonthComboboxAriaLabel(page);
-        return monthLabelPattern.test(after);
-      },
-      {
-        timeout: 30_000,
-        intervals: [500, 1_000],
-        message: `Expected reporting month "${monthLabel}" to be selected.`,
-      },
-    )
-    .toBe(true);
+    .poll(() => getMonthComboboxAriaLabel(page), {
+      timeout: 15_000,
+      message: `Expected reporting month "${monthLabel}" to be selected.`,
+    })
+    .toMatch(monthLabelPattern);
 }
 
 async function assertAc4ComboboxSelections(page: Page, monthLabel: string): Promise<void> {

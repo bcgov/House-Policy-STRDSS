@@ -28,7 +28,7 @@
  * - Step 3:  Verify listing grid (table/role="grid") is visible
  * - Step 4:  Click the "Recently Reported" toggle to switch to All Listings mode; wait for grid to settle
  * - Step 5:  Verify Send Notices of Non-Compliance button (#send_delisting_notice_btn) is visible and disabled
- * - Step 6:  Select first listing from the grid by clicking its row checkbox (scrolls into view, force-clicks)
+ * - Step 6:  Select first listing from the grid by clicking its row checkbox
  * - Step 7:  Verify Send Notices button becomes enabled
  * - Step 8:  Click Send Notices button to open the bulk-compliance-notice page
  * - Step 9:  Verify listing datatable is visible on the bulk-compliance-notice page
@@ -230,17 +230,14 @@ async function getRecentlyReportedToggle(page: Page): Promise<Locator> {
 async function waitForListingsGridToSettle(page: Page): Promise<void> {
   const grid = page.getByRole('table').or(page.locator('[role="grid"]')).first();
   const blockingLoaders = page.locator(
-    '.p-datatable-loading-overlay, [aria-busy="true"], [role="progressbar"], .loader.ng-star-inserted',
+    '.p-datatable-loading-overlay:visible, [aria-busy="true"]:visible, [role="progressbar"]:visible, .loader:visible',
   );
 
   await expect(grid).toBeVisible({ timeout: 15_000 });
   await expect
     .poll(
       async () => {
-        const visibleLoaderCount = await blockingLoaders
-          .filter({ has: page.locator(':scope:visible') })
-          .count()
-          .catch(() => 0);
+        const visibleLoaderCount = await blockingLoaders.count();
         return visibleLoaderCount === 0;
       },
       { timeout: 20_000, intervals: [300, 600, 1_000] },
@@ -336,7 +333,7 @@ async function selectListingByIndex(page: Page, index: number): Promise<void> {
 
   await checkbox.scrollIntoViewIfNeeded();
   await expect(checkbox).toBeVisible({ timeout: 10_000 });
-  await checkbox.click({ force: true });
+  await checkbox.click();
   await expect
     .poll(
       async () => {

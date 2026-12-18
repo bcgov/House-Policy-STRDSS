@@ -30,11 +30,11 @@
  * - Step 2: Verify /401|Access Denied|Unauthorized/i heading is visible via getByRole + heading filter
  * - Step 3: Verify "You are not authorized to access this page." exact message text is present
  * - Step 4: Verify "If you believe this is an error, please contact us at" exact message text is present
- * - Step 5: Verify contact email address STRdata@gov.bc.ca is visible on the page
+ * - Step 5: Verify contact email address STRdata@gov.bc.ca is visible in the 401 message
  *
  * AC2 – Contact Email Is Visible and Correctly Formatted as mailto Link:
  * - Step 1: Complete denied-access login and land on 401 page (60 s timeout via verifyOn401Page)
- * - Step 2: Verify STRdata@gov.bc.ca email address text is visible on the page
+ * - Step 2: Verify STRdata@gov.bc.ca email address text is visible in the 401 message
  * - Step 3: Attempt to locate mailto link (a[href="mailto:STRdata@gov.bc.ca"]);
  *           if found: verify link is visible; if not found: log info and accept plain text as fallback
  * - Step 4: If mailto link present: verify href attribute equals exactly "mailto:STRdata@gov.bc.ca"
@@ -406,7 +406,8 @@ for (const userConfig of DENIED_USER_CONFIGS) {
 
         // Step 5: Verify contact email address is present.
         console.log('📝 Step 5: Verifying contact email is present...');
-        const contactEmailText = page.getByText(CONTACT_EMAIL, { exact: false });
+        const errorMessage = page.getByRole('heading').filter({ hasText: TEXT_CONTACT_INTRO });
+        const contactEmailText = errorMessage.getByText(CONTACT_EMAIL, { exact: true });
         await expect(contactEmailText).toBeVisible({ timeout: 10_000 });
         console.log('✅ Step 5: Contact email is present in message');
 
@@ -428,17 +429,18 @@ for (const userConfig of DENIED_USER_CONFIGS) {
 
         // Step 2: Verify email address text is visible.
         console.log('📝 Step 2: Verifying contact email address is visible...');
-        const emailText = page.getByText(CONTACT_EMAIL, { exact: false });
+        const errorMessage = page.getByRole('heading').filter({ hasText: TEXT_CONTACT_INTRO });
+        const emailText = errorMessage.getByText(CONTACT_EMAIL, { exact: true });
         await expect(emailText).toBeVisible({ timeout: 10_000 });
         console.log('✅ Step 2: Email address is visible');
 
         // Step 3: Verify the email is rendered as a mailto anchor link.
         console.log('📝 Step 3: Verifying email is a mailto link...');
-        const mailtoLink = page.locator(`a[href="mailto:${CONTACT_EMAIL}"]`);
+        const mailtoLink = errorMessage.locator(`a[href="mailto:${CONTACT_EMAIL}"]`);
         const mailtoCount = await mailtoLink.count();
 
         if (mailtoCount > 0) {
-          await expect(mailtoLink.first()).toBeVisible({ timeout: 10_000 });
+          await expect(mailtoLink).toBeVisible({ timeout: 10_000 });
           console.log('✅ Step 3: Email is rendered as a mailto link');
         } else {
           // Some implementations render the email as plain text only.
@@ -450,7 +452,7 @@ for (const userConfig of DENIED_USER_CONFIGS) {
         // Step 4: Verify mailto href value when the link is present.
         console.log('📝 Step 4: Verifying mailto href attribute...');
         if (mailtoCount > 0) {
-          const href = await mailtoLink.first().getAttribute('href');
+          const href = await mailtoLink.getAttribute('href');
           expect(href).toBe(`mailto:${CONTACT_EMAIL}`);
           console.log(`✅ Step 4: mailto href is correct – ${href}`);
         } else {

@@ -104,7 +104,7 @@
  * - Step 5: Verify First Name column shows "Young-jin"
  * - Step 6: Verify Last Name column shows "Chung"
  * - Step 7: Verify Email Address column shows "young-jin.chung@gov.bc.ca"
- * - Step 8: Click access status toggle switch and verify the functionality of access status toggle switch
+ * - Step 8: Click the access status toggle, verify and cancel the confirmation, and verify the state is unchanged
  *
  * AC10 - Open User Information page from Edit action and cancel navigation:
  * - Step 1: Navigate to User Management page
@@ -133,8 +133,6 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { IDIR_AUTH_ENV_MESSAGE, hasIdirAuthConfig, loginAsIdir as loginAsIdirShared } from './support/auth';
 
 const APP_URL = process.env.BASE_URL ?? '';
-
-test.use({ browserName: 'chromium' });
 
 test.describe('@regression Scenario: UserManagement', () => {
   test.setTimeout(360_000);
@@ -551,49 +549,26 @@ test.describe('@regression Scenario: UserManagement', () => {
         timeout: 10_000,
       });
 
-      // Get initial state before clicking
       const initialAriaChecked = await accessToggle.getAttribute('aria-checked');
-
-      // Click the toggle switch
+      if (initialAriaChecked !== 'true' && initialAriaChecked !== 'false') {
+        throw new Error(`Expected access status toggle to have a valid aria-checked value, got ${initialAriaChecked}`);
+      }
       await accessToggle.click();
 
-      if (initialAriaChecked === 'true' || initialAriaChecked === 'false') {
-        const confirmationDialog = page
-          .getByRole('alertdialog', { name: /Activating User's Account|Disabling User's Account/i })
-          .first();
-        const dialogVisible = await confirmationDialog.isVisible({ timeout: 3_000 }).catch(() => false);
+      const confirmationDialog = page
+        .getByRole('alertdialog', { name: /(?:Activating|Deactivating|Disabling) User's Account/i })
+        .first();
+      await expect(confirmationDialog, 'Expected an access status confirmation dialog').toBeVisible({ timeout: 8_000 });
 
-        if (dialogVisible) {
-          const confirmButton = confirmationDialog.getByRole('button', { name: /Activate|Disable|Confirm|Yes/i }).first();
-          const cancelButton = confirmationDialog.getByRole('button', { name: /^Cancel$/i }).first();
+      const confirmButton = confirmationDialog.getByRole('button', { name: /Activate|Deactivate|Disable|Confirm|Yes/i }).first();
+      const cancelButton = confirmationDialog.getByRole('button', { name: /^Cancel$/i }).first();
+      await expect(confirmButton, 'Expected confirmation dialog to expose a confirm action').toBeVisible();
+      await expect(cancelButton, 'Expected confirmation dialog to expose a cancel action').toBeVisible();
 
-          await expect(
-            confirmButton,
-            'Expected confirmation dialog to expose a confirm action after toggling status',
-          ).toBeVisible({ timeout: 5_000 });
-          await expect(
-            cancelButton,
-            'Expected confirmation dialog to expose a cancel action after toggling status',
-          ).toBeVisible({ timeout: 5_000 });
-
-          // Avoid mutating long-lived test data state; just validate dialog behavior.
-          await cancelButton.click();
-          await expect(confirmationDialog).toBeHidden({ timeout: 8_000 });
-        } else {
-          await expect
-            .poll(
-              async () => await accessToggle.getAttribute('aria-checked'),
-              {
-                timeout: 8_000,
-                intervals: [200, 400, 800],
-                message: 'Expected access status toggle switch to change aria-checked after click',
-              },
-            )
-            .not.toBe(initialAriaChecked);
-        }
-      } else {
-        await expect(accessToggle, 'Expected access status toggle switch to remain interactive after click').toBeVisible();
-      }
+      await cancelButton.click();
+      await expect(confirmationDialog).toBeHidden({ timeout: 8_000 });
+      await expect(accessToggle, 'Expected access status to remain unchanged after cancellation')
+        .toHaveAttribute('aria-checked', initialAriaChecked);
     });
   });
 

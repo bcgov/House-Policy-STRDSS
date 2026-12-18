@@ -191,9 +191,9 @@ async function waitForListingsGridToSettle(page: Page): Promise<void> {
     .poll(
       async () => {
         const loaders = page.locator(
-          '.p-datatable-loading-overlay:visible, [aria-busy="true"]:visible, [role="progressbar"]:visible, .loader.ng-star-inserted:visible',
+          '.p-datatable-loading-overlay:visible, [aria-busy="true"]:visible, [role="progressbar"]:visible, .loader:visible',
         );
-        return (await loaders.count().catch(() => 0)) === 0;
+        return (await loaders.count()) === 0;
       },
       { timeout: 20_000, intervals: [300, 600, 1_000] },
     )
@@ -201,6 +201,8 @@ async function waitForListingsGridToSettle(page: Page): Promise<void> {
 }
 
 async function selectListingByIndex(page: Page, index: number): Promise<void> {
+  await waitForListingsGridToSettle(page);
+
   // Select data rows only (skip header row which is role="row" with no tbody parent)
   const listingRows = page.locator('tbody tr');
   const rowCount = await listingRows.count();

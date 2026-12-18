@@ -382,7 +382,7 @@ async function getJurisdictionOptionByLabelTextOrNull(page: Page, labelText: str
 }
 
 async function getLgJurisdictionKeyFromDisplayName(page: Page): Promise<string> {
-  const displayNameElement = page.locator('.user-container.ng-star-inserted').filter({ hasText: /\sLG\s*$/i }).first();
+  const displayNameElement = page.locator('.user-container .user-display-name').filter({ hasText: /\sLG\s*$/i }).first();
   await expect(displayNameElement).toBeVisible({ timeout: 20_000 });
   const displayName = (await displayNameElement.innerText()).trim();
   expect(displayName, 'Expected an LG display name in the application banner').toBeTruthy();
